@@ -611,7 +611,22 @@ function avatar(){
  }}
  b(0,2.1,-.416,.21,.038,.03,ink);b(0,1.35,.4,.76,.84,.4,0xff9234);b(0,1.23,.63,.6,.37,.09,0xe55f22);b(0,1.55,.61,.24,.12,.05,cream)
  let shadow=new T.Mesh(new T.CircleGeometry(.82,20),new T.MeshBasicMaterial({color:0x192339,opacity:.25,transparent:true}));shadow.rotation.x=-Math.PI/2;scene.add(shadow,g)
- g.pose=(walk,t,color)=>{limbs.forEach((j,i)=>j.rotation.x=walk?Math.sin(t*11)*(i===0||i===3?.68:-.68):0);shirt.forEach(o=>o.material.color.set(color));shadow.position.set(g.position.x,.17,g.position.z);shadow.visible=g.visible}
+ g.pose=(walk,t,color,move=0,beat=0)=>{limbs.forEach((j,i)=>j.rotation.x=walk?Math.sin(t*11)*(i===0||i===3?.68:-.68):0);
+ const b=beat,v=sin(b),h=cos(b*.5),u=sin(b*.5)
+ g.rotation.z=move?.09*u:0
+ if(move===4)g.rotation.y=pi+b*.25;else if(move)g.rotation.y=pi
+ for(let i=0;i<4;i++){
+ let arm=i%2===0,k=i<2?-1:1,j=limbs[i]
+ j.rotation.z=0;j.position.y=arm?1.85:.94
+ if(!move)continue
+ j.position.y+=.12*(1-v)
+ if(move===1){j.rotation.z=arm?k*(2.3+.5*v):.25*k*u;j.rotation.x=k*.44*h}
+ if(move===2){j.rotation.x=(arm?-1:1)*k*.83*v;j.rotation.z=k*(arm?.52:.18)+.32*u}
+ if(move===3){j.rotation.z=arm?k*(2.33+.76*k*u):k*.24;j.rotation.x=arm?.54*v:.18*k*v}
+ if(move===4){j.rotation.z=k*(arm?1.47+.32*v:.2);j.rotation.x=arm?0:k*.43*v}
+ if(move===5){j.rotation.z=arm?k*(1.57+k*1.13*h):k*.37;j.rotation.x=k*.36*u}
+ }
+ shirt.forEach(o=>o.material.color.set(color));shadow.position.set(g.position.x,.17,g.position.z);shadow.visible=g.visible}
  return g
 }
 let me=avatar(),friend=avatar(),p=me.position,keys={},yaw=0,pitch=.23,zoom=8,vy=0,color=0x365df4,walking=false
@@ -638,7 +653,7 @@ function explore(){
  for(let b of buildings)btn(b.name,()=>enterBuilding(b),$('buildings'))
 }
 function directory(){
- if(!inside)return explore()
+ if(inside===club)return leaveBuilding();if(!inside)return explore()
  let b=inside
  panel(b.name,'<small>Walk through any open doorway or jump to a room.</small><div id="rooms"></div>')
  btn(({court:'Courtyard',atrium:'Atrium',cafe:'Food counter'})[b.kind]||'Reception',()=>enterBuilding(b),$('rooms'))
@@ -661,14 +676,14 @@ function updateDoors(){
  }else if(Math.abs(p.x-inside.x)<3.7&&p.z-inside.z>13)label='Exit to campus'
  $('enter').hidden=!label
  $('enter').textContent=label+'  [E]'
- $('indoors').textContent=inside?'Rooms':'Interiors'
+ $('indoors').hidden=inside===club;$('club').hidden=inside===club;$('indoors').textContent=inside?'Rooms':'Interiors'
  $('exit').hidden=!inside
  $('viewMode').textContent=firstPerson?'3rd person':'1st person'
  $('viewMode').hidden=!inside
 }
 function placeName(){
  let x=p.x-inside.x,z=p.z-inside.z
- if(Math.abs(x)<9)return inside.name
+ if(inside===club||Math.abs(x)<9)return inside.name
  return inside.name+' · '+roomNames[inside.rooms[Number(x>0)+2*Number(z>0)]]
 }
 
@@ -678,6 +693,83 @@ function travel(name){
  let [x,z,a]=areas[name];p.set(x,0,z);me.rotation.y=yaw=a;vy=0;pitch=.028;zoom=name==='AB1 lobby'?7.5:9
 }
 travel('AB1 forecourt');friend.visible=false
+
+const club={name:'After Class',x:9500,z:160,door:[72,459],a:0,walls:[]}
+let tiles=[],meters=[],party=[],dance=1,track=0,started=Date.now(),localFile='',syncAt=0
+const deck=new Audio(),songs=['Dhol Rush','Midnight Circuit'],moves=['Stop','Bounce','Shuffle','Wave','Spin','Disco']
+deck.loop=true;deck.volume=.33
+function makeClub(){
+ if(club.built)return
+ club.built=true
+ let start=walls.length
+ frame(club.x,club.z,0,()=>{
+ obstacle(0,-14,36,.4,14,0x110c25);obstacle(0,14,36,.4,14,0x1a1036)
+ box(0,-.17,0,36,.3,28,0x0e0c23);box(0,13,0,36,.33,28,0x100925)
+ for(let k of [-1,1]){
+ obstacle(k*18,0,.42,28,14,0x13112b)
+ for(let i=-12;i<=12;i+=3){
+ box(k*17.68,5,i,.15,10,.17,i%2?0x1fe4ff:0xf926cb)
+ box(0,12.7,i,35,.14,.12,i%2?0x564ce1:0xb633f0)
+ }
+ for(let j=0;j<4;j++)box(0,2+j*2.8,-13.65,35,.08,.15,0x8b3dec)
+ for(let i=0;i<3;i++){
+ let z=i*7-6
+ frame(15*k,z,k*pi/2,()=>bench(0,0,5.7,0x8137a3))
+ }
+ obstacle(10*k,-10,3,2,7,0x1c1732)
+ for(let y of [1.6,4,6]){
+ frame(10*k,-8.94,0,()=>{
+ for(let i=0;i<2;i++){
+ let m=new T.Mesh(new T.CircleGeometry((y===6?.68:1.08)-.15*i,32),new T.MeshBasicMaterial({color:i?0x13091f:k===1?0x29d8ff:0xff41ad}))
+ m.position.set(ox,y,oz+.03*i);scene.add(m)
+ }
+ })
+ }
+ }
+ obstacle(0,-10,13,3,2.72,0x201736);box(0,2.75,-10,13.4,.25,3.5,0x9849ff)
+ sign('A F T E R   C L A S S',0,8,-13.18,16,2.65,'#150c29','#ff69ce')
+ sign('V I T V E R S E    /    D A N C E    H A L L',0,6.2,-13.15,14,.75,'#150c29','#6feeff')
+ for(let j=-3;j<=3;j++)box(j*2,10.3,-13.48,.8,.15,1,0xe9e4ff)
+ })
+ club.walls=walls.splice(start);flushGeometry()
+ for(let x=-6;x<=6;x++)for(let z=-4;z<=5;z++){
+ let m=new T.Mesh(cube,new T.MeshBasicMaterial());m.scale.set(1.82,.08,1.82);m.position.set(club.x+x*1.92,.035,club.z+z*1.92+.8);scene.add(m);tiles.push([m,x,z])
+ }
+ for(let i=0;i<36;i++){
+ let m=new T.Mesh(cube,new T.MeshBasicMaterial({color:i%2?0x43f8ff:0xff4fc1}));m.position.set(club.x-6+i*.345,1,club.z-8.39);m.scale.set(.23,1,.13);scene.add(m);meters.push(m)
+ }
+ for(let i=0;i<7;i++){
+ let g=avatar();g.position.set(club.x+[0,-7,7,-9,9,-4,4][i],i?0:1.46,club.z+[-11.7,-3,-3,4,4,-5,-5][i]);g.rotation.y=pi+(i%2?-.4:.4);party.push(g)
+ }
+}
+function playSong(i,offset=0){
+ track=i;started=Date.now()-offset*1000;deck.src=i===2?localFile:'track'+i+'.wav';deck.currentTime=offset;deck.play().catch(()=>{if(inside===club)note('Tap Play to start the music')})
+ $('song').textContent=i===2?'Local song':songs[i]
+}
+function danceMove(i){dance=i;Array.from($('moves').children).forEach((b,j)=>b.classList.toggle('selected',j===i))}
+function clubEnter(){
+ makeClub();inside=club;firstPerson=false;p.set(club.x+(host?-1.6:1.6),0,club.z+2);resetView();me.rotation.y=pi;pitch=.08;zoom=10.4;danceMove(1)
+ $('mix').hidden=false;playSong(track,track===2?0:((Date.now()-started)/1000)%32)
+ if(dlg.open)dlg.close()
+}
+function clubFrame(){
+ let active=inside===club
+ $('mix').hidden=!active;$('club').hidden=active
+ document.body.classList.toggle('dancing',active);if(!active){if(!deck.paused)deck.pause();return}
+ $('pause').textContent=deck.paused?'Play':'Pause'
+ let t=deck.currentTime*2*pi*2
+ tiles.forEach(([m,x,z])=>m.material.color.setHSL((.64+.13*sin(x*.5+t*.18)+.13*cos(z*.49+t*.23)+.09*sin(t*.08))%1,.84,.29+.11*sin(x*.84+z*.66+t*.44)))
+ meters.forEach((m,i)=>{m.scale.y=.35+1.63*Math.abs(sin(t*.46+i*.71));m.position.y=.29+m.scale.y/2})
+ party.forEach((g,i)=>g.pose(false,t,[0xd03d69,0x11d8bb,0xffbe26,0x8638ee,0xf12951,0x338cee,0x21ce83][i],i?1+i%5:3,t))
+}
+$('club').onclick=clubEnter
+moves.forEach((s,i)=>btn(s,()=>danceMove(i),$('moves')))
+$('next').onclick=()=>{playSong(track===0?1:0);send({song:track})}
+$('pause').onclick=()=>deck.paused?deck.play().catch(()=>note('Select a playable track')):deck.pause()
+$('vol').oninput=e=>deck.volume=e.target.value/100
+$('pick').onchange=e=>{let f=e.target.files[0];if(f){if(localFile)URL.revokeObjectURL(localFile);localFile=URL.createObjectURL(f);playSong(2);note('Local song • Only you hear this file')}}
+
+
 let timer
 function note(t){$('notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',4600)}
 function panel(title,html=''){keys={};$('content').innerHTML='<h2>'+title+'</h2>'+html;dlg.showModal()}
@@ -714,7 +806,7 @@ function openMap(){
 
 $('map').onclick=()=>{openMap();$('content').insertAdjacentHTML('beforeend','<p><small>Unofficial reconstruction with compressed distances and approximate locations. Visual references from <a target="_blank" style="color:white" href="https://vitsta360.techynar.com/">VITsta360</a> and Esri World Imagery. Map data © <a style="color:white" href="https://openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a>.</small></p>')}
 $('styleBtn').onclick=()=>{panel('Choose a hoodie');for(let [name,c] of Object.entries({Blue:0x365df4,Mango:0xffb400,Rose:0xfc426d,Mint:0x12c68a,Black:0x161827}))btn(name,()=>{color=c;dlg.close()}).style.borderBottom='6px solid #'+c.toString(16).padStart(6,'0')}
-onkeydown=e=>{if(!dlg.open){if(e.code==='KeyE'&&!e.repeat&&!$('enter').hidden){$('enter').click();return}
+onkeydown=e=>{if(!dlg.open){if(inside===club&&/^Digit[0-5]$/.test(e.code))danceMove(+e.key);if(e.code==='KeyE'&&!e.repeat&&!$('enter').hidden){$('enter').click();return}
 if(e.code==='KeyV'&&inside&&!e.repeat)firstPerson=!firstPerson
 keys[e.code]=true;if(e.code=='Enter'){$('chat').click();e.preventDefault()}}}
 onkeyup=e=>keys[e.code]=false;onblur=()=>keys={}
@@ -734,14 +826,17 @@ function draw(now){
  if(clear(p.x,p.z+dz*step))p.z=inside?p.z+dz*step:T.MathUtils.clamp(p.z+dz*step,-10,640)}
  if(keys.Space&&!p.y)vy=8
  vy-=21*dt;p.y=Math.max(0,p.y+vy*dt);if(!p.y)vy=0
- updateDoors();me.visible=!firstPerson;me.pose(walking,now/1000,color);friend.pose(other.walk,now/1000,other.color)
+ updateDoors();me.visible=!firstPerson;clubFrame()
+ let beat=deck.currentTime*4*pi
+ me.pose(walking,now/1000,color,inside===club&&!walking?dance:0,beat)
+ friend.pose(other.walk,now/1000,other.color,inside===club?other.move:0,beat)
  let d=.15
  while(d<zoom&&!firstPerson&&clear(p.x+s*d,p.z+c*d))d+=.14
  if(firstPerson||d<1.3){
  me.visible=false;cam.position.set(p.x,p.y+2.38,p.z)
  cam.lookAt(p.x-s,p.y+2.38-Math.tan(pitch),p.z-c)
  }else{
- cam.position.set(p.x+s*d*Math.cos(pitch),p.y+3.1+d*Math.sin(pitch),p.z+c*d*Math.cos(pitch));cam.lookAt(p.x,p.y+3.13,p.z)
+ cam.position.set(p.x+s*d*Math.cos(pitch),p.y+3.1+d*Math.sin(pitch),p.z+c*d*Math.cos(pitch));cam.lookAt(p.x,p.y+(inside===club?1.52:3.13),p.z)
  if(inside)cam.position.y=Math.min(5.5,cam.position.y)
  }
  let nearest='',min=Infinity
@@ -757,7 +852,13 @@ function log(msg){historyLog.push(msg);if(historyLog.length>40)historyLog.shift(
 function bind(c){
  c.on('open',()=>{if(conn?.open){c.close();return}conn=c;friend.visible=true;reset();note('Friend connected • Press Enter to chat');dlg.close();if(!host&&!inside)p.x+=2;send({voice:!!stream})})
  c.on('data',m=>{if(c!==conn||!m)return
- if(Array.isArray(m.pos)&&m.pos.length===4&&m.pos.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){friend.position.set(...m.pos);friend.rotation.y=m.pos[3];other={color:Number(m.color)||0xff3344,walk:!!m.walk}}
+ if(Array.isArray(m.pos)&&m.pos.length===4&&m.pos.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){friend.position.set(...m.pos);friend.rotation.y=m.pos[3];other={color:Number(m.color)||0xff3344,walk:!!m.walk,move:Number.isInteger(m.move)&&m.move>=0&&m.move<=5?m.move:0}}
+ if((m.song===0||m.song===1)&&inside===club&&track!==2)playSong(m.song)
+ if(!host&&inside===club&&m.club&&m.playing&&track!==2&&(m.sound===0||m.sound===1)&&Number.isFinite(m.time)&&m.time>=0&&m.time<33&&!deck.paused&&performance.now()>syncAt){
+ if(track!==m.sound)playSong(m.sound,m.time)
+ else if(Math.abs(deck.currentTime-m.time)>.45)deck.currentTime=m.time
+ syncAt=performance.now()+1600
+ }
  if(typeof m.chat==='string')log('Friend · '+m.chat.slice(0,150))
  if(typeof m.voice==="boolean")remoteReady=m.voice; if(m.voice&&host&&stream&&!call)link(peer.call(c.peer,stream))
  if(m.voice===false){call?.close();call=null;audio.srcObject=null}
@@ -793,7 +894,7 @@ $('chat').onclick=()=>{panel('Room chat','<p id="history" style="white-space:pre
  if(!conn?.open){btn('Invite a friend',invite);return}
  $('content').insertAdjacentHTML('beforeend','<form><input maxlength="150" placeholder="Type a message" required><button>Send</button></form>')
  let f=document.querySelector('form');f[0].focus();f.onsubmit=e=>{e.preventDefault();let chat=f[0].value.trim();if(chat){send({chat});log('You · '+chat)}f.reset()}}
-setInterval(()=>send({pos:[p.x,p.y,p.z,me.rotation.y%(2*Math.PI)],walk:walking,color}),75)
+setInterval(()=>send({pos:[p.x,p.y,p.z,me.rotation.y%(2*Math.PI)],walk:walking,color,move:inside===club&&!walking?dance:0,club:inside===club,playing:!deck.paused,sound:track,time:deck.currentTime}),75)
 let cells,turn,result,bot
 function mine(){return !friend.visible||host?'X':'O'}
 function reset(){clearTimeout(bot);cells=Array(9).fill('');turn='X';result='';paint()}
@@ -810,6 +911,7 @@ function paint(){if(!$('grid'))return;$('grid').replaceChildren();$('status').te
 $('play').onclick=$('games').onclick=()=>{panel('Tic-tac-toe','<p id="status"></p><div id="grid"></div>');btn('New game',()=>{reset();send({reset:true})});paint()}
 reset();requestAnimationFrame(draw)
 if(!host){panel('Join a friend?','<p>Joining connects your browser directly to another player and may reveal your IP address. Only join someone you trust.</p>');btn('Join room',()=>{dlg.close();connect()});btn('Play solo',()=>{history.replaceState(null,'',location.pathname);host=true;dlg.close()})}
+
 
 
 

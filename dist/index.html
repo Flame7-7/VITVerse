@@ -8,9 +8,15 @@ dialog:has(#plan){width:min(95%,820px)}#plan{display:block;width:100%;border-rad
 #rooms button,#buildings button{padding:11px 7px;text-align:left}#indoors{color:#c2fa60}#zone{max-width:245px}
 @media(max-width:760px),(pointer:coarse){#tools{top:133px}#enter{bottom:144px}#zone{max-width:123px}header nav{gap:4px;max-width:197px}header nav button,#tools button{font-size:14px;padding:9px}}
 @media(max-height:480px){#enter,#play{bottom:60px}#tools{top:89px}}
-</style>
-<header><section><b>VIT<span>VERSE</span></b><small id="zone">VIT Bhopal</small></section><nav><button id="indoors">Interiors</button><button id="map">Map</button><button id="styleBtn">Avatar</button><button id="invite">+ Invite</button></nav></header>
-<footer><aside>WASD · Move　 Shift · Run　 Space · Jump<small>Drag to look around　 •　 Scroll to zoom</small></aside><div id="pad"><i></i><button data-k="KeyW">▲</button><button data-k="Space">↥</button><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><nav><button id="chat">Chat</button><button id="mic">Mic off</button><button id="games">Games</button></nav></footer>
+
+#club{background:#682eab;color:white}#mix{position:fixed;bottom:94px;left:50%;transform:translateX(-50%);background:#100b24eb;padding:8px;border-radius:18px;width:max-content;max-width:96vw}
+#moves,#deck{display:flex;align-items:center;justify-content:center;gap:4px}#mix button,#mix label{padding:9px 12px;cursor:pointer;background:#392857;font-size:14px;box-shadow:none;margin:0;border-radius:10px}#mix label{color:#92fbff}#mix .selected{background:#ec62c6;color:#200d30}#vol{width:78px;accent-color:#ff67df;padding:0;box-shadow:none}#deck{margin-bottom:7px}#song{margin:0 8px;font-size:14px}
+@media(max-width:760px),(pointer:coarse){#mix{bottom:134px}#mix button,#mix label,#song{font-size:12px;padding:7px 5px;margin:0}#vol{width:43px}header nav{max-width:219px}#deck,#moves{flex-wrap:wrap}}
+@media(max-height:510px){#mix{bottom:7px;max-width:52vw}#mix button,#mix label,#song{padding:5px;font-size:11px}#deck,#moves{flex-wrap:wrap}}
+@media(min-width:761px) and (pointer:fine){.dancing aside{display:none}.dancing footer{justify-content:end}#mix{bottom:16px;left:2%;transform:none}}@media(max-width:760px) and (orientation:portrait){.dancing #mix{bottom:125px}} </style>
+<header><section><b>VIT<span>VERSE</span></b><small id="zone">VIT Bhopal</small></section><nav><button id="club">♫ Dance club</button><button id="indoors">Interiors</button><button id="map">Map</button><button id="styleBtn">Avatar</button><button id="invite">+ Invite</button></nav></header>
+<div id="mix" hidden><div id="deck"><strong id="song">Dhol Rush</strong><button id="pause">Pause</button><button id="next">Next ›</button><input aria-label="Music volume" id="vol" type="range" min="0" max="100" value="33"><label for="pick">+ My song</label><input hidden type=file id="pick" accept="audio/*"></div><div id="moves"></div></div><footer><aside>WASD · Move　 Shift · Run　 Space · Jump<small>Drag to look around　 •　 Scroll to zoom</small></aside><div id="pad"><i></i><button data-k="KeyW">▲</button><button data-k="Space">↥</button><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><nav><button id="chat">Chat</button><button id="mic">Mic off</button><button id="games">Games</button></nav></footer>
 <div id="tools"><button hidden id="viewMode">3rd person</button><button hidden id="exit">Exit</button></div><button id="enter" hidden></button><button id="play" hidden>Play at this table</button><div id="notice" role=status></div><dialog><button style="float:right" onclick="this.parentNode.close()">✕</button><div id="content"></div></dialog><script src="game.js"></script></html>
+
 
 
