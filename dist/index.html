@@ -1,7 +1,7 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>VITVerse • Bhopal</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>VITVerse • Bhopal</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#8dd8fa;color:white;font:600 15px system-ui;overflow:hidden}body>canvas{position:fixed;inset:0;z-index:-1;touch-action:none}button,input,section,aside,dialog,#notice{border:0;border-radius:14px;padding:13px 17px;background:#13223bf2;color:white;font:inherit;box-shadow:0 3px 0 #08142c66}button{cursor:pointer;touch-action:none}button:hover{background:#334667}button:active{transform:translateY(2px)}header,footer,nav{display:flex;gap:8px;align-items:center}header,footer{position:fixed;left:2%;right:2%;justify-content:space-between;pointer-events:none}header{top:20px}footer{bottom:20px}header *,footer *{pointer-events:auto}b{font:1000 italic 23px Arial;letter-spacing:-1px}b span{color:#bbf654}small{display:block;color:#d4def0;font-size:13px}#invite,#play,.primary{background:#c2fa60;color:#142039}#play{position:fixed;bottom:100px;left:50%;translate:-50%}dialog{width:min(92%,410px);padding:24px;background:#14223a}dialog::backdrop{background:#0d20385e}dialog button,input{background:#304261;margin:3px}dialog h2{margin:0 0 16px}input{width:98%;background:white;color:#13223b}#grid{display:grid;grid-template-columns:repeat(3,1fr)}#grid button{font-size:32px;height:80px;color:#c2fa60}#notice{position:fixed;top:115px;left:50%;translate:-50%;max-width:90%;overflow-wrap:anywhere}#notice:empty{display:none}#pad{display:none}p{overflow-wrap:anywhere}#history{max-height:27vh;overflow:auto}dialog{max-height:85vh}
-@media(pointer:coarse),(max-width:760px){aside{display:none}#pad{display:grid;grid-template-columns:repeat(3,46px);gap:3px}button{padding:11px}header{align-items:start}header nav{flex-wrap:wrap;justify-content:end;max-width:210px}section{padding:9px}b{font-size:18px}#play{bottom:145px}footer nav{flex-wrap:wrap;justify-content:end;max-width:180px}}
+@media(pointer:coarse),(max-width:760px){aside{display:none}button{padding:11px}header{align-items:start}header nav{flex-wrap:wrap;justify-content:end;max-width:210px}section{padding:9px}b{font-size:18px}#play{bottom:145px}footer nav{flex-wrap:wrap;justify-content:end;max-width:180px}}
 dialog:has(#plan){width:min(95%,820px)}#plan{display:block;width:100%;border-radius:10px;margin:8px 0;cursor:crosshair}#stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}#stops button{text-align:left;padding:8px;font-size:14px}#stops button:hover{background:#476185}#stops span{color:#c2fa60;padding-right:6px}@media(min-width:900px){dialog:has(#plan){width:min(96%,1160px)}#plan{float:left;width:61%;margin-right:12px}#stops{padding-top:6px}#stops button{font-size:14px;padding:7px 5px}#stops+p{clear:both;padding-top:8px}}
 #tools{position:fixed;top:105px;right:2%;display:flex;flex-direction:column;gap:7px}#enter{position:fixed;bottom:100px;left:50%;translate:-50%;background:#c2fa60;color:#10223c;white-space:nowrap}#enter:not([hidden])+#play{display:none}
 #rooms,#buildings{display:grid;grid-template-columns:1fr 1fr;margin:14px 0;gap:2px}
@@ -37,11 +37,385 @@ header{flex-direction:column;align-items:end;gap:8px}header nav{max-width:65vw;f
 #tourSource:hover{text-decoration:underline}
 .touring header nav,.touring #tools,.touring footer,.touring #play{display:none}
 @media(max-width:510px){#tourChoice{font-size:12px;width:min(51vw,213px)}#tourBar button{padding:6px 9px}#tourBar #tourEnd{font-size:12px;padding:10px 6px}#tourBar{gap:3px}#tourSource{font-size:11px}}
+
+#nameTags{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.tag{position:absolute;transform:translate(-50%,-100%);text-align:center;max-width:min(225px,65vw);font-weight:600;filter:drop-shadow(0 2px 3px #11172840)}
+.tag span{display:inline-block;background:#101e31e6;border:1px solid #ffffff47;border-radius:20px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:4px 10px;font-size:13px}
+.tag.mine span{background:#132c32e8;color:#aeffe0;border-color:#75ead485}
+.speech{position:relative;background:#fff;color:#152339;border-radius:13px;padding:7px 11px;font-size:14px;line-height:1.32;margin:0 auto 8px;width:max-content;max-width:min(220px,60vw);overflow-wrap:anywhere;unicode-bidi:plaintext}
+.speech:after{content:'';position:absolute;bottom:-4px;left:calc(50% - 5px);width:10px;height:10px;transform:rotate(45deg);background:white}
+dialog:has(.roomPane){width:min(94vw,444px);padding:25px;border:1px solid #ffffff2e;border-radius:20px;box-shadow:0 20px 60px #05122b66}
+dialog:has(.roomPane)::backdrop{background:#09162d50}
+dialog:has(.roomPane) h2{font-size:25px;margin:6px 0 16px;letter-spacing:-.5px}
+.roomPane p{font-size:16px;line-height:1.45;font-weight:500;color:#e1ecff}
+.roomPane label,.rosterTitle{display:block;font-size:14px;color:#a6f5df}
+.roomPane input{width:100%;margin:7px 0 13px;font-size:16px;border-radius:10px;padding:12px;background:#f3f8ff}
+.roomPane small{font-size:14px;font-weight:400;line-height:1.45;margin-bottom:15px}
+.roomPane button{margin:0;border-radius:10px;font-size:15px}
+#roomError:not(:empty){color:#ffd591;margin-bottom:14px}
+#joinPublic,#solo{display:block;width:100%}
+#solo{margin-top:7px;background:transparent;box-shadow:none;color:#d4def0}
+#campusList{max-height:32vh;overflow:auto;margin:10px 0 20px}
+#campusList div,.rosterTitle,#roomActions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#campusList div{padding:9px 0;font-size:15px;border-bottom:1px solid #ffffff22}
+#campusList span{overflow-wrap:anywhere}
+#campusList button{padding:7px 9px;font-size:13px;white-space:nowrap}
+#roomActions button{padding:11px}
+@media(max-width:500px){.tag span{font-size:12px}.roomPane button{padding:11px 8px}dialog:has(.roomPane){padding:18px}}
+
+#mic.active{color:#9affdf;box-shadow:inset 0 0 0 1px #79f4ce94}
+#voiceChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog:has(#campusList){width:min(96vw,505px)}
+#campusList{max-height:min(43vh,365px);scrollbar-width:thin}
+#campusList div{gap:10px;flex-wrap:wrap}
+#campusList section{background:none;box-shadow:none;padding:0;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#campusList button{padding:9px 10px}
+#campusList .kick{background:#532939;color:#ffd5df}
+#campusList button[aria-pressed=true]{background:#2f524e;color:#a3ffdb}
+#campusList small{margin:2px 0 0;font-size:13px;color:#b0bfd3}
+#campusList .voiceActive{color:#9dfde1}
+@media(max-width:475px){
+ #campusList div{flex-direction:column;align-items:stretch;gap:6px}
+ #campusList span{display:flex;gap:5px;justify-content:space-between;align-items:center}
+ #campusList small{white-space:nowrap}
+ #campusList section button{flex:1}
+ #roomActions button{font-size:13px;padding:11px 7px}
+}
+
+.touring footer:has(#mic.active){display:flex;justify-content:flex-end;top:78px;bottom:auto}
+.touring footer aside,.touring footer #pad,.touring footer nav button:not(#mic){display:none}
+@media(max-height:490px){.touring footer:has(#mic.active){top:10px}}
+
+@media(min-width:801px) and (max-width:870px) and (min-height:491px){#tools{top:176px}}
+#fly[aria-pressed="true"]{background:#c2fa60;color:#10223c}
+#vertical,.touring #vertical{display:none}
+#pad,#vertical{user-select:none;-webkit-user-select:none;touch-action:none}
+#notice{pointer-events:none}
+@media(pointer:coarse),(max-width:760px){
+  footer{bottom:max(12px,env(safe-area-inset-bottom));justify-content:flex-end}
+  footer nav{max-width:none;gap:5px}
+  #pad,#vertical{position:absolute;bottom:50px}
+  #pad{left:12px;width:114px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#0c1c32a8;border:2px solid #fff8;box-shadow:inset 0 0 0 9px #13223b44}
+  #pad:before{content:"";position:absolute;inset:11px;border:2px dashed #ffffff45;border-radius:50%;pointer-events:none}
+  #thumb{width:42%;aspect-ratio:1;border-radius:50%;background:#f2f7faee;border:2px solid white;box-shadow:0 3px 9px #03112166;transition:transform .12s;pointer-events:none}
+  #pad.held #thumb{background:#c2fa60;transition:none}
+  #vertical{right:8px;display:flex;gap:8px;align-items:flex-end}
+  #vertical button{width:62px;height:62px;border-radius:50%;background:#102138cd;border:2px solid #fff9;padding:0;font-size:14px}
+  #vertical button.held{background:#c2fa60;color:#10223c}
+  #enter,#play{bottom:184px}
+  .dancing #mix{bottom:176px}
+}
+@media(max-height:510px) and (pointer:coarse),(max-height:510px) and (max-width:760px){
+  #pad{width:100px;bottom:2px}
+  #tools{top:97px;flex-direction:row;gap:4px}
+  #vertical{bottom:49px}
+  #vertical button{width:53px;height:53px;font-size:12px}
+  #enter,#play{bottom:68px}
+  .dancing #mix{bottom:6px;left:46%;max-width:48vw}
+  .dancing footer nav{max-width:153px}
+  .dancing #vertical{bottom:88px}
+}
+@media(max-width:359px){
+  #pad{width:98px;left:6px}
+  #vertical button{width:53px;height:53px;font-size:12px}
+}
+
+.tag:not(.mine) span::before{content:"";display:inline-block;width:9px;height:9px;background:var(--hoodie);border-radius:50%;margin-right:6px;box-shadow:0 0 0 1px #fff9}
+#gesturesList,#danceList{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#gesturesList button,#danceList button{padding:12px 4px;margin:0;border-radius:10px;font-size:14px}
+#gesturesList button:first-child{grid-column:span 2;background:#c2fa60;color:#172a3f}
+#danceList button:first-child{color:#ffc5cb}
+dialog:has(#wardrobe){width:min(94vw,728px);padding:22px 24px 24px;border:1px solid #ffffff30;border-radius:23px;background:#122039;box-shadow:0 22px 80px #0006;max-height:94dvh}
+dialog:has(#wardrobe)::backdrop{background:#050e1c85;backdrop-filter:blur(4px)}
+dialog:has(#wardrobe) h2{font-size:26px;line-height:36px;letter-spacing:-.7px;margin:0 0 18px}
+dialog:has(#wardrobe)>button{margin:0;padding:0;width:34px;height:34px;box-shadow:none;border-radius:50%;font-size:16px;background:#ffffff17}
+#wardrobe{display:grid;grid-template-columns:.88fr 1.12fr;gap:23px;clear:both}
+#studio{display:flex;flex-direction:column;min-height:365px;overflow:hidden;position:relative;border-radius:16px;background:radial-gradient(ellipse at 50% 35%,#f4fff5,#c2e8e3 50%,#90bfbf 100%)}
+#turntable{position:relative;flex:1}
+#model{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#model:active{cursor:grabbing}
+#rotate{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:4px 14px 12px;color:#24414d;font-size:13px}
+#wardrobe button{margin:0;box-shadow:none;border-radius:10px;font-size:14px;padding:10px 12px;background:#263958}
+#wardrobe #rotate button{width:34px;height:34px;padding:0;border-radius:50%;background:#f8ffffa5;color:#14223b;font:600 24px/1 system-ui}
+#closet{display:flex;flex-direction:column;gap:20px;min-width:0}
+#categories{display:flex;gap:4px;background:#0c1729;padding:4px;border-radius:13px}
+#categories button,#outfitActions .primary{flex:1}
+#categories button{background:transparent;color:#becfe7}
+#wardrobe #categories button{padding:9px 4px;font-size:13px}
+#characters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#wardrobe #characters button{padding:0 0 6px;overflow:hidden;position:relative;font-weight:650}
+#characters img{display:block;width:100%;height:clamp(68px,12dvh,94px);object-fit:contain;margin-bottom:5px}
+#wardrobe #characters button[aria-pressed=true]{outline:2px solid #c2fa60;color:#c2fa60}
+#characters button[aria-pressed=true]::after{content:'✓';position:absolute;right:4px;top:4px;border-radius:50%;background:#c2fa60;color:#132537;width:19px;line-height:19px}
+@media(max-width:600px){#characters img{height:clamp(54px,10dvh,86px)}#characters{gap:7px}}
+#wardrobe button:hover{filter:brightness(1.16)}
+#categories button[aria-pressed=true],#wardrobe .picks button:not(.swatch)[aria-pressed=true]{background:#354f70;color:#bcffe2;box-shadow:inset 0 0 0 1px #80ebc67a}
+#options{flex:1;display:flex;flex-direction:column;gap:18px}
+#options fieldset{margin:0;border:none;padding:0;min-width:0}
+#options legend{display:flex;justify-content:space-between;width:100%;font-size:14px;padding:0;margin-bottom:10px}
+#options legend span{font-weight:500;color:#b7c7dc}
+.picks{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:2px 3px}
+#wardrobe .picks button{font-size:13px;padding:8px 10px}
+#wardrobe .picks .swatch{height:31px;width:31px;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px #ffffff26}
+#wardrobe .swatch[aria-pressed=true]{outline:2px solid #d7ff9b;outline-offset:3px}
+#wardrobe .swatch:focus-visible{outline:3px solid white;outline-offset:3px}
+#outfitActions{display:flex;gap:9px}
+#wardrobe .primary{background:#c2fa60;color:#15223b;padding:13px}
+#wardrobe #undoLook{color:#c6d5ee}
+#moves{flex-wrap:wrap}
+@media(max-width:680px) and (orientation:portrait){
+ dialog:has(#wardrobe){padding:14px 16px 16px;width:95vw;border-radius:18px}
+ dialog:has(#wardrobe) h2{font-size:22px;margin-bottom:10px}
+ #wardrobe{grid-template-columns:1fr;gap:12px}
+ #studio{min-height:0;height:clamp(148px,31dvh,308px)}
+ #rotate{position:absolute;bottom:6px;left:6px;right:6px;padding:0;pointer-events:none}
+ #rotate button{pointer-events:auto}
+ #rotate span{display:none}
+ #closet,#options{gap:12px}
+ #options legend{margin-bottom:6px;font-size:13px}
+ #wardrobe .picks .swatch{width:clamp(23px,7.65vw,33px);height:clamp(23px,7.65vw,33px)}
+ #wardrobe .picks{gap:clamp(7px,2.3vw,10px)}
+ #wardrobe #categories button{padding:7px}
+}
+@media(max-width:680px) and (orientation:landscape){
+ #studio{min-height:260px;position:sticky;top:0;align-self:start;height:70dvh}
+ #rotate span{display:none}
+}
+@media(max-height:510px){
+ #tools{display:grid;grid-template-columns:repeat(2,minmax(55px,auto));gap:4px}
+ .touring #tools{display:none}
+ #tools button{padding:7px 8px;font-size:12px}
+}
+@media(min-width:761px) and (pointer:fine){.dancing #mix{max-width:min(650px,calc(96vw - 310px))}}
+@media(max-height:510px) and (pointer:coarse),(max-height:510px) and (max-width:760px){#tools{top:78px}}
+#mix #offStage{position:absolute;right:0;top:-37px;background:#13223b;color:#a3ffe7}
+#mix #groupDance{color:#8cfbff;border:1px solid #80edff91}
+#mix #groupDance.selected{color:#13223b;background:#8cfbff}
+@media(max-width:760px),(pointer:coarse){#mix #offStage{top:-32px}}
+
+dialog:has(#match),dialog:has(#tables){width:min(94vw,446px);max-height:94dvh;padding:18px 20px;background:#11223a;border:1px solid #ffffff30;border-radius:20px}
+dialog:has(#match) h2,dialog:has(#tables) h2{margin:0 0 12px;font-size:22px}
+#tables>div{background:#203653;padding:15px;border-radius:14px;margin:10px 0}
+#hangout{display:flex;flex-wrap:wrap;gap:8px}
+#tables strong,#tables small,#surface small{display:block}
+#tables strong{font-size:18px;margin-bottom:8px}
+#tables small,#surface small{margin-top:7px;color:#d5e1ee}
+#tables button:first-of-type,#actions button:first-child{background:#c2fa60;color:#10223a}
+#match{text-align:center;clear:both}
+#match #status{margin:9px 0;font-size:15px}
+#match #grid{margin:auto;width:min(62vw,38dvh,268px);grid-template-columns:repeat(3,1fr);gap:5px}
+#match #grid button{width:100%;height:auto;aspect-ratio:1;padding:0;margin:0;opacity:1;background:#284263;font-size:clamp(20px,5vh,40px)}
+#match #grid button:enabled:hover{background:#357599}
+#actions,#seats{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
+#actions{margin-top:10px}
+#actions button{margin:0;padding:10px 12px}
+#seats span{font-size:12px;border-radius:7px;padding:4px 8px;overflow-wrap:anywhere}
+#ludo{display:grid;grid-template:repeat(15,1fr)/repeat(15,1fr);aspect-ratio:1;width:min(100%,48dvh,354px);margin:auto;gap:1px;background:#728395;border:3px solid white;border-radius:9px;overflow:hidden}
+#ludo span{position:relative;display:grid;place-items:center;background:#fff7e9;color:#364759;min-width:0;min-height:0}
+#match .tone0{background:#c83c41;color:white}
+#match .tone1{background:#137651;color:white}
+#match .tone2{background:#f2ba39;color:#382704}
+#match .tone3{background:#1c64c8;color:white}
+#ludo .yard{border:5px solid #ffffff44}
+#ludo .nest{border-radius:50%}
+#ludo .safe:empty:after{content:'★';position:absolute;font-size:12px}
+#ludo b{display:grid;place-items:center;border-radius:50%;outline:1.5px solid white;box-shadow:0 2px 4px #0008;font-size:clamp(9px,1.7vh,13px);line-height:1;width:96%;height:96%;z-index:1}
+#ludo .stack{grid-template:repeat(2,1fr)/repeat(2,1fr)}
+#ludo .stack b{font-size:8px;outline-width:1px}
+#ludo .crowd b{font-size:0;outline-width:0}
+/* HUD */
+:root{--ink:#0e1d31ed;--line:1px solid #ffffff30;--lime:#c2fa60;--edge:18px;--top:max(var(--edge),env(safe-area-inset-top));--right:max(var(--edge),env(safe-area-inset-right));--left:max(var(--edge),env(safe-area-inset-left));--bottom:max(var(--edge),env(safe-area-inset-bottom))}
+.starting>:not(#loading){visibility:hidden}
+#loading{position:fixed;inset:0;display:grid;justify-items:center;align-content:center;gap:16px;z-index:99;background:radial-gradient(ellipse at center,#203958,#0b1628 75%);text-align:center;padding:24px;color:#dbe9fc}
+#loading svg{width:min(70vw,320px);max-height:28dvh;color:#9db6d3}
+#loading b{font-size:clamp(36px,10vw,56px);letter-spacing:-3px;color:white}
+#loading progress{width:min(65vw,268px);height:6px;accent-color:var(--lime);border:0;border-radius:8px;overflow:hidden}
+#loading progress::-webkit-progress-bar{background:#ffffff26}
+#loading progress::-webkit-progress-value{background:var(--lime)}
+#loadingText{font-size:14px}
+#retry{background:var(--lime);color:#122239}
+header,#talk,#tools{top:var(--top)}
+header,footer{left:var(--left);right:var(--right)}
+header{align-items:flex-end;z-index:5;gap:7px}
+header section,header nav,footer nav,#tools,#talk,#tray,#mix,#tourBar{background:var(--ink);border:var(--line);box-shadow:0 4px 16px #06132829;border-radius:16px}
+header section{padding:8px 14px;gap:14px;max-width:100%;pointer-events:none}
+header b{font-size:19px}
+#zone{font-size:13px;color:#edf4ff;max-width:none}
+header nav,footer nav,#tools{padding:4px;gap:2px;flex-wrap:nowrap;max-width:none}
+header nav button,footer nav button,#tools button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 13px;border-radius:11px;font-size:14px;background:transparent;box-shadow:none;white-space:nowrap}
+header nav button[hidden],#tools button[hidden]{display:none}
+button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #70eaf8;outline-offset:1px}
+header nav button:hover,footer nav button:hover,#tools button:hover,#menu[aria-expanded=true]{background:#ffffff20}
+#invite{order:2;background:var(--lime);color:#16273b}
+#invite:hover,#joinPublic:hover{background:#d5ff91}
+#tray:not([hidden]){display:grid;gap:3px;position:absolute;right:0;top:calc(100% + 6px);width:210px;padding:6px;background:#102139;max-height:calc(100dvh - 126px);overflow:auto}
+#tray button{justify-content:flex-start;width:100%;gap:13px;min-height:43px;color:white;background:transparent}
+#tray button:hover,#tray button:focus-visible{background:#28405f}
+#tray svg{color:#bfeaff}
+#tray #club svg{color:#f6a8ed}
+#talk{left:var(--left);background:#0c1b2ed9;width:clamp(236px,24vw,318px)}
+#talk button{font-size:14px;min-height:40px}
+#chat:before{content:"";display:inline-block;height:9px;width:12px;border:1.6px solid #aeebff;border-radius:4px 4px 4px 0;margin-right:8px}
+#talk #collapse{font-size:19px;padding:4px 13px}
+#history{height:clamp(70px,12dvh,135px);font-size:13px;line-height:1.5}
+#say{padding-left:13px;min-width:0;flex:1}
+#talk #chatMic{display:grid;place-items:center;position:relative;flex:none;width:40px;height:40px;padding:0;margin:0;border-radius:50%;color:#bcf6fb}
+#chatMic svg{width:21px;height:21px}
+#talk #chatMic[aria-pressed=true]{background:#9affdf;color:#0c2637}
+#chatMic[data-mode=off]::after{content:"";position:absolute;width:23px;height:2px;transform:rotate(45deg);background:currentColor;box-shadow:0 1px #102338}
+#talk #chatMic[data-mode=listen]{background:#354f70}
+#talk #chatMic[data-mode=pending]{color:#ffd783}
+#tools{right:var(--right);top:calc(var(--top) + 104px);display:flex;flex-direction:column}
+#tools button{justify-content:flex-start}
+footer, .dancing footer{bottom:var(--bottom);justify-content:center}
+footer nav{gap:4px}
+footer aside{display:none}
+#respawn{order:3;color:#c3d5ec}
+#mic:not(.active){color:#bcf6fb}
+#notice:not(:empty){top:32%;z-index:6;max-width:min(440px,90vw);text-align:center}
+#enter,#play{bottom:calc(var(--bottom) + 65px)}
+#keys{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin:0}
+#keys dt{color:#b5d0e7}
+#keys dd{margin:0}
+dialog{border:var(--line);box-shadow:0 14px 50px #0005;border-radius:21px;max-height:92dvh;overscroll-behavior:contain}
+dialog>button:first-child{height:36px;width:36px;padding:0;margin:0;border-radius:50%;box-shadow:none}
+dialog:has(#joinForm):before{content:'VITVERSE   /   BHOPAL';font:800 12px system-ui;letter-spacing:1.7px;color:var(--lime)}
+dialog:has(#joinForm) h2{margin-top:14px}
+dialog:has(#joinForm)::backdrop{background:#06132580;backdrop-filter:blur(3px)}
+#joinForm p{margin:0 0 18px}
+#joinForm #solo{background:#243753;color:white}
+#joinForm #solo:hover{background:#364e70}
+.dancing #mix{bottom:calc(var(--bottom) + 68px);left:50%;transform:translateX(-50%);max-width:min(94vw,840px);background:#181633f5;padding:9px}
+#mix #moves,#mix #deck{flex-wrap:wrap;gap:5px}
+#mix button,#mix label{padding:9px 10px}
+#mix #offStage{top:-41px}
+#mix #moves button.selected{background:#ed87d8;color:#231235}
+.touring #tools,.touring footer:not(:has(#mic.active)){display:none}
+.touring footer:has(#mic.active){justify-content:end;top:calc(var(--top) + 45px)}
+#tourBar{bottom:var(--bottom)}
+@media(max-width:800px),(pointer:coarse){
+ :root{--edge:10px}
+ header nav button,footer nav button,#tools button{font-size:13px;min-height:42px;gap:5px;padding:8px 10px}
+ header section{display:flex;padding:6px 11px}
+ #zone{max-width:calc(100vw - 145px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px}
+ header section b{display:none}
+ #tools{top:calc(var(--top) + 96px)}
+ #tools button{justify-content:center}
+ #tools button svg{display:none}
+ #talk{width:min(340px,94vw);z-index:7}
+ #talk.closed button{padding:5px 9px}
+ #talk:not(.closed)~header,#talk:not(.closed)~header *{visibility:hidden}
+ #say{font-size:16px}
+ #history{height:20dvh}
+ #pad{left:4px;bottom:62px}
+ #vertical{right:4px;bottom:62px}
+ #enter,#play{bottom:calc(var(--bottom) + 188px);max-width:95vw;white-space:normal}
+ .dancing #mix{bottom:calc(var(--bottom) + 184px);width:calc(100vw - 20px);max-height:calc(100dvh - 336px);overflow:auto}
+ #mix button,#mix label{font-size:12px;min-height:35px;padding:7px 9px}
+ #mix #offStage{position:static;display:block;margin:0 auto 6px;width:100%;min-height:32px}
+ #deck label{display:grid;align-items:center}
+ #mix #moves{display:grid;grid-template-columns:repeat(5,1fr)}
+ #moves button{padding:6px 2px}
+ #tray:not([hidden]){max-height:calc(100dvh - 116px)}
+ .touring footer:has(#mic.active){top:calc(var(--top) + 36px)}
+}
+@media(max-width:400px){
+ header nav button{padding:7px 9px}
+ header nav>button svg{display:none}
+ #talk.closed #collapse{display:none}
+ #talk.closed #chat{padding:8px 11px}
+ #moves button{font-size:11px}
+ #tourChoice{width:min(46vw,195px)}
+}
+@media(max-height:510px){
+ :root{--edge:8px}
+ header section{display:none}
+ #tools{top:calc(var(--top) + 60px);flex-direction:row;flex-wrap:wrap;max-width:210px}
+ #tools button{font-size:12px;padding:6px 9px;min-height:36px}
+ #tray:not([hidden]){max-height:calc(100dvh - 82px)}
+ #talk{max-width:38vw}
+ #history{height:27dvh}
+ .touring header section{display:flex}
+ .touring footer:has(#mic.active){top:calc(var(--top) + 45px)}
+ #pad{bottom:2px}
+ #vertical{bottom:4px}
+ #enter,#play{bottom:calc(var(--bottom) + 66px)}
+ .dancing #mix{left:50%;bottom:calc(var(--bottom) + 59px);width:calc(100vw - 292px);max-width:590px;max-height:calc(100dvh - 137px);overflow:auto}
+ .dancing footer nav{max-width:none}
+ .dancing #vertical{bottom:4px}
+ #mix #moves{display:flex;flex-wrap:wrap}
+ #mix #moves button,#mix #deck button,#mix label,#mix #offStage{font-size:11px;min-height:30px;padding:5px 7px}
+ #mix #offStage{position:static;width:auto;margin:0 auto 5px;display:block}
+}
+@media(max-height:510px) and (max-width:640px){
+ #pad{width:86px}
+ footer nav button svg{display:none}
+ footer nav button{padding:7px;font-size:12px}
+ #vertical{flex-direction:column}
+ .dancing #mix{width:calc(100vw - 225px)}
+}
+@media(max-height:510px) and (orientation:portrait){
+ .dancing #mix{width:94vw;bottom:125px;max-height:38dvh}
+}
+
+
+#mix #stageActions{display:flex;gap:5px;justify-content:center}
+#mix #stageActions button{position:static;width:auto;min-height:36px;margin:0}
+#mix #stageToggle{color:#fbceff}
+#mix:not(.folded) #stageActions{margin-bottom:6px}
+#mix.folded #moves,#mix.folded #deck{display:none}
+.dancing #mix.folded{width:max-content;padding:5px;max-height:none}
+@media(min-width:801px) and (min-height:511px) and (pointer:fine){
+ #mix:not(.folded) #stageActions{position:absolute;bottom:100%;right:0}
+ #mix:not(.folded) #stageActions button{background:#171b31}
+}
+@media(max-height:510px){
+ .dancing #mix.folded{bottom:calc(var(--bottom) + 58px);padding:4px;white-space:nowrap}
+ #mix #stageActions button{font-size:12px;padding:7px}
+}
+@media(max-width:800px) and (min-height:511px){
+ .dancing #mix.folded{bottom:calc(var(--bottom) + 182px)}
+}#tray #club[hidden]{display:none}
+#tray svg{pointer-events:none}
 </style>
-<div id="talk"><div class="row"><button id="chat">Chat</button><button id="collapse" aria-label="Toggle chat">−</button></div><div id="history" role="log"></div><form id="chatForm"><input autocomplete="off" id="say" maxlength="150" placeholder="Press / to chat" aria-label="Chat message"><button aria-label="Send message">➤</button></form></div>
-<header><section><b>VIT<span>VERSE</span></b><small id="zone">VIT Bhopal</small></section><nav><button id="club">♫ Dance club</button><button id="indoors">Interiors</button><button id="tour">360° tour</button><button id="map">Map</button><button id="styleBtn">Avatar</button><button id="invite">+ Invite</button></nav></header>
-<div id="mix" hidden><div id="deck"><strong id="song">Dhol Rush</strong><button id="pause">Pause</button><button id="next">Next ›</button><input aria-label="Music volume" id="vol" type="range" min="0" max="100" value="33"><label for="pick">+ My song</label><input hidden type=file id="pick" accept="audio/*"></div><div id="moves"></div></div><div hidden id="tourBar"><button id="tourBack" aria-label="Previous stop">‹</button><div><select aria-label="Tour stop" id="tourChoice"></select><a id="tourSource" target="_blank" rel="noopener noreferrer">Original 360° ↗</a></div><button id="tourForward" aria-label="Next stop">›</button><button id="tourEnd">Walk here</button></div><footer><aside>WASD · Move　 Shift · Run　 Space · Jump<small>Drag to look around　 •　 Scroll to zoom</small></aside><div id="pad"><i></i><button data-k="KeyW">▲</button><button data-k="Space">↥</button><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><nav><button id="respawn">Respawn</button><button id="mic">Mic off</button><button id="games">Games</button></nav></footer>
-<div id="tools"><button hidden id="viewMode">3rd person</button><button hidden id="exit">Exit</button></div><button id="enter" hidden></button><button id="play" hidden>Play at this table</button><div id="notice" role=status></div><dialog><button style="float:right" onclick="this.parentNode.close()">✕</button><div id="content"></div></dialog><script src="game.js"></script></html>
+<body class="starting">
+<div id="loading" role="status">
+ <svg viewBox="0 0 320 110" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+ <path d="M0 105H320M21 105V43H115M205 43H299V105M112 105V29H208V105M105 29H215V21H105ZM128 105V74H192V105M120 74H200V67H120ZM141 74V105M179 74V105"/>
+ <path stroke-width="12" stroke-dasharray="10 7" d="M31 58H108M31 79H108M212 58H291M212 79H291M123 46H197"/>
+ <path stroke="#c2fa60" stroke-width="3" d="M144 2l5 12 5-12M159 2v13M164 3h13M170 3v12"/>
+ </svg>
+ <b>VIT<span>VERSE</span></b>
+ <progress aria-label="Campus assets"></progress><div id="loadingText">Building VIT Bhopal…</div>
+ <button hidden id="retry" onclick="location.reload()">Try again</button>
+</div>
+<script>
+function showLoadError(){
+ const screen=document.getElementById('loading')
+ if(!screen)return
+ screen.dataset.failed='true'
+ screen.querySelector('progress').hidden=true
+ document.getElementById('loadingText').textContent='Could not start the campus. Check your connection and WebGL support.'
+ document.getElementById('retry').hidden=false
+}
+window.addEventListener('error',showLoadError)
+</script>
+<div id="talk"><div class="row"><button id="chat">Chat</button><button id="collapse" aria-label="Toggle chat">−</button></div><div id="history" role="log"></div><form id="chatForm"><input autocomplete="off" id="say" maxlength="150" placeholder="Message campus" aria-label="Chat message"><button type="button" id="chatMic" aria-label="Nearby voice options"></button><button aria-label="Send message">➤</button></form></div>
+<header><section><b>VIT<span>VERSE</span></b><small id="zone">VIT Bhopal</small></section>
+<nav aria-label="Campus"><button id="map">Map</button><button id="invite">Play online</button>
+<button id="menu" aria-expanded="false" aria-controls="tray">Menu</button>
+<div id="tray" hidden>
+<button id="indoors" hidden>Rooms</button>
+<button id="club">AB2 stage</button>
+<button id="styleBtn">Avatar</button>
+<button id="help">Controls</button>
+</div></nav></header>
+<div id="mix" hidden><div id="deck"><strong id="song">Dhol Rush</strong><button id="pause">Pause</button><button id="next">Next ›</button><input aria-label="Music volume" id="vol" type="range" min="0" max="100" value="33"><label for="pick">+ My song</label><input hidden type=file id="pick" accept="audio/*"></div><div id="stageActions"><button id="stageToggle" aria-expanded="true" aria-controls="deck moves">Hide controls</button><button id="offStage">Step off</button></div><div id="moves"></div></div><div hidden id="tourBar"><button id="tourBack" aria-label="Previous stop">‹</button><div><select aria-label="Tour stop" id="tourChoice"></select><a id="tourSource" target="_blank" rel="noopener noreferrer">Original 360° ↗</a></div><button id="tourForward" aria-label="Next stop">›</button><button id="tourEnd">Walk here</button></div><footer><aside><span id="moveHint"></span></aside><div id="pad" role="group" aria-label="Movement joystick"><span id="thumb"></span></div>
+<div id="vertical"><button id="descend" hidden>Down</button><button id="jump">Jump</button></div><nav><button id="respawn">Respawn</button><button id="mic">Voice off</button><button id="games">Games</button></nav></footer>
+<div id="tools"><button id="fly" aria-pressed="false" aria-keyshortcuts="F"><span id="flyLabel">Fly</span></button><button id="gestures" title="Emotes (G) · Sit or stand (X)" aria-keyshortcuts="G">Emotes</button><button hidden id="viewMode">3rd person</button><button hidden id="exit">Exit</button></div><button id="enter" hidden></button><button id="play" hidden>Play at this table</button><div id="notice" role=status></div><dialog><button aria-label="Close" style="float:right" onclick="this.parentNode.close()">✕</button><div id="content"></div></dialog><script defer src="game.js" onerror="showLoadError()"></script></body></html>
+
+
 
 
 

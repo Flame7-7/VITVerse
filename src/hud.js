@@ -1,0 +1,81 @@
+import { DefaultLoadingManager } from 'three'
+
+export function startLoading() {
+  const screen = document.getElementById('loading')
+  const text = document.getElementById('loadingText')
+  const progress = screen.querySelector('progress')
+  const manager = DefaultLoadingManager
+  let ready = false
+  manager.onProgress = (_, done, total) => {
+    progress.max = total
+    progress.value = done
+    text.textContent = done === total ? 'Rendering campus…' : 'Loading campus · ' + done + ' of ' + total
+  }
+  manager.onLoad = () => {
+    ready = true
+  }
+  // Optional sky and surface downloads must not block a playable scene.
+  const timeout = setTimeout(() => {
+    ready = true
+  }, 9000)
+  return () => {
+    if (!ready || screen.dataset.failed) return false
+    clearTimeout(timeout)
+    manager.onLoad = manager.onProgress = undefined
+    screen.remove()
+    document.body.classList.remove('starting')
+    return true
+  }
+}
+
+const paths = {
+  chatMic: 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 10v1a7 7 0 0 0 14 0v-1 M12 18v4 M9 22h6',
+  map: 'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16',
+  menu: 'M4 6h16 M4 12h16 M4 18h16',
+  games: 'M8 6h8q4 0 5 6l1 5q0 5-6-1H8q-6 6-6 1l1-5q1-6 5-6z M6 11h4 M8 9v4 M15 12h.1 M18 10h.1',
+  gestures: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 10h.1 M16 10h.1 M8 14q4 6 8 0',
+  fly: 'M3 10 21 3l-7 18-3-8z M11 13 21 3',
+  respawn: 'M4 11a8 8 0 1 1 2 7 M4 4v7h7',
+  club: 'M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  indoors: 'M2 21h20 M5 21V3h14v18 M9 21V14h6v7 M9 7h1 M14 7h1 M9 10h1 M14 10h1',
+  styleBtn: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0z',
+  help: 'M2 5h20v14H2z M6 9h.1 M10 9h.1 M14 9h.1 M18 9h.1 M7 15h10',
+}
+export function createHud({ $, panel }) {
+  for (const [id, d] of Object.entries(paths)) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const path = document.createElementNS(svg.namespaceURI, 'path')
+    svg.setAttribute('viewBox', '0 0 24 24')
+    svg.setAttribute('aria-hidden', 'true')
+    path.setAttribute('d', d)
+    svg.append(path)
+    $(id).prepend(svg)
+  }
+  const menu = $('menu'),
+    tray = $('tray')
+  function toggle(open) {
+    tray.hidden = !open
+    menu.setAttribute('aria-expanded', String(open))
+  }
+  menu.onclick = () => toggle(tray.hidden)
+  tray.addEventListener('click', (e) => {
+    if (e.target.closest('button')) toggle(false)
+  })
+  document.addEventListener('pointerdown', (e) => {
+    if (!tray.hidden && !menu.contains(e.target) && !tray.contains(e.target)) toggle(false)
+  })
+  document.addEventListener('keydown', (e) => {
+    if (!tray.hidden && e.key === 'Escape') {
+      toggle(false)
+      menu.focus()
+    }
+  })
+  document.addEventListener('focusin', (e) => {
+    if (!menu.contains(e.target) && !tray.contains(e.target)) toggle(false)
+  })
+  $('help').onclick = () =>
+    panel(
+      'Controls',
+      '<dl id="keys"><dt>Move</dt><dd>WASD or joystick</dd><dt>Run</dt><dd>Shift or full tilt</dd><dt>Look</dt><dd>Drag the view</dd><dt>Zoom</dt><dd>Scroll</dd><dt>Jump or rise</dt><dd>Space</dd><dt>Fly</dt><dd>F</dd><dt>Descend</dt><dd>C or Ctrl</dd><dt>Enter or exit</dt><dd>E near a door</dd><dt>Indoor camera</dt><dd>V</dd><dt>Kick football</dt><dd>Aim the camera and press E near the ball or tap Kick ball</dd><dt>Emotes</dt><dd>G</dd><dt>Sit or stand</dt><dd>X</dd><dt>Chat</dt><dd>/ or Enter</dd></dl>',
+    )
+}

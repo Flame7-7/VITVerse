@@ -1,1 +1,21 @@
-{"scripts":{"build":"esbuild main.js --bundle --minify --outfile=dist/game.js"},"dependencies":{"three":"0.160.1","peerjs":"1.5.5","esbuild":"0.28.2"}}
+{
+  "scripts": {
+    "start": "node server.js",
+    "test:public": "node --test tests/public.test.js",
+    "test:public-browser": "node tests/browser.js --public",
+    "build": "esbuild src/main.js --bundle --minify --outfile=dist/game.js",
+    "test": "node --test tests/protocol.test.js tests/rooms.test.js tests/voice.test.js tests/movement.test.js tests/avatar.test.js tests/stage.test.js tests/boards.test.js tests/ab2.test.js tests/g1.test.js tests/mayuri.test.js tests/approach.test.js tests/boysHostel.test.js",
+    "test:browser": "node tests/browser.js",
+    "test:capacity": "node tests/capacity.js"
+  },
+  "dependencies": {
+    "ws": "8.23.4",
+    "three": "0.160.1",
+    "peerjs": "1.5.5",
+    "esbuild": "0.28.2"
+  },
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

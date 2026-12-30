@@ -1,0 +1,123 @@
+import { publicNetwork } from './publicNetwork.js'
+import { createBall } from './ball.js'
+import { createHud, startLoading } from './hud.js'
+import { createWardrobe } from './wardrobe.js'
+import { createEmotes } from './emotes.js'
+import { createWorld } from './world.js'
+import { createAvatarFactory } from './avatar.js'
+import { createControls } from './controls.js'
+import { createUI } from './ui.js'
+import { createNavigation } from './navigation.js'
+import { createNetwork } from './net.js'
+import { createChat } from './chat.js'
+import { createVoice } from './voice.js'
+import { createClub } from './club.js'
+import { createGames } from './games.js'
+import { createPlayers } from './players.js'
+import { createRooms } from './rooms.js'
+
+let finishLoading = startLoading()
+const world = createWorld()
+const avatar = createAvatarFactory(world)
+const me = avatar()
+const controls = createControls(world, me)
+const { view } = controls
+const ui = createUI(controls)
+const net = document.documentElement.hasAttribute('data-server') ? publicNetwork() : createNetwork()
+const ball = (world.ball = createBall(world, me, view, net))
+const players = createPlayers(world, avatar, me, net)
+const chat = createChat(ui, controls, net, players.speak)
+const voice = createVoice(ui, net, players.distance)
+const rooms = createRooms(ui, net, chat, voice)
+const navigation = createNavigation({ world, me, controls, ui, chat, net })
+const club = createClub({ world, avatar, me, controls, ui, net, navigation })
+controls.bind(ui, navigation, club)
+const drawPreview = createWardrobe(ui, view, avatar)
+const gestures = createEmotes(ui, view, navigation, club)
+const games = createGames(ui, net, world, controls, me, navigation)
+world.addSpawn()
+
+net.start({
+  music: club.receive,
+  voiceFailed: voice.failed,
+  shot: ball.remote,
+  ball: ball.snapshot,
+  receiveBall: ball.receive,
+  status: rooms.status,
+  boards: games.receive,
+  roster(previous, next) {
+    if (!previous.size || !next.size) ball.reset()
+    if (!previous.size && net.self !== 0 && !view.inside && view.grounded) {
+      // Spread players around the shared spawn pad without moving players who join mid-walk.
+      const [x, z] = world.areas.AB2
+      if (Math.hypot(me.position.x - x, me.position.z - z) < 0.5) {
+        const angle = (2 * Math.PI * (net.self - 1)) / 11
+        me.position.set(x + 2.25 * Math.cos(angle), 0, z + 2.25 * Math.sin(angle))
+      }
+    }
+    club.roster(next)
+    games.roster(previous, next)
+    players.roster(previous, next)
+    voice.roster(previous, next)
+    chat.roster(previous, next)
+    rooms.refresh()
+  },
+  acceptCall: voice.accept,
+  snapshot() {
+    const { x, y, z } = me.position
+    return {
+      pos: [x, y, z, me.rotation.y % (2 * Math.PI)],
+      look: view.look,
+      ...gestures.pose(),
+      ...club.snapshot(),
+    }
+  },
+  state(id, message, age = 0) {
+    players.state(id, message)
+    if (net.dedicated) return
+    if (id === 0) club.receive(message, age)
+    else if (net.host) club.presence(id, message)
+  },
+  event(id, message) {
+    switch (message.type) {
+      case 'song':
+        club.request(id, message.song)
+        break
+      case 'chat':
+        chat.receive(id, message.text)
+        break
+
+      case 'order':
+        games.order(id, message.order)
+        break
+    }
+  },
+})
+createHud(ui)
+
+let last = performance.now()
+function draw(now) {
+  const dt = Math.min(0.055, Math.max(0, (now - last) / 1000))
+  last = now
+  controls.step(dt)
+  ball.step(dt)
+  gestures.update(now)
+  navigation.updateDoors()
+  club.frame()
+  const inClub = club.active
+  const beat = club.beat
+  const { action, move } = gestures.pose()
+  me.pose(action, now / 1000, view.look, move, inClub ? beat : now * 0.012)
+  controls.updateCamera(inClub, dt)
+  players.draw(now, inClub, beat)
+  navigation.updateHud()
+  voice.updateVolumes()
+  world.render(me.position, view.inside)
+  if (finishLoading && finishLoading()) {
+    finishLoading = null
+    if (!navigation.touring) rooms.open()
+  }
+  drawPreview(now)
+  requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
