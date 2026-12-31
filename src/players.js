@@ -158,9 +158,14 @@ export function createPlayers(world, avatar, me, net) {
     for (const [id, r] of records) {
       if (r.local || r.history.at(-1)?.state.action !== action) continue
       const d = distance(id)
-      if (d >= closest || d < 0.25) continue
+      if (d >= closest || Math.abs(r.student.position.y - me.position.y) > 0.22) continue
       closest = d
       target = r.student.position
+      // Respawning can put both people on exactly the same point.
+      if (d < 0.25) {
+        target = me.position.clone()
+        target.x += id > net.self ? 0.26 : -0.26
+      }
     }
     return target
   }

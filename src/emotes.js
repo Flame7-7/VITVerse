@@ -92,7 +92,7 @@ export function createEmotes(ui, view, navigation, club, players, gestureStep) {
     if (paired(view.emote)) {
       const p = players.partner(view.emote)
       if (p) {
-        if (!matched || until - now > 1480) gestureStep(p, view.emote === 'bump' ? 1.32 : 1.17, dt)
+        if (!matched || until - now > 1180) gestureStep(p, view.emote === 'bump' ? 1.32 : 1.17, dt)
         if (!matched) {
           matched = true
           until = now + 1900
