@@ -69,6 +69,8 @@ export const emotes = {
   cheer: 'Cheer',
   namaste: 'Namaste',
   highFive: 'High five',
+  handshake: 'Handshake',
+  portrait: 'Team pose',
   bump: 'Fist bump',
 }
 export const actions = new Set([

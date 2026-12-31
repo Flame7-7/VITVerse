@@ -135,7 +135,23 @@ export function buildLounge(world, site) {
     })
   })
   world.gameSites[1] = [x - 8, z + 3.7, 0]
-  world.tables.push(world.gameSites[1])
+  world.gameSites[2] = [x - 8, z - 3.7, 0]
+  world.tables.push(world.gameSites[1], world.gameSites[2])
+  const entry = [x - 11, z - 3.7, -PI / 2]
+  world.areas['AB2 games'] = entry
+  world.locations['AB2 games'] = [entry[0] / world.scale, entry[1] / world.scale, entry[2]]
+  function nearbyGame(p) {
+    let nearest = -1,
+      distance = 4
+    world.gameSites.forEach(([u, v], i) => {
+      const d = Math.hypot(u - p.x, v - p.z)
+      if (d < distance) {
+        nearest = i
+        distance = d
+      }
+    })
+    return nearest
+  }
   const lights = new T.InstancedMesh(ball, new T.MeshBasicMaterial({ color: 0xffed9b }), bulbs.length)
   const dummy = new T.Object3D()
   bulbs.forEach(([u, y, v], i) => {
@@ -209,7 +225,7 @@ export function buildLounge(world, site) {
     return found
   }
   seats.push(...(world.outdoorSeats || []))
-  return { seats, ludo, nearest, animate }
+  return { seats, ludo, chess: seats.filter((s) => s.label === 'Chess'), nearest, nearbyGame, animate }
 }
 
 export function sitAt(p, seat) {

@@ -300,11 +300,11 @@ async function multiplayer(context, host) {
     'PASS public matching without links in three tabs, unique names, bubbles, movement and guest relay',
   )
   await host.click('#games')
-  await host.locator('#tables button').first().click()
+  await host.locator('#tables [data-game=Tic-tac-toe] button').first().click()
   await guest.click('#games')
-  await guest.locator('#tables button').first().click()
+  await guest.locator('#tables [data-game=Tic-tac-toe] button').first().click()
   await third.click('#games')
-  await third.locator('#tables button').first().click()
+  await third.locator('#tables [data-game=Tic-tac-toe] button').first().click()
   await third.locator('#status').filter({ hasText: 'Watching' }).waitFor()
   await host.locator('#grid button').nth(4).click()
   await guest.locator('#grid button').nth(4).filter({ hasText: 'X' }).waitFor()
@@ -321,7 +321,7 @@ async function multiplayer(context, host) {
   await close(third)
   for (const p of [guest, third, host]) {
     await p.click('#games')
-    await p.locator('#tables>div').last().locator('button').first().click()
+    await p.locator('#tables [data-game=Ludo]').locator('button').first().click()
     await p.locator('#seats span').filter({ hasText: 'You' }).waitFor()
   }
   await guest.locator('#seats span').nth(2).waitFor()
@@ -711,7 +711,7 @@ async function solo(page) {
   )
   await close(page)
   await page.click('#games')
-  await page.locator('#tables button').first().click()
+  await page.locator('#tables [data-game=Tic-tac-toe] button').first().click()
   await page.locator('#grid button').first().click()
   await page.locator('#grid button').filter({ hasText: 'O' }).waitFor()
   await close(page)

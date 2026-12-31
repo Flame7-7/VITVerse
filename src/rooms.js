@@ -124,8 +124,8 @@ export function createRooms(ui, net, chat, voice) {
       return
     }
     panel(
-      target ? 'Public campus ' + target : 'Play on campus',
-      `<form class="roomPane" id="joinForm"><p>Meet other players in a public room of up to ${CAPACITY}. No invitation needed.</p>` +
+      target ? 'Public campus ' + target : 'Welcome to campus',
+      `<form class="roomPane" id="joinForm"><p>Explore VIT Bhopal with up to ${CAPACITY} players or take a solo walk.</p>` +
         '<label for="nickname">Nickname</label><input id="nickname" required autocomplete="off" maxlength="18" spellcheck="false">' +
         '<small>Use a nickname and keep personal details out of chat. ' +
         (net.dedicated
@@ -136,6 +136,8 @@ export function createRooms(ui, net, chat, voice) {
         '<button type="button" id="solo">Explore solo</button></form>',
     )
     $('nickname').value = nickname
+    $('nickname').addEventListener('focus', (e) => e.target.select())
+    $('nickname').setAttribute('aria-label', 'Nickname')
     $('roomError').textContent = error
     $('solo').onclick = () => {
       clearLink()
@@ -154,7 +156,11 @@ export function createRooms(ui, net, chat, voice) {
     }
   }
   function refresh() {
-    entry.textContent = net.online
+    $('inviteLabel').hidden = net.online
+    entry.title = net.online
+      ? 'Players and invite link · ' + net.players.size + ' / ' + CAPACITY
+      : 'Join a public campus'
+    $('inviteLabel').textContent = net.online
       ? 'Public · ' + net.players.size + '/' + CAPACITY
       : net.joining
         ? 'Connecting…'

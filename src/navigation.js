@@ -46,6 +46,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
     stopTour()
     if (!view.inside) return
     let b = view.inside
+    if (b.personal) return b.leave()
     view.inside = null
     view.firstPerson = false
     if (viaEast && b.name === 'AB2') {
@@ -64,6 +65,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
   }
   function directory() {
     if (!view.inside) return
+    if (view.inside.personal) return view.inside.edit()
     let b = view.inside
     const hint =
       b.kind === 'mess'
@@ -106,7 +108,11 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
         }
       }
       if (nearDoor && p.y < 1.6) label = 'Enter ' + nearDoor.name
-    } else if (p.y < 1.6 && Math.abs(p.x - view.inside.x) < 3.7 && p.z - view.inside.z > 13)
+    } else if (
+      p.y < 1.6 &&
+      Math.abs(p.x - view.inside.x) < 3.7 &&
+      p.z - view.inside.z > (view.inside.personal ? 3 : 13)
+    )
       label = 'Exit to campus'
     $('enter').hidden = !label || tourIndex >= 0
     $('enter').textContent = label + '  [E]'
@@ -140,6 +146,10 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
     if (name === 'Girls’ hostels') {
       view.pitch = -0.17
       view.zoom = 5
+    }
+    if (name === 'AB2 games') {
+      view.pitch = 0.44
+      view.zoom = 6
     }
     if (name === 'Boys’ hostels') view.pitch = -0.11
     if (name === 'G2 hostel' || name === 'AB2 east entrance') {
@@ -238,7 +248,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
   function openMap() {
     panel(
       'Campus map',
-      '<small>Choose a numbered stop to travel. The orange arrow marks your position.</small><canvas id="plan" width="1250" height="936"></canvas><div id="stops"></div>',
+      '<label class="mapSearch">Find a destination<input type="search" id="findStop" placeholder="Search AB2, hostels, cafés…" autocomplete="off"></label><small id="mapHint">Choose a stop to travel. The arrow marks your location.</small><canvas id="plan" width="1250" height="936"></canvas><div id="stops"></div>',
     )
     let plan = $('plan'),
       ctx = plan.getContext('2d'),
@@ -365,6 +375,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       if (name === 'Winged lion') z += 30
       if (name === 'MPH') x -= 25
       if (name === 'AB2') z += 24
+      if (name === 'AB2 games') x -= 30
       if (name === 'Block 1') z -= 34
       if (name === 'Mayuri mess') z += 54
       spots.push([x, z])
@@ -381,6 +392,35 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
         active = i
         render()
       }
+    }
+    const filter = $('findStop')
+    const simplify = (s) =>
+      s
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f’']/g, '')
+        .toLowerCase()
+        .trim()
+    filter.oninput = () => {
+      const query = simplify(filter.value)
+      let matches = 0
+      Array.from($('stops').children).forEach((button, i) => {
+        button.hidden =
+          !simplify(names[i] + (names[i] === 'AB2 games' ? ' chess ludo board games' : '')).includes(query) &&
+          String(i + 1) !== query
+        if (!button.hidden) matches++
+      })
+      $('mapHint').textContent = !matches
+        ? 'No destinations found. Try a shorter name.'
+        : query
+          ? 'Tap a result or press Enter to travel to the first match.'
+          : 'Choose a stop to travel. The arrow marks your location.'
+      plan.hidden = !!query
+    }
+    filter.onkeydown = (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return
+      e.preventDefault()
+      e.stopPropagation()
+      $('stops').querySelector('button:not([hidden])')?.click()
     }
     plan.onclick = (e) => {
       let r = plan.getBoundingClientRect(),
@@ -417,6 +457,11 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       min = Infinity
     for (let [name, [x, z]] of Object.entries(areas)) {
       let l = Math.hypot(x - p.x, z - p.z)
+      if (name === 'AB2 games') {
+        // Only label the deck itself. The stage exit still belongs to AB2.
+        const [cx, cz] = world.gameSites[2]
+        if (Math.abs(p.x - cx) > 4.5 || p.z < cz - 4 || p.z > cz + 11.4) continue
+      }
       if (name === 'AB2') l = Math.min(l, Math.hypot(p.x - ab2Site.x * scale, p.z - z))
       if (l < min) {
         min = l
@@ -424,17 +469,21 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       }
     }
     nearest = world.ball.label() || nearest
-    $('zone').textContent =
-      (tourIndex >= 0
-        ? stops[tourIndex][0]
-        : view.inside
-          ? placeName()
-          : view.onStage
-            ? 'AB2 stage'
-            : nearest) +
-      ' · ' +
-      (net.online ? net.players.size + (net.players.size === 1 ? ' player' : ' players') : 'Solo')
+    const locationName =
+      tourIndex >= 0 ? stops[tourIndex][0] : view.inside ? placeName() : view.onStage ? 'AB2 stage' : nearest
+    const zone = $('zone'),
+      count =
+        ' · ' + (net.online ? net.players.size + (net.players.size === 1 ? ' player' : ' players') : 'Solo')
+    if (zone.textContent !== locationName + count) {
+      const detail = document.createElement('span')
+      if (net.online) detail.className = 'visuallyHidden'
+      detail.textContent = count
+      zone.replaceChildren(locationName, detail)
+    }
     const seat = view.seat || world.lounge.nearest(p)
+    const gamesLabel = $('gamesLabel')
+    const gamesText = view.seat?.label === 'Chess' && !view.atTable ? 'Play chess' : 'Games'
+    if (gamesLabel.textContent !== gamesText) gamesLabel.textContent = gamesText
     const play = $('play')
     if (tourIndex < 0 && world.ball.canKick()) {
       play.hidden = false
@@ -443,16 +492,22 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
     }
     play.hidden =
       tourIndex >= 0 || p.y > 1.5 || (!seat && !tables.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 4))
+    const table = world.lounge.nearbyGame(p)
     const label = view.seat
       ? 'Stand up'
       : seat
         ? seat.label === 'Swing'
           ? 'Ride swing'
           : 'Sit · ' + seat.label
-        : 'Play at this table'
+        : table === 2
+          ? 'Play chess'
+          : table === 1
+            ? 'Play Ludo'
+            : 'Play at this table'
     if (play.textContent !== label) play.textContent = label
   }
   return {
+    travel,
     updateDoors,
     updateHud,
     stopTour,

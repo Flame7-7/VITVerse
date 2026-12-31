@@ -43,6 +43,7 @@ export function createControls(world, me) {
     centerStick = () => {}
 
   function release() {
+    if (document.pointerLockElement === cv) document.exitPointerLock()
     view.keys = {}
     view.queued = view.vx = view.vz = 0
     if (view.flying) view.vy = 0
@@ -62,7 +63,7 @@ export function createControls(world, me) {
     syncFlight()
   }
 
-  function bind({ $, dlg }, navigation, club) {
+  function bind({ $, dlg, note }, navigation, club) {
     const pad = $('pad'),
       thumb = $('thumb'),
       jump = $('jump'),
@@ -79,7 +80,7 @@ export function createControls(world, me) {
         : 'Space · Jump　 F · Fly'
     }
     function flight() {
-      if (navigation.touring || dlg.open) return
+      if (navigation.touring || dlg.open || view.seeking) return
       toggleFlight(view)
       syncFlight()
     }
@@ -184,21 +185,53 @@ export function createControls(world, me) {
         },
       )
     }
+    function rotate(dx, dy) {
+      view.yaw -= dx * 0.006
+      view.pitch = MathUtils.clamp(
+        view.pitch + dy * 0.005,
+        view.inside || view.firstPerson ? -1.39 : -0.42,
+        1.25,
+      )
+    }
+    const locked = () => document.pointerLockElement === cv
+    cv.addEventListener('mousedown', (e) => {
+      if (e.button !== 2 || dlg.open || navigation.touring) return
+      e.preventDefault()
+      if (locked()) return document.exitPointerLock()
+      $('say').blur()
+      drag = null
+      try {
+        const pending = cv.requestPointerLock()
+        pending?.catch(() => note('Camera lock unavailable. Drag to look around.'))
+      } catch {
+        note('Camera lock unavailable. Drag to look around.')
+      }
+    })
+    document.addEventListener('pointerlockchange', () => {
+      drag = null
+      if (locked() && (dlg.open || document.hidden)) document.exitPointerLock()
+      document.body.classList.toggle('mouseLook', locked())
+    })
+    document.addEventListener('mousemove', (e) => {
+      if (locked() && !dlg.open) rotate(e.movementX, e.movementY)
+    })
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (locked() && ['Escape', 'Enter', 'Slash', 'Tab'].includes(e.code)) document.exitPointerLock()
+      },
+      true,
+    )
     track(
       cv,
       (e) => {
-        if (drag) return false
+        if (drag || locked()) return false
         drag = { id: e.pointerId, x: e.clientX, y: e.clientY }
         return true
       },
       (e) => {
         if (drag?.id !== e.pointerId) return
-        view.yaw -= (e.clientX - drag.x) * 0.006
-        view.pitch = MathUtils.clamp(
-          view.pitch + (e.clientY - drag.y) * 0.005,
-          view.inside || view.firstPerson ? -1.39 : -0.42,
-          1.25,
-        )
+        rotate(e.clientX - drag.x, e.clientY - drag.y)
         drag.x = e.clientX
         drag.y = e.clientY
       },
@@ -213,6 +246,7 @@ export function createControls(world, me) {
   const walls = () => view.inside?.walls ?? world.walls
   const ceiling = () => (!view.inside ? 72 : 5.75)
   function step(dt) {
+    if (view.frozen) return
     const k = view.keys
     const right = +!!(k.KeyD || k.ArrowRight) - !!(k.KeyA || k.ArrowLeft)
     const back = +!!(k.KeyS || k.ArrowDown) - !!(k.KeyW || k.ArrowUp)

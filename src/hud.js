@@ -29,6 +29,8 @@ export function startLoading() {
 }
 
 const paths = {
+  mic: 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 10v1a7 7 0 1 0 14 0v-1 M12 18v4 M8 22h8',
+  life: 'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
   ambience: 'M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14',
   ride: 'M9 16a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M23 16a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M5 16l5-8 3 8H5 M13 16l4-8H9 M19 16l-3-12h-3 M7 6h4',
   sky: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',
@@ -61,6 +63,30 @@ export function createHud({ $, panel }) {
     menu.setAttribute('aria-expanded', String(open))
   }
   menu.onclick = () => toggle(tray.hidden)
+  document.addEventListener('keydown', (e) => {
+    if (
+      e.repeat ||
+      e.altKey ||
+      e.metaKey ||
+      e.ctrlKey ||
+      document.querySelector('dialog').open ||
+      e.target.closest?.('input,textarea,[contenteditable]')
+    )
+      return
+    if (e.code === 'KeyM') $('map').click()
+    if (e.code === 'KeyH') $('help').click()
+  })
+  for (const [id, key] of Object.entries({
+    life: 'L',
+    map: 'M',
+    gestures: 'G',
+    fly: 'F',
+    help: 'H',
+    ride: 'B',
+  })) {
+    $(id).setAttribute('aria-keyshortcuts', key)
+    $(id).title = $(id).textContent.trim() + ' (' + key + ')'
+  }
   tray.addEventListener('click', (e) => {
     if (e.target.closest('button')) toggle(false)
   })
@@ -79,6 +105,6 @@ export function createHud({ $, panel }) {
   $('help').onclick = () =>
     panel(
       'Controls',
-      '<dl id="keys"><dt>Move</dt><dd>WASD or joystick</dd><dt>Run</dt><dd>Shift or full tilt</dd><dt>Look</dt><dd>Drag the view</dd><dt>Zoom</dt><dd>Scroll</dd><dt>Jump or rise</dt><dd>Space</dd><dt>Fly</dt><dd>F</dd><dt>Descend</dt><dd>C or Ctrl</dd><dt>Enter or exit</dt><dd>E near a door</dd><dt>Indoor camera</dt><dd>V</dd><dt>Kick football</dt><dd>Aim the camera and press E near the ball or tap Kick ball</dd><dt>Emotes</dt><dd>G</dd><dt>Sit or stand</dt><dd>X</dd><dt>Chat</dt><dd>/ or Enter</dd></dl>',
+      '<dl id="keys"><dt>Move</dt><dd>WASD or joystick</dd><dt>Run</dt><dd>Shift or full tilt</dd><dt>Look</dt><dd>Right-click to lock or release the camera. Escape releases it too. Drag to look on touchscreens.</dd><dt>Map</dt><dd>M to search and travel</dd><dt>Campus life</dt><dd>L for activities</dd><dt>Players</dt><dd>Tap the green online count to see your campus and invite friends.</dd><dt>Controls</dt><dd>H</dd><dt>Zoom</dt><dd>Scroll</dd><dt>Jump or rise</dt><dd>Space</dd><dt>Fly</dt><dd>F</dd><dt>Descend</dt><dd>C or Ctrl</dd><dt>Enter or exit</dt><dd>E near a door</dd><dt>Indoor camera</dt><dd>V</dd><dt>Kick football</dt><dd>Aim the camera and press E near the ball or tap Kick ball</dd><dt>Emotes</dt><dd>G</dd><dt>Sit or stand</dt><dd>X</dd><dt>Chat</dt><dd>/ or Enter</dd></dl>',
     )
 }

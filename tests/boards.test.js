@@ -4,7 +4,7 @@ import { fresh, apply, choices, validBoard } from '../src/boards.js'
 import { readRoomPacket, decodeMessage } from '../src/protocol.js'
 
 function setup() {
-  const boards = [fresh(0), fresh(1)]
+  const boards = [fresh(0), fresh(1), fresh(2)]
   const move = (i, id, action, j = 0, die = 6) => apply(boards, id, [i, boards[i].rev, action, j], () => die)
   for (const id of [7, 4]) move(0, id, 'sit')
   for (const id of [2, 3, 1, 0]) move(1, id, 'sit')
@@ -69,7 +69,7 @@ test('malformed packets, duplicate seats and forged host state are rejected', ()
   assert.ok(readRoomPacket({ boards }))
   assert.equal(decodeMessage({ boards }), null)
   for (const order of [
-    [2, 0, 'sit', 0],
+    [3, 0, 'sit', 0],
     [0, 0, 'play', 9],
     [1, 1, 'roll', 6],
     [1, 0, 'play', NaN],

@@ -1,3 +1,4 @@
+import { initialPosition, validMove, validPosition, chessMove } from './chessRules.js'
 import { CAPACITY } from './capacity.js'
 const within = (x, max) => Number.isInteger(x) && x >= 0 && x <= max
 const list = (a, n, fn) => Array.isArray(a) && a.length === n && Array.from(a).every(fn)
@@ -6,10 +7,10 @@ export function validOrder(a) {
   return (
     Array.isArray(a) &&
     a.length === 4 &&
-    within(a[0], 1) &&
+    within(a[0], 2) &&
     version(a[1]) &&
     ['sit', 'leave', 'start', 'roll', 'play', 'again'].includes(a[2]) &&
-    within(a[3], a[2] === 'play' ? (a[0] ? 3 : 8) : 0)
+    (a[2] === 'play' && a[0] === 2 ? validMove(a[3]) : within(a[3], a[2] === 'play' ? (a[0] ? 3 : 8) : 0))
   )
 }
 export function validBoard(b, i) {
@@ -18,24 +19,35 @@ export function validBoard(b, i) {
   return (
     version(rev) &&
     Array.isArray(seats) &&
-    seats.length <= (i ? 4 : 2) &&
+    seats.length <= (i === 1 ? 4 : 2) &&
     new Set(seats).size === seats.length &&
     Array.from(seats).every((x) => within(x, CAPACITY - 1)) &&
     typeof started === 'boolean' &&
     (!started || seats.length >= 2) &&
     within(turn, started ? seats.length - 1 : 0) &&
-    (win === -1 || (started && (within(win, seats.length - 1) || (!i && win === 4)))) &&
-    within(die, i && started ? 6 : 0) &&
-    within(last, i && started ? 6 : 0) &&
-    list(pieces, i ? 16 : 9, (x) => within(x, i ? 57 : 2)) &&
-    (started || pieces.every((v) => v === 0)) &&
-    (!i ||
-      (pieces.slice(seats.length * 4).every((v) => v === 0) &&
-        (!die || (die === last && choices(b).length > 0))))
+    (win === -1 || (started && (within(win, seats.length - 1) || (i !== 1 && win === 4)))) &&
+    within(die, i === 1 && started ? 6 : 0) &&
+    within(last, i === 1 && started ? 6 : 0) &&
+    (i === 2
+      ? started === (seats.length === 2) && validPosition(b)
+      : list(pieces, i ? 16 : 9, (x) => within(x, i ? 57 : 2)) &&
+        (started || pieces.every((v) => v === 0)) &&
+        (!i ||
+          (pieces.slice(seats.length * 4).every((v) => v === 0) &&
+            (!die || (die === last && choices(b).length > 0)))))
   )
 }
 export function fresh(i, seats = [], rev = 0) {
-  return { rev, seats, turn: 0, started: false, win: -1, die: 0, last: 0, pieces: Array(i ? 16 : 9).fill(0) }
+  return {
+    rev,
+    seats,
+    turn: 0,
+    started: false,
+    win: -1,
+    die: 0,
+    last: 0,
+    pieces: i === 2 ? initialPosition() : Array(i ? 16 : 9).fill(0),
+  }
 }
 const lines = ['012', '345', '678', '036', '147', '258', '048', '246']
 const wins = (p, v) => lines.some((l) => [...l].every((j) => p[j] === v))
@@ -85,7 +97,7 @@ function ludo(b, action, j, dice) {
   return true
 }
 export function apply(boards, id, order, dice = () => 1 + Math.floor(Math.random() * 6)) {
-  if (!validOrder(order)) return false
+  if (!validOrder(order) || !boards[order[0]]) return false
   const [i, rev, action, j] = order,
     b = boards[i],
     seat = b.seats.indexOf(id)
@@ -99,9 +111,10 @@ export function apply(boards, id, order, dice = () => 1 + Math.floor(Math.random
     return true
   }
   if (action === 'sit') {
-    if (b.started || b.seats.length >= (i ? 4 : 2) || boards.some((t) => t.seats.includes(id))) return false
+    if (b.started || b.seats.length >= (i === 1 ? 4 : 2) || boards.some((t) => t.seats.includes(id)))
+      return false
     b.seats.push(id)
-    b.started = !i && b.seats.length === 2
+    b.started = i !== 1 && b.seats.length === 2
   } else if (seat < 0 || b.rev !== rev) return false
   else if (action === 'start' && !b.started && b.seats.length >= 2 && seat === 0) b.started = true
   else if (action === 'again' && (b.win !== -1 || (!i && seat === 0 && b.started))) {
@@ -109,7 +122,9 @@ export function apply(boards, id, order, dice = () => 1 + Math.floor(Math.random
     boards[i].started = true
     return true
   } else if (!b.started || b.win !== -1 || seat !== b.turn) return false
-  else if (i) {
+  else if (i === 2) {
+    if (action !== 'play' || !chessMove(b, j)) return false
+  } else if (i) {
     if (!ludo(b, action, j, dice)) return false
   } else {
     if (action !== 'play' || b.pieces[j]) return false

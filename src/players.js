@@ -111,12 +111,13 @@ export function createPlayers(world, avatar, me, net) {
         student.position.set(pose[0], pose[1], pose[2])
         student.rotation.y = pose[3]
         student.visible = student.position.distanceToSquared(cam.position) < 380 * 380
+        const synced = world.life.routine(record.id, state, now)
         const changed = student.pose(
-          state.action,
+          synced.action,
           now / 1000,
           state.look,
-          state.move,
-          state.club ? beat : now * 0.012,
+          synced.move,
+          synced.beat ?? (state.club ? beat : now * 0.012),
         )
         if (changed || !tag.title) {
           tag.title = lookDescription(state.look)
@@ -125,10 +126,11 @@ export function createPlayers(world, avatar, me, net) {
             '#' + catalog.top.colors[state.look[3]].toString(16).padStart(6, '0'),
           )
         }
-        if (tag.dataset.action !== state.action) tag.dataset.action = state.action
+        if (tag.dataset.action !== synced.action) tag.dataset.action = synced.action
       }
       if (now > record.until) bubble.hidden = true
       tag.hidden = true
+      if (world.life.tagHidden(record.id)) continue
       if (!student.visible || student.position.distanceToSquared(cam.position) > 48 * 48) continue
       point.copy(student.position)
       const talking = speaking(record.id, now)
@@ -169,5 +171,13 @@ export function createPlayers(world, avatar, me, net) {
     }
     return target
   }
-  return { partner, roster, state, speak, draw, distance }
+  return {
+    partner,
+    roster,
+    state,
+    speak,
+    draw,
+    distance,
+    position: (id) => records.get(id)?.student.position,
+  }
 }

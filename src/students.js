@@ -81,7 +81,7 @@ export function walkingStudents(world, make) {
         return
       }
       const { x, z, angle, index } = visible[i]
-      student.visible = true
+      student.visible = Math.hypot(x-world.cam.position.x,z-world.cam.position.z)>1.85
       student.position.set(x, 0, z)
       student.rotation.y = angle
       student.pose('walk', t, presets[index % presets.length].look)

@@ -1,9 +1,12 @@
+import { Chess } from 'chess.js'
+import { chessBot } from './chessRules.js'
+import { drawChess, puzzle, puzzleLabel } from './chessView.js'
 import { sitAt } from './lounge.js'
 import { fresh, apply, choices, safe, track, squareBot } from './boards.js'
 
-const titles = ['Tic-tac-toe', 'Ludo']
+const titles = ['Tic-tac-toe', 'Ludo', 'Chess']
 const colors = ['Red', 'Green', 'Gold', 'Blue']
-const blank = () => [fresh(0), fresh(1)]
+const blank = () => [fresh(0), fresh(1), fresh(2)]
 function drawBoard(root, b) {
   const cells = new Map()
   function cell(seat, x, y, type = '') {
@@ -72,8 +75,8 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
     view.firstPerson = false
     me.position.set(x + dx * Math.cos(a) + dz * Math.sin(a), 0, z + dz * Math.cos(a) - dx * Math.sin(a))
     resetView(a + (seat < 0 ? -Math.PI / 2 : side > 0 ? 0 : Math.PI))
-    if (i === 1 && seat >= 0) {
-      view.seat = world.lounge.ludo[seat]
+    if (i > 0 && seat >= 0) {
+      view.seat = (i === 1 ? world.lounge.ludo : world.lounge.chess)[seat]
       sitAt(me.position, view.seat)
       me.rotation.y = view.yaw = view.seat.a
     }
@@ -90,6 +93,7 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
       b = boards[i]
     if (!b.started || b.turn !== 1 || b.win !== -1) return
     timer = setTimeout(() => {
+      if (i === 2) return order(1, [i, b.rev, 'play', chessBot(b)])
       const action = i && !b.die ? 'roll' : 'play'
       order(1, [i, b.rev, action, i ? (choices(b)[0] ?? 0) : squareBot(b.pieces)])
     }, 450)
@@ -99,7 +103,7 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
     if (!net.online && o[2] === 'sit') {
       const i = o[0]
       apply(boards, 1, [i, 0, 'sit', 0])
-      if (i) apply(boards, 0, [i, boards[i].rev, 'start', 0])
+      if (i === 1) apply(boards, 0, [i, boards[i].rev, 'start', 0])
     }
     publish()
   }
@@ -118,6 +122,7 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
     current = -1
     positioned = ''
     view.atTable = false
+    view.seat = null
     view.emote = null
     const [x, z, a] = sites[i]
     me.position.set(x - 3.1 * Math.cos(a), 0, z + 3.1 * Math.sin(a))
@@ -125,6 +130,7 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
   }
   dlg.addEventListener('close', leave)
   function open(i, join) {
+    if (view.seeking || view.frozen) return note('Finish hide & seek before taking a seat.')
     current = i
     panel(
       titles[i],
@@ -146,7 +152,19 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
     dlg.close()
   }
   function menu() {
-    panel('Games & seating', '<div id="tables"></div><h3>Beside the AB2 stage</h3><div id="hangout"></div>')
+    panel(
+      'Board games',
+      '<div id="tables"></div><div id="puzzle"></div><h3>Beside the AB2 stage</h3><div id="hangout"></div>',
+    )
+    btn(puzzleLabel(), () => puzzle({ panel, $, btn, dlg }, menu), $('puzzle'))
+    btn(
+      'Go to tables',
+      () => {
+        dlg.close()
+        navigation.travel('AB2 games')
+      },
+      $('hangout'),
+    )
     for (const label of ['Bonfire', 'Swing', 'Chess']) {
       const options = world.lounge.seats.filter((s) => s.label === label)
       btn(
@@ -157,7 +175,8 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
     }
     paint()
   }
-  $('games').onclick = menu
+  $('games').onclick = () =>
+    view.seat?.label === 'Chess' && !view.atTable ? open(2, !boards[2].started) : menu()
   $('play').onclick = () => {
     if (world.ball.canKick()) return world.ball.kick()
     if (view.seat) {
@@ -166,28 +185,44 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
     }
     const seat = world.lounge.nearest(me.position)
     if (seat) return sit(seat)
-    const i = sites.findIndex(([x, z]) => Math.hypot(x - me.position.x, z - me.position.z) < 4)
+    const i = world.lounge.nearbyGame(me.position)
     if (i < 0) menu()
     else open(i, !boards[i].started)
   }
+  let lastChessRevision = -1
   function paint() {
+    const waiting = boards.findIndex(
+      (b) =>
+        !b.started &&
+        b.seats.length > 0 &&
+        b.seats.length < (b === boards[1] ? 4 : 2) &&
+        !b.seats.includes(net.self),
+    )
+    $('games').classList.toggle('waiting', waiting >= 0)
+    $('games').title = waiting >= 0 ? titles[waiting] + ' has an open seat' : 'Board games and seating'
     if (!dlg.open) return
     if ($('tables')) {
       $('tables').replaceChildren()
-      boards.forEach((b, i) => {
+      for (const i of [2, 1, 0]) {
+        const b = boards[i]
         const row = document.createElement('div')
+        row.dataset.game = titles[i]
         $('tables').append(row)
         const title = document.createElement('strong')
-        title.textContent = titles[i] + (i ? ' · AB2 stage' : ' · Red shed')
+        title.textContent = titles[i] + (i ? ' · AB2' : ' · Red shed')
         row.append(title)
-        if (!b.started) btn('Sit & play', () => open(i, true), row)
+        if (!b.started && b.seats.length < (i === 1 ? 4 : 2)) btn('Sit & play', () => open(i, true), row)
         if (net.online) btn('Watch', () => open(i, false), row)
         const info = document.createElement('small')
         info.textContent = !net.online
           ? 'Play against the computer'
           : b.seats.map(name).join(' · ') || 'Open table'
+        if (waiting === i) {
+          info.className = 'waiting'
+          info.textContent = 'Join ' + info.textContent
+        }
         row.append(info)
-      })
+      }
       return
     }
     if (current < 0 || !$('match')) return
@@ -195,6 +230,9 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
       b = boards[i],
       mine = b.seats.indexOf(net.self)
     position(i, mine)
+    // Other tables can send updates while a chess piece is selected.
+    if (i === 2 && $('chess') && lastChessRevision === b.rev) return
+    lastChessRevision = i === 2 ? b.rev : -1
     const surface = $('surface'),
       actions = $('actions'),
       seats = $('seats')
@@ -202,7 +240,7 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
     b.seats.forEach((id, s) => {
       const tag = document.createElement('span')
       tag.className = 'tone' + s
-      tag.textContent = (i ? colors[s] : 'XO'[s]) + ' · ' + name(id)
+      tag.textContent = (i === 2 ? ['White', 'Black'][s] : i ? colors[s] : 'XO'[s]) + ' · ' + name(id)
       seats.append(tag)
     })
     const myTurn = b.started && b.win === -1 && mine === b.turn
@@ -224,9 +262,22 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
     $('status').textContent = (mine < 0 ? 'Watching · ' : '') + status + (b.last ? ' · Rolled ' + b.last : '')
     const area = document.createElement('div')
     surface.append(area)
-    area.id = i ? 'ludo' : 'grid'
+    area.id = i === 2 ? 'chess' : i ? 'ludo' : 'grid'
     const action = (label, a, j) => btn(label, () => act(a, j), actions)
-    if (!i) {
+    if (i === 2) {
+      const game = new Chess(b.pieces[0])
+      if (b.started && game.inCheck()) $('status').textContent += b.win >= 0 ? ' · Checkmate' : ' · Check'
+      drawChess(area, game, mine === 1, myTurn ? (move) => act('play', move.lan) : null, b.pieces[1])
+      const help = document.createElement('small')
+      help.textContent = myTurn
+        ? 'Select a piece, then a highlighted square.'
+        : b.pieces[1]
+          ? 'Last move · ' + b.pieces[1]
+          : b.started
+            ? 'White moves first'
+            : 'Two players · White moves first'
+      surface.append(help)
+    } else if (!i) {
       b.pieces.forEach((v, j) => {
         const sq = btn(['', 'X', 'O'][v], () => act('play', j), area)
         sq.ariaLabel = 'Square ' + (j + 1) + ' ' + sq.textContent
@@ -244,7 +295,7 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
         'Roll 6 to enter and roll again. Stars protect pieces. Land exactly at home with all four to win.'
       surface.append(help)
     }
-    if (mine < 0 && !b.started) action('Take seat', 'sit')
+    if (mine < 0 && !b.started && b.seats.length < (i === 1 ? 4 : 2)) action('Take seat', 'sit')
     if (mine >= 0 && (b.win >= 0 || (!i && mine === 0 && b.started))) action('New game', 'again')
     btn(mine < 0 ? 'Stop watching' : 'Stand up', () => dlg.close(), actions)
   }
@@ -265,6 +316,7 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
           dlg.close()
         }
         boards = blank()
+        paint()
         clearTimeout(timer)
       }
       if (!net.host) return

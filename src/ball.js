@@ -126,11 +126,12 @@ export function createBall(world, me, view, net) {
     kick() {
       if (!canKick()) return
       const yaw = view.yaw % (2 * Math.PI)
-      if (net.host) strike(b, me.position.toArray(), yaw)
-      else net.send({ shot: yaw })
+      if (net.host) {
+        if (strike(b, me.position.toArray(), yaw)) world.goalKick(net.self)
+      } else net.send({ shot: yaw })
     },
-    remote(pos, yaw) {
-      if (net.host) strike(b, pos, yaw)
+    remote(pos, yaw, id) {
+      if (net.host && strike(b, pos, yaw)) world.goalKick(id)
     },
     snapshot: () => [b.x, b.z, ...b.scores, Boolean(b.pause)],
     receive([u, v, left, right, goal]) {

@@ -13,6 +13,7 @@ import { fresh, apply } from './src/boards.js'
 import { stageSite } from './src/stage.js'
 import { scale } from './src/campusLayout.js'
 import { timeline } from './src/stageTime.js'
+import { competition, standings } from './src/lifeRules.js'
 
 const stage = stageSite(scale)
 function send(socket, data) {
@@ -22,11 +23,19 @@ function send(socket, data) {
 }
 export function createCampusHub() {
   const rooms = new Map()
+  const cup = standings()
+  function population() {
+    let online = 0
+    for (const room of rooms.values()) online += room.people.size
+    for (const room of rooms.values()) broadcast(room, { online })
+  }
   function broadcast(room, data, except) {
     const encoded = JSON.stringify(data)
     for (const p of room.people.values()) if (p !== except) send(p.ws, encoded)
   }
   function roster(room) {
+    room.life.roster(room.people)
+    room.nextLife = 0
     const list = Array.from(room.people.values(), ({ id, name, voice, address }) => ({
       id,
       name,
@@ -46,7 +55,8 @@ export function createCampusHub() {
     if (!rooms.has(n))
       rooms.set(n, {
         people: new Map(),
-        boards: [fresh(0), fresh(1)],
+        life: competition(cup),
+        boards: [fresh(0), fresh(1), fresh(2)],
         ball: kickoff(),
         music: timeline(() => performance.now()),
         nextSong: 0,
@@ -69,6 +79,7 @@ export function createCampusHub() {
     room.nextFull = 0
     send(ws, { campus: n, endpoint: p.address })
     roster(room)
+    population()
     return p
   }
   function route(p, data) {
@@ -84,6 +95,10 @@ export function createCampusHub() {
     const msg = decodeMessage(data)
     if (!msg || !p.allow(msg.type, now)) return
     switch (msg.type) {
+      case 'life':
+        room.life.command(id, msg.value)
+        room.nextLife = 0
+        break
       case 'state': {
         const { type, ...state } = msg
         const key = JSON.stringify([state.pos, state.action, state.look, state.move, state.club])
@@ -108,7 +123,7 @@ export function createCampusHub() {
         if (apply(room.boards, id, msg.order)) broadcast(room, { boards: room.boards })
         break
       case 'shot':
-        if (now - p.last < 500) strike(room.ball, p.state.pos, msg.yaw)
+        if (now - p.last < 500 && strike(room.ball, p.state.pos, msg.yaw)) room.life.kick(id)
         break
       case 'song':
         if (p.onStage && now - p.last < 1000) room.request = { player: p, song: msg.song }
@@ -157,13 +172,14 @@ export function createCampusHub() {
       if (!p) return
       const { room, id } = p
       room.people.delete(id)
-      for (const i of [0, 1]) apply(room.boards, id, [i, 0, 'leave', 0])
+      for (const i of room.boards.keys()) apply(room.boards, id, [i, 0, 'leave', 0])
       if (!room.people.size) rooms.delete(p.number)
       else {
         if (![...room.people.values()].some((v) => v.onStage) && !room.music.playing)
           room.music.set(room.music.track, room.music.time(), true)
         roster(room)
       }
+      population()
     })
   }
   let last = performance.now()
@@ -174,6 +190,11 @@ export function createCampusHub() {
     for (const room of rooms.values()) {
       const { ball: b, music } = room
       for (let i = 0; i < 3; i++) advanceBall(b, dt / 3)
+      if (now >= room.nextLife) {
+        const activities = room.life.tick((id) => room.people.get(id)?.state, b.scores[0] + b.scores[1])
+        broadcast(room, { activities })
+        room.nextLife = now + 200
+      }
       const frame = []
       // Send changes immediately and refresh everyone periodically. Keep one
       // pose in quiet frames so the shared ball and music clock continue.

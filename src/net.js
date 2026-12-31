@@ -128,9 +128,9 @@ export function createNetwork() {
       if (++entry.count > 18 && message.order[2] !== 'leave') return
       return callbacks.event(id, message)
     }
-    if (message.type === 'song') return callbacks.event(id, message)
+    if (message.type === 'song' || message.type === 'life') return callbacks.event(id, message)
     if (message.type === 'shot' && performance.now() - entry.seen < 500)
-      return callbacks.shot(latest.get(id)?.pos, message.yaw)
+      return callbacks.shot(latest.get(id)?.pos, message.yaw, id)
     if (message.type === 'voice') return updateVoice(id, message.ready)
     if (message.type === 'state') {
       entry.seen = performance.now()
@@ -234,6 +234,7 @@ export function createNetwork() {
       return
     }
     if (!active) return
+    if (packet.type === 'activities') return callbacks.activities(packet.value)
     if (packet.type === 'pong') return clock.reply(packet.echo, packet.server, performance.now())
     if (packet.type === 'frame') {
       lastFrame = performance.now()
@@ -336,7 +337,12 @@ export function createNetwork() {
       else write(upstream, data)
       return true
     }
-    if (message.type === 'song' || message.type === 'order' || message.type === 'shot') {
+    if (
+      message.type === 'song' ||
+      message.type === 'order' ||
+      message.type === 'shot' ||
+      message.type === 'life'
+    ) {
       if (self === 0) return false
       write(upstream, data)
       return true
@@ -385,6 +391,9 @@ export function createNetwork() {
       return peer.call(target.address, stream)
   }
   return {
+    activities(value) {
+      if (active && self === 0) for (const { link } of guests.values()) write(link, { activities: value })
+    },
     join,
     leave,
     kick,

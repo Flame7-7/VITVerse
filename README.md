@@ -28,6 +28,24 @@ With an interactive server terminal, enter `kick 1 3` to disconnect seat 3 on ca
 
 Run `npm test`, `npm run test:public` and `npm run test:public-browser` for game checks, server capacity and the three-tab disconnection test. The browser test requires Chrome.
 
+## AB2 board games
+
+Use **Games** for live table seats and spectators. Search the map for chess or Ludo, or use **Go to tables** to visit the deck beside the stage. Chess auto-starts with two seats. Select a piece and a highlighted destination. Promotion allows a choice of piece. For Ludo the first seated player starts with two to four players. Leaving a match frees the seat and resets that board. Solo mode includes computer opponents.
+
+**Daily checkmate** rotates through 72 original mate-in-one positions at midnight in India. Hints identify the moving piece. The solved count stays on this browser, with one completion counted each day. Run `npm run test:chess` for the phone puzzle and three-tab match tests.
+
+## Campus life
+
+Press **M** to search the map and **H** for controls. Tap the online count for the player list and invite link. Open **Campus life** or press **L**. Right-click the scene to turn with the mouse. Right-click again or press Escape to release it. The green dot shows connected public sessions across all campuses on the dedicated server. The peer-hosted fallback counts its own campus. NPCs and solo players do not count.
+
+- **My room** saves bedding, furniture, lighting and posters on this browser. Visits are closed by default. Allow visits to list the room for everyone in your current campus. Closing visits returns guests to their original location. Chat remains campus-wide.
+- **Hide & seek** starts at AB2 with two or more volunteers. Any queued player can start. Seekers rotate across rounds. Hide for 30 seconds, then stay outdoors on foot for 150 seconds. The seeker tags automatically within 2.65 metres. Tagged players and spectators can watch the seeker.
+- **Group moves** offers two shared dances and two poses. Join during a 45-second performance. Move to leave. For a handshake, high five or fist bump, choose matching emotes near another player.
+- **Hostel Cup** scores goals, timed laps and dance challenges. Points reset on Mondays at midnight in India and on server restart. Solo practice is separate. The public server shares block scores across its campuses. The peer-hosted fallback runs a local competition.
+- **Festivals** run for five minutes on the cricket ground. Walk to the three stall markers for stamps and join the performers.
+
+Run `npm run test:life` for a three-tab browser check of the new activities and camera control.
+
 ## The walk from the hostels
 
 Choose **Hostel walk** on the map to look along the planted road toward AB2. At **AB2 east entrance**, climb either flight and press **E** to enter. Leaving returns you to that landing. **G2 hostel** takes you to the existing entrance between the new wings. At **Hostel checkpoint**, walk between the metal cabinets to rotate the arms. The readers are animated scenery and never use a camera or collect face data.

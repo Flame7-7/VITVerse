@@ -20,6 +20,7 @@ import { weather } from './weather.js'
 import { walkingStudents } from './students.js'
 import { campusAudio } from './ambience.js'
 
+import { campusLife } from './campusLife.js'
 let finishLoading = startLoading()
 const world = createWorld()
 const avatar = createAvatarFactory(world)
@@ -50,7 +51,28 @@ const outdoors = weather(world)
 const students = walkingStudents(world, avatar)
 const sounds = campusAudio(ui, world.cycle.climate)
 
-net.start({
+const life = (world.life = campusLife({
+  world,
+  avatar,
+  me,
+  controls,
+  ui,
+  net,
+  players,
+  navigation,
+  club,
+  gestures,
+}))
+world.goalKick = life.kick
+function population(count) {
+  const badge = ui.$('population')
+  badge.hidden = !count
+  badge.textContent = count + ' online'
+  ui.$('invite').dataset.online = count ? String(count) : ''
+}
+const events = {
+  population,
+  activities: life.receive,
   music: club.receive,
   voiceFailed: voice.failed,
   shot: ball.remote,
@@ -59,6 +81,8 @@ net.start({
   status: rooms.status,
   boards: games.receive,
   roster(previous, next) {
+    if (!net.dedicated || !previous.size || !next.size) population(next.size)
+    life.roster(previous, next)
     if (!previous.size || !next.size) ball.reset()
     if (!previous.size && net.self !== 0 && !view.inside && view.grounded) {
       // Spread players around the shared spawn pad without moving players who join mid-walk.
@@ -87,12 +111,16 @@ net.start({
   },
   state(id, message, age = 0) {
     players.state(id, message)
+    life.state(id, message)
     if (net.dedicated) return
     if (id === 0) club.receive(message, age)
     else if (net.host) club.presence(id, message)
   },
   event(id, message) {
     switch (message.type) {
+      case 'life':
+        if (net.host) life.command(id, message.value)
+        break
       case 'song':
         club.request(id, message.song)
         break
@@ -105,7 +133,8 @@ net.start({
         break
     }
   },
-})
+}
+net.start(events)
 createHud(ui)
 
 let last = performance.now()
@@ -119,9 +148,11 @@ function draw(now) {
   club.frame()
   const inClub = club.active
   const beat = club.beat
-  const { action, move } = gestures.pose()
-  me.pose(action, now / 1000, view.look, move, inClub ? beat : now * 0.012)
+  life.frame(now, events.snapshot)
+  const { action, move, beat: sync } = life.routine(net.self, gestures.pose(), now)
+  me.pose(action, now / 1000, view.look, move, sync ?? (inClub ? beat : now * 0.012))
   controls.updateCamera(inClub, dt)
+  life.camera()
   players.draw(now, inClub, beat, voice.speaking)
   navigation.updateHud()
   voice.updateVolumes()

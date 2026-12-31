@@ -3,9 +3,10 @@ import { emotes, dances, currentAction } from './appearance.js'
 export function createEmotes(ui, view, navigation, club, players, gestureStep) {
   const { $, dlg, btn, panel, note } = ui
   let until = 0
-  const paired = (action) => action === 'highFive' || action === 'bump'
+  const paired = (action) => ['highFive', 'handshake', 'bump'].includes(action)
   let matched = false
   $('ride').onclick = () => {
+    if (view.seeking) return note('Finish hide and seek before riding.')
     if (view.ride) {
       view.ride = null
       note('Back on foot')
@@ -72,9 +73,10 @@ export function createEmotes(ui, view, navigation, club, players, gestureStep) {
     for (const [key, name] of Object.entries(emotes)) btn(name, () => perform(key), $('gesturesList'))
     $('gesturesList').append(
       Object.assign(document.createElement('p'), {
-        textContent: 'High five or fist bump together by choosing the same gesture nearby.',
+        textContent: 'Choose the same handshake, high five or fist bump near a friend.',
       }),
     )
+    btn('Group dances & poses', () => $('life').click(), $('gesturesList'))
     dances.forEach((name, i) => btn(name, () => selectDance(i), $('danceList')))
   }
   window.addEventListener('keydown', (e) => {

@@ -70,7 +70,13 @@ export function createVoice({ $, note, dlg, panel, btn }, net, distance) {
   const chatMic = $('chatMic')
   chatMic.onclick = () => mic.click()
   function indicator() {
-    mic.textContent = requesting ? 'Cancel mic' : mode === true ? 'Mic on' : mode ? 'Listening' : 'Voice off'
+    $('voiceLabel').textContent = requesting
+      ? 'Cancel mic'
+      : mode === true
+        ? 'Mic on'
+        : mode
+          ? 'Listening'
+          : 'Voice off'
     mic.classList.toggle('active', !!mode || requesting)
     mic.title = mode === true ? 'Turn off your microphone and leave voice' : 'Nearby voice options'
     chatMic.dataset.mode = requesting ? 'pending' : mode === true ? 'live' : mode || 'off'

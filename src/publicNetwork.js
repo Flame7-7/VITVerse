@@ -72,6 +72,12 @@ export function publicNetwork(serverURL) {
     }
     if (!players.size) return
     switch (packet.type) {
+      case 'population':
+        events.population(packet.count)
+        break
+      case 'activities':
+        events.activities(packet.value)
+        break
       case 'kicked':
         leave('A moderator removed you from this campus.')
         break
@@ -172,7 +178,7 @@ export function publicNetwork(serverURL) {
       const msg = decodeMessage(data)
       if (
         !msg ||
-        !['chat', 'voice', 'shot', 'order', 'song'].includes(msg.type) ||
+        !['chat', 'voice', 'shot', 'order', 'song', 'life'].includes(msg.type) ||
         !limit(msg.type, performance.now())
       )
         return false

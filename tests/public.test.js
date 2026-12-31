@@ -59,6 +59,8 @@ test('31 arrivals fill one room and start another. Seat zero is replaceable.', a
     assert.equal((await p.wait((v) => v.roster)).you, i % 30)
   }
 
+  await players[0].wait((v) => v.online === 31)
+  await players[30].wait((v) => v.online === 31)
   const state = {
     pos: [400, 0, 418, 0],
     look: [0, 0, 0, 0, 0, 0, 0],
@@ -79,6 +81,7 @@ test('31 arrivals fill one room and start another. Seat zero is replaceable.', a
   const full = await connect(1)
   assert.equal((await once(full.socket, 'close'))[0], 4003)
   players[0].socket.terminate()
+  await players[30].wait((v) => v.online === 30)
   await players[1].wait((v) => v.roster?.length === 29 && v.roster[0].id === 1)
   players[1].socket.send(JSON.stringify({ chat: 'still here' }))
   await players[2].wait((v) => v.from === 1 && v.data.chat === 'still here')

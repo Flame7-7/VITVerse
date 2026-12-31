@@ -315,6 +315,16 @@ export function createAnimator(rig) {
         bend = 1.68
         spread = -0.2
         outward = -0.85
+      } else if (action === 'handshake' && k === 1) {
+        swingArm = 1.04 + 0.12 * sin(t * 10)
+        bend = 0.58
+        spread = -0.48
+      } else if (action === 'portrait') {
+        spread = k === 1 ? 2.5 : 0.83
+        bend = k === 1 ? 0.36 : 1.8
+        swingArm = k === 1 ? 0.25 : -0.55
+        outward = k === 1 ? 0.37 : -1.12
+        stride = k * 0.16
       } else if ((action === 'highFive' || action === 'bump') && k === 1) {
         swingArm = action === 'highFive' ? 1.77 : 1.28
         bend = action === 'highFive' ? 0.48 : 0.24

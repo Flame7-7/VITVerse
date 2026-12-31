@@ -1,4 +1,5 @@
 import { football } from './campusLayout.js'
+import { validLife, validCommand } from './lifeRules.js'
 import { validBoard, validOrder } from './boards.js'
 import { validLook, actions, dances } from './appearance.js'
 const integer = (value, max) => Number.isInteger(value) && value >= 0 && value <= max
@@ -16,6 +17,8 @@ export function decodeMessage(data) {
   const fields = Object.keys(data)
   if (fields.length === 1) {
     switch (fields[0]) {
+      case 'life':
+        return validCommand(data.life) ? { type: 'life', value: data.life } : null
       case 'shot':
         return Number.isFinite(data.shot) && Math.abs(data.shot) <= 2 * Math.PI
           ? { type: 'shot', yaw: data.shot }
@@ -106,6 +109,9 @@ export function readHello(raw) {
 
 // Only the host sends envelopes. A guest cannot attach a sender ID.
 export function readRoomPacket(raw, dedicated = false) {
+  if (dedicated && record(raw, 1) && integer(raw.online, CAPACITY * MAX_CAMPUS) && raw.online > 0)
+    return { type: 'population', count: raw.online }
+  if (record(raw, 1) && validLife(raw.activities)) return { type: 'activities', value: raw.activities }
   if (record(raw, 1) && raw.kicked === true) return { type: 'kicked' }
   if (record(raw, 1) && raw.full === true) return { type: 'full' }
   if (record(raw, 2) && validId(raw.you) && (dedicated || raw.you !== 0) && boundedList(raw.roster)) {
@@ -139,10 +145,11 @@ export function readRoomPacket(raw, dedicated = false) {
   if (
     record(raw, 1) &&
     Array.isArray(raw.boards) &&
-    raw.boards.length === 2 &&
+    raw.boards.length === 3 &&
     validBoard(raw.boards[0], 0) &&
     validBoard(raw.boards[1], 1) &&
-    !raw.boards[0].seats.some((id) => raw.boards[1].seats.includes(id))
+    validBoard(raw.boards[2], 2) &&
+    raw.boards.every((b, i) => b.seats.every((id) => raw.boards.findIndex((t) => t.seats.includes(id)) === i))
   )
     return { type: 'boards', boards: raw.boards }
   if (record(raw, 2) && stamp(raw.echo) && stamp(raw.server))
@@ -213,6 +220,7 @@ export function createLimiter() {
   const stamps = new Map()
   return (kind, now) => {
     const delay = {
+      life: 80,
       ping: 500,
       shot: 250,
       state: 25,
