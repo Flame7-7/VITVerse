@@ -9,7 +9,7 @@ import {
 } from './protocol.js'
 import { hostClock } from './stageTime.js'
 
-export function publicNetwork() {
+export function publicNetwork(serverURL) {
   let events,
     socket,
     peer,
@@ -100,7 +100,7 @@ export function publicNetwork() {
     limit = createLimiter()
     const url = new URL('/campus', location.href)
     url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const ws = (socket = new WebSocket(url))
+    const ws = (socket = new WebSocket(serverURL || url))
     deadline = setTimeout(() => leave('Campus connection timed out.'), 12000)
     ws.onopen = () => {
       if (ws === socket) write({ hello: name, target: target || 0 })

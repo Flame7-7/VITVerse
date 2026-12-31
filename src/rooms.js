@@ -127,7 +127,11 @@ export function createRooms(ui, net, chat, voice) {
       target ? 'Public campus ' + target : 'Play on campus',
       '<form class="roomPane" id="joinForm"><p>Meet other players in a public room of up to 12. No invitation needed.</p>' +
         '<label for="nickname">Nickname</label><input id="nickname" required autocomplete="off" maxlength="18" spellcheck="false">' +
-        '<small>Use a nickname and keep personal details out of chat. Peer-to-peer connections can reveal IP addresses to connected players.</small>' +
+        '<small>Use a nickname and keep personal details out of chat. ' +
+        (net.dedicated
+          ? 'Optional voice calls can reveal your IP address to other voice participants.'
+          : 'Peer-to-peer connections can reveal IP addresses to connected players.') +
+        '</small>' +
         '<div id="roomError" role="alert"></div><button type="submit" class="primary" id="joinPublic">Join public campus</button>' +
         '<button type="button" id="solo">Explore solo</button></form>',
     )

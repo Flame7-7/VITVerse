@@ -23,7 +23,12 @@ const me = avatar()
 const controls = createControls(world, me)
 const { view } = controls
 const ui = createUI(controls)
-const net = document.documentElement.hasAttribute('data-server') ? publicNetwork() : createNetwork()
+const railway = location.origin === 'https://vitverse-campus-interiors.foggypretzel1024.chatgpt.site'
+const net = railway
+  ? publicNetwork('wss://vitverse-campus-production.up.railway.app/campus')
+  : document.documentElement.hasAttribute('data-server')
+    ? publicNetwork()
+    : createNetwork()
 const ball = (world.ball = createBall(world, me, view, net))
 const players = createPlayers(world, avatar, me, net)
 const chat = createChat(ui, controls, net, players.speak)
