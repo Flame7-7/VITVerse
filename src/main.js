@@ -1,4 +1,5 @@
 import { publicNetwork } from './publicNetwork.js'
+import { spawnOffset } from './capacity.js'
 import { createBall } from './ball.js'
 import { createHud, startLoading } from './hud.js'
 import { createWardrobe } from './wardrobe.js'
@@ -56,8 +57,8 @@ net.start({
       // Spread players around the shared spawn pad without moving players who join mid-walk.
       const [x, z] = world.areas.AB2
       if (Math.hypot(me.position.x - x, me.position.z - z) < 0.5) {
-        const angle = (2 * Math.PI * (net.self - 1)) / 11
-        me.position.set(x + 2.25 * Math.cos(angle), 0, z + 2.25 * Math.sin(angle))
+        const [dx, dz] = spawnOffset(net.self)
+        me.position.set(x + dx, 0, z + dz)
       }
     }
     club.roster(next)

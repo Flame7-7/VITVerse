@@ -1,3 +1,4 @@
+import { readRoomPacket } from '../src/protocol.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
@@ -48,23 +49,41 @@ test('Dedicated host serves only public game assets', async (t) => {
   assert.equal(audio.status, 206)
   assert.equal((await audio.arrayBuffer()).byteLength, 100)
 })
-test('Thirteen arrivals fill one room and start another. Seat zero is replaceable.', async (t) => {
+test('31 arrivals fill one room and start another. Seat zero is replaceable.', async (t) => {
   const { connect, server } = await setup(t)
   const players = []
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; i < 31; i++) {
     const p = await connect()
     players.push(p)
-    assert.equal((await p.wait((v) => v.campus)).campus, i < 12 ? 1 : 2)
-    assert.equal((await p.wait((v) => v.roster)).you, i % 12)
+    assert.equal((await p.wait((v) => v.campus)).campus, i < 30 ? 1 : 2)
+    assert.equal((await p.wait((v) => v.roster)).you, i % 30)
   }
+
+  const state = {
+    pos: [400, 0, 418, 0],
+    look: [0, 0, 0, 0, 0, 0, 0],
+    action: 'idle',
+    move: 0,
+    club: false,
+    playing: false,
+    sound: 0,
+    time: 0,
+  }
+  for (const p of players.slice(0, 30)) p.socket.send(JSON.stringify(state))
+  await Promise.all(players.slice(0, 30).map((p) => p.wait((v) => v.frame?.length === 30)))
+  players[29].socket.send(JSON.stringify({ order: [1, 0, 'sit', 0] }))
+  const packet = await players[0].wait((v) => v.boards?.[1].seats.includes(29))
+  assert.ok(readRoomPacket(packet, true))
+  players[29].socket.send(JSON.stringify({ chat: 'last seat' }))
+  await players[0].wait((v) => v.from === 29 && v.data.chat === 'last seat')
   const full = await connect(1)
   assert.equal((await once(full.socket, 'close'))[0], 4003)
   players[0].socket.terminate()
-  await players[1].wait((v) => v.roster?.length === 11 && v.roster[0].id === 1)
+  await players[1].wait((v) => v.roster?.length === 29 && v.roster[0].id === 1)
   players[1].socket.send(JSON.stringify({ chat: 'still here' }))
   await players[2].wait((v) => v.from === 1 && v.data.chat === 'still here')
   assert.equal(
-    players[12].packets.some((v) => v.data),
+    players[30].packets.some((v) => v.data),
     false,
   )
   const p = await connect(1)
@@ -92,4 +111,17 @@ test('No player can impersonate a moderator or send match state', async (t) => {
       (v) => v.kicked || v.data?.chat === 'fake' || v.boards?.length === 0 || v.ball?.[2] === 9,
     ),
   )
+})
+
+import { spawnOffset, stageOffsetForSeat } from '../src/capacity.js'
+test('30 distinct arrival positions and dance spots stay on the platform', () => {
+  for (const offset of [spawnOffset, stageOffsetForSeat]) {
+    const points = []
+    for (let i = 0; i < 30; i++) {
+      const [x, z] = offset(i)
+      if (offset === stageOffsetForSeat) assert.ok(Math.abs(x) < 8.5 && Math.abs(z) < 5.5)
+      for (const [u, v] of points) assert.ok(Math.hypot(x - u, z - v) > 0.92)
+      points.push([x, z])
+    }
+  }
 })

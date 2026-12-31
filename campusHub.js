@@ -18,12 +18,13 @@ const stage = stageSite(scale)
 function send(socket, data) {
   if (socket.readyState !== 1) return
   if (socket.bufferedAmount > 262144) return socket.terminate()
-  socket.send(JSON.stringify(data))
+  socket.send(typeof data === 'string' ? data : JSON.stringify(data))
 }
 export function createCampusHub() {
   const rooms = new Map()
   function broadcast(room, data, except) {
-    for (const p of room.people.values()) if (p !== except) send(p.ws, data)
+    const encoded = JSON.stringify(data)
+    for (const p of room.people.values()) if (p !== except) send(p.ws, encoded)
   }
   function roster(room) {
     const list = Array.from(room.people.values(), ({ id, name, voice, address }) => ({
@@ -65,6 +66,7 @@ export function createCampusHub() {
       allow: createLimiter(),
     }
     room.people.set(id, p)
+    room.nextFull = 0
     send(ws, { campus: n, endpoint: p.address })
     roster(room)
     return p
@@ -84,6 +86,9 @@ export function createCampusHub() {
     switch (msg.type) {
       case 'state': {
         const { type, ...state } = msg
+        const key = JSON.stringify([state.pos, state.action, state.look, state.move, state.club])
+        p.changed = p.changed || key !== p.poseKey
+        p.poseKey = key
         p.state = state
         p.last = now
         const [x, y, z] = state.pos
@@ -170,7 +175,18 @@ export function createCampusHub() {
       const { ball: b, music } = room
       for (let i = 0; i < 3; i++) advanceBall(b, dt / 3)
       const frame = []
-      for (const p of room.people.values()) if (p.state) frame.push({ id: p.id, state: p.state })
+      // Send changes immediately and refresh everyone periodically. Keep one
+      // pose in quiet frames so the shared ball and music clock continue.
+      const full = now >= room.nextFull
+      if (full) room.nextFull = now + 375
+      let first
+      for (const p of room.people.values()) {
+        if (!p.state) continue
+        first ??= p
+        if (full || p.changed) frame.push({ id: p.id, state: p.state })
+        p.changed = false
+      }
+      if (!frame.length && first) frame.push({ id: first.id, state: first.state })
       if (!frame.length) continue
       if (room.request && now >= room.nextSong) {
         const { player, song } = room.request

@@ -10,7 +10,7 @@ Use the full project with Node.js 24. Run `npm ci`, `npm run build` and `npm sta
 
 For a public deployment, use the included Dockerfile on a continuous web service. Use one replica with sleep disabled. Forward the public HTTPS domain to the injected PORT or 4190 and pass the original Host header and WebSocket upgrades. Share one HTTPS domain with everyone. On Railway, deploy the project root, open the service settings and use Networking → Generate Domain. Check the plan and spending controls before enabling hosting.
 
-Players join the first available public campus. Each room allows 12 players. The server manages membership, chat relay, music, board games, and football. When the first player leaves, everyone else stays connected. Rooms and scores live in memory until the room empties or the process restarts. A restart disconnects players. Voice uses opt-in PeerJS calls and depends on network connectivity. Direct calls may expose network addresses. Players can mute audio or hide chat. There are no verified identities or persistent bans.
+Players join the first available public campus. Each room allows 30 players. The server manages membership, chat relay, music, board games, and football. When the first player leaves, everyone else stays connected. Rooms and scores live in memory until the room empties or the process restarts. A restart disconnects players. Voice uses opt-in PeerJS calls and depends on network connectivity. Direct calls may expose network addresses. Players can mute audio or hide chat. There are no verified identities or persistent bans.
 
 With an interactive server terminal, enter `kick 1 3` to disconnect seat 3 on campus 1. Seats start at zero. Public players cannot issue this command. Hosted services without an interactive terminal need a separate moderator interface for live removals.
 
@@ -62,7 +62,7 @@ The loading screen follows the campus asset downloads and closes after rendering
 
 Choose a nickname and press **Join public campus**. Everyone on the same site can join without a link. **Explore solo** runs locally with no room connection.
 
-Each public campus has up to 12 players, including the host. Players start in campus 1 and move to the next public campus when it fills. The first browser in a new campus becomes its host. If the host leaves, the room closes and everyone can join again through **Play online**. If a guest stops sending updates for 15 seconds, their spot becomes available.
+In the legacy peer-hosted mode each campus holds 30 players, including the host. Players start in campus 1 and move to the next public campus when it fills. The first browser in a new campus becomes its host. If the host leaves, the room closes and everyone can join again through **Play online**. If a guest stops sending updates for 15 seconds, their spot becomes available.
 
 The **Public** button shows the roster. Use it to hide a player's text and bubbles, copy a public link, or leave. A link points to a public campus number on this site. It never reserves a spot. Older two-player links open the public join screen.
 
@@ -143,6 +143,6 @@ Serve `dist/` over HTTP on localhost for testing or HTTPS for remote play. Keep 
 
 - `npm test` runs the packet, roster, public-link, capacity, interpolation, voice, movement, camera, avatar and animation unit tests.
 - `npm run test:browser` starts a temporary local server and uses three Chrome tabs and synthetic microphones. It checks the tour, map, interiors, public matching, shared links, movement, relayed flight, outfit editing, saved choices, relayed poses and gestures, emulated multitouch gestures, text rendering, hiding messages, three-way voice, listen-only mode, distance, muting, host removal, games, stage access, shared music, group dances and disconnects.
-- `npm run test:capacity` runs 13 network clients in Chrome without rendering 13 scenes. It checks the 12-player limit, relayed outfits and poses, audio from one guest reaching 11 listeners and overflow into a second public campus.
+- `npm run test:capacity` runs 31 network clients in Chrome without rendering 31 scenes. It checks the 30-player limit, relayed outfits and poses, audio from one guest reaching 29 listeners and overflow into a second public campus.
 
 The browser checks require Google Chrome and internet access. Build first to refresh the playable bundle.

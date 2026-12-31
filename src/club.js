@@ -1,3 +1,4 @@
+import { stageOffsetForSeat } from './capacity.js'
 import { dances } from './appearance.js'
 import { stageSite, buildStage, heading, height } from './stage.js'
 import { timeline, groupMove, difference } from './stageTime.js'
@@ -108,7 +109,7 @@ export function createClub({ world, me, controls, ui, net, navigation }) {
     view.inside = null
     view.firstPerson = false
     const i = net.online ? net.self : 0
-    const [x, z] = site.point([0, -3.2, 3.2, 6.4][i % 4], 1.9 - 2.5 * Math.floor(i / 4))
+    const [x, z] = site.point(...stageOffsetForSeat(i))
     me.position.set(x, height, z)
     resetView(heading)
     me.rotation.y = heading + Math.PI

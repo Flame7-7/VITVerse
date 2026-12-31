@@ -12,10 +12,10 @@ test('distance is silent for missing positions and fades to zero at 30', () => {
   for (const d of [Infinity, NaN, undefined, -1, 40]) assert.equal(gainAt(d), 0)
 })
 
-test('all twelve talkers elect exactly one caller per pair, independent of the host', () => {
+test('all 30 talkers elect exactly one caller per pair, independent of the host', () => {
   const calls = new Set()
-  for (let i = 0; i < 12; i++)
-    for (let j = 0; j < 12; j++) {
+  for (let i = 0; i < 30; i++)
+    for (let j = 0; j < 30; j++) {
       const a = { id: i, voice: true },
         b = { id: j, voice: true }
       if (i === j) {
@@ -31,7 +31,7 @@ test('all twelve talkers elect exactly one caller per pair, independent of the h
       assert.equal(callerFor({ ...a, voice: 'listen' }, { ...b, voice: 'listen' }), null)
       assert.equal(callerFor(a, { ...b, voice: false }), null)
     }
-  assert.equal(calls.size, 66)
+  assert.equal(calls.size, 435)
 })
 
 test('only valid host notices can signal a kick, and guest actions cannot assign voice endpoints', () => {

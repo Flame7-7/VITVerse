@@ -32,7 +32,7 @@ test('user names have a limited alphabet and are de-duplicated', () => {
   assert.equal(readHello({ hello: 'Mango', id: 0 }), null)
   assert.equal(decodeMessage({ chat: 'text\u202E' }), null)
 })
-test('host, eleven guests, no thirteenth seat, immediate seat reuse', () => {
+test('host, 29 guests, no 31st seat, immediate seat reuse', () => {
   const roster = Array.from({ length: CAPACITY }, (_, id) => ({
     id,
     name: 'Pixel' + id,
@@ -40,11 +40,11 @@ test('host, eleven guests, no thirteenth seat, immediate seat reuse', () => {
     address: null,
   }))
   const packet = readRoomPacket({ roster, you: 1 })
-  assert.equal(packet.roster.size, 12)
+  assert.equal(packet.roster.size, 30)
   assert.equal(firstSeat(packet.roster), null)
   packet.roster.delete(7)
   assert.equal(firstSeat(packet.roster), 7)
-  assert.equal(readRoomPacket({ roster: [...roster, { id: 12, name: 'extra' }], you: 1 }), null)
+  assert.equal(readRoomPacket({ roster: [...roster, { id: CAPACITY, name: 'extra' }], you: 1 }), null)
   assert.equal(readRoomPacket({ roster: [roster[0], roster[0]], you: 1 }), null)
   assert.equal(readRoomPacket({ roster, you: 0 }), null)
   assert.equal(readRoomPacket({ roster: roster.slice(1), you: 1 }), null)
@@ -71,7 +71,7 @@ test('host frames are checked completely and guests cannot assert sender IDs', (
     null,
   )
   assert.equal(readRoomPacket({ from: 0, data: state }), null)
-  assert.equal(readRoomPacket({ from: 12, data: { chat: 'yes' } }), null)
+  assert.equal(readRoomPacket({ from: CAPACITY, data: { chat: 'yes' } }), null)
   assert.equal(decodeMessage({ from: 0, data: { chat: 'test' } }), null)
   assert.equal(decodeMessage({ frame }), null)
   assert.equal(readRoomPacket({ from: 4, data: { chat: 'hi' } }).message.text, 'hi')

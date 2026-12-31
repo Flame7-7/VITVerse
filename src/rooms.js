@@ -125,7 +125,7 @@ export function createRooms(ui, net, chat, voice) {
     }
     panel(
       target ? 'Public campus ' + target : 'Play on campus',
-      '<form class="roomPane" id="joinForm"><p>Meet other players in a public room of up to 12. No invitation needed.</p>' +
+      `<form class="roomPane" id="joinForm"><p>Meet other players in a public room of up to ${CAPACITY}. No invitation needed.</p>` +
         '<label for="nickname">Nickname</label><input id="nickname" required autocomplete="off" maxlength="18" spellcheck="false">' +
         '<small>Use a nickname and keep personal details out of chat. ' +
         (net.dedicated

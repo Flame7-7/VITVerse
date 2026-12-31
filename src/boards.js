@@ -1,3 +1,4 @@
+import { CAPACITY } from './capacity.js'
 const within = (x, max) => Number.isInteger(x) && x >= 0 && x <= max
 const list = (a, n, fn) => Array.isArray(a) && a.length === n && Array.from(a).every(fn)
 const version = (n) => within(n, Number.MAX_SAFE_INTEGER)
@@ -19,7 +20,7 @@ export function validBoard(b, i) {
     Array.isArray(seats) &&
     seats.length <= (i ? 4 : 2) &&
     new Set(seats).size === seats.length &&
-    Array.from(seats).every((x) => within(x, 11)) &&
+    Array.from(seats).every((x) => within(x, CAPACITY - 1)) &&
     typeof started === 'boolean' &&
     (!started || seats.length >= 2) &&
     within(turn, started ? seats.length - 1 : 0) &&

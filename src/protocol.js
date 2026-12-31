@@ -70,7 +70,8 @@ export function decodeMessage(data) {
     time,
   }
 }
-export const CAPACITY = 12
+import { CAPACITY } from './capacity.js'
+export { CAPACITY }
 export const MAX_CAMPUS = 64
 export const validId = (id) => integer(id, CAPACITY - 1)
 export const validName = (value) =>

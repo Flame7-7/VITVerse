@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 
-// Exercise the production networking module without loading 13 WebGL scenes.
+// Exercise the production networking module without loading 31 WebGL scenes.
 const bundle = await build({
   stdin: {
     contents:
@@ -17,7 +17,7 @@ const bundle = await build({
 const server = createServer((req, res) => {
   res.setHeader('Content-Type', 'text/html')
   res.end(
-    '<!doctype html><title>Room capacity</title><button id="mic"></button><div id="notice"></div><dialog><div id="content"></div></dialog>',
+    '<!doctype html><title>Room capacity</title><button id="chatMic"></button><button id="mic"></button><div id="notice"></div><dialog><div id="content"></div></dialog>',
   )
 })
 server.listen(0, '127.0.0.1')
@@ -48,6 +48,8 @@ try {
         const net = window.createNetwork()
         clients.push(net)
         net.start({
+          ball: () => [0, 0, 0, 0, false],
+          receiveBall() {},
           snapshot: () => ({
             pos: [n, 0, 100, 0],
             look: [n % 6, n % 4, 0, n % 8, 0, 0, 0],
@@ -92,24 +94,24 @@ try {
     try {
       await join(0)
       // A few clients at a time keeps the browser's signaling work bounded.
-      for (let i = 1; i < 13; i += 3) await Promise.all([i, i + 1, i + 2].filter((j) => j < 12).map(join))
-      await join(12)
+      for (let i = 1; i < 31; i += 3) await Promise.all([i, i + 1, i + 2].filter((j) => j < 30).map(join))
+      await join(30)
       await new Promise((resolve) => setTimeout(resolve, 900))
-      const group = clients.slice(0, 12),
+      const group = clients.slice(0, 30),
         speaker = clients[1]
       // A guest can reach the full campus, even when the host is a listener.
       // Exercise the game’s offer pacing and retry logic on the sending side.
       voice = window.createVoice(window.createUI({ release() {} }), speaker, () => 1)
       document.querySelector('#mic').click()
       document.querySelector('#voiceChoices .primary').click()
-      for (const c of group.slice(0, 11)) if (c !== speaker) c.send({ voice: 'listen' })
+      for (const c of group.slice(0, 29)) if (c !== speaker) c.send({ voice: 'listen' })
       await until(
-        () => [...clients[11].players.values()].filter((p) => p.voice).length === 11,
+        () => [...clients[29].players.values()].filter((p) => p.voice).length === 29,
         'Roster did not arrive',
       )
-      if ([...clients[11].players.values()].some((p) => p.address))
+      if ([...clients[29].players.values()].some((p) => p.address))
         throw Error('Voice address visible before joining voice')
-      clients[11].send({ voice: 'listen' })
+      clients[29].send({ voice: 'listen' })
       await until(
         () => group.every((c) => [...c.players.values()].every((p) => p.address)),
         'Missing voice addresses',
@@ -117,7 +119,7 @@ try {
       if (speaker.kick(2) || clients[0].kick(0)) throw Error('Invalid kick allowed')
       const received = new Set(),
         deadline = Date.now() + 45000
-      while (received.size < 11 && Date.now() < deadline) {
+      while (received.size < 29 && Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, 250))
         for (const [n, call] of liveCalls) {
           if (received.has(n) || !call.peerConnection) continue
@@ -141,16 +143,16 @@ try {
       for (const c of clients.reverse()) c.leave()
     }
   })
-  assert.equal(result.audio, 11, 'Remote audio failed. Connection states ' + result.connections.join(', '))
-  console.log('PASS real WebRTC audio from a guest to eleven other players, with synthetic mic input')
+  assert.equal(result.audio, 29, 'Remote audio failed. Connection states ' + result.connections.join(', '))
+  console.log('PASS real WebRTC audio from a guest to 29 other players, with synthetic mic input')
   assert.deepEqual(
-    result.rooms.slice(0, 12),
-    Array.from({ length: 12 }, () => [1, 12]),
+    result.rooms.slice(0, 30),
+    Array.from({ length: 30 }, () => [1, 30]),
   )
-  assert.deepEqual(result.rooms[12], [2, 1])
-  assert.deepEqual(result.poses, [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+  assert.deepEqual(result.rooms[30], [2, 1])
+  assert.deepEqual(result.poses, [0, ...Array.from({ length: 28 }, (_, i) => i + 2)])
   console.log(
-    'PASS twelve live clients, relayed outfits and positions from all eleven others, automatic second public campus for player thirteen',
+    'PASS 30 live clients, relayed outfits and positions from all 29 others, automatic second public campus for player 31',
   )
 } finally {
   await browser?.close()
