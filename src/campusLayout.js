@@ -38,6 +38,7 @@ const blockDoorX = block1Site.x * scale + 4.5 * Math.sin(block1Site.angle)
 const westX = cx - 49.5
 export const entryOffset = 30.5
 export const sideEntry = [cx + 35, cz + 24]
+export const eastEntry = [cx + 30.75, cz + 7]
 export const hostelBoundary = 838
 export const checkpoints = [646, 746]
 const turnZ = cz + 5.6

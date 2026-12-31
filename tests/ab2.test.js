@@ -19,6 +19,18 @@ test('AB2 field corner has a through passage between solid piers', () => {
 })
 
 const interiors = createInteriors(geometry())
+test('The AB2 hostel corner can be climbed from both sides', () => {
+  const g = geometry()
+  buildAB2Field(g)
+  for (const [x, z, dx, dz] of [
+    [-30.75, 3, 0, -1],
+    [-40, -7, 1, 0],
+  ]) {
+    const p = { x, z, y: 0 }
+    walk(g.walls, p, dx, dz, 68, false)
+    assert.equal(p.y, 1.19)
+  }
+})
 const block = interiors.buildings.find((b) => b.name === 'AB2')
 interiors.constructFloor(block)
 

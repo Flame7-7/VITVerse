@@ -1,25 +1,11 @@
 import { campusServer } from '../server.js'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
-import { readFile } from 'node:fs/promises'
 import { once } from 'node:events'
 
-const types = { js: 'text/javascript', html: 'text/html', wav: 'audio/wav', jpg: 'image/jpeg' }
 const dedicated = process.argv.includes('--public')
-const server = dedicated
-  ? campusServer()
-  : createServer(async (req, res) => {
-      const name = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html'
-      if (!/^[\w-]+\.[\w]+$/.test(name)) return res.writeHead(404).end()
-      try {
-        const data = await readFile(new URL('../dist/' + name, import.meta.url))
-        res.setHeader('Content-Type', types[name.split('.').pop()] || 'application/octet-stream')
-        res.end(data)
-      } catch {
-        res.writeHead(404).end()
-      }
-    })
+// Both multiplayer modes need byte-range requests for seeking to the shared stage clock.
+const server = campusServer({ dedicated })
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const url = 'http://127.0.0.1:' + server.address().port + '/'
@@ -532,8 +518,28 @@ async function multiplayer(context, host) {
 }
 async function solo(page) {
   await page.click('#map')
-  for (const name of ['Block 2', 'Block 3', 'Hostel pond', 'Residence pond'])
+  for (const name of [
+    'Block 2',
+    'Block 3',
+    'Hostel pond',
+    'Residence pond',
+    'G2 hostel',
+    'Hostel checkpoint',
+    'AB2 east entrance',
+    'Hostel walk',
+  ])
     assert.equal(await page.locator('#stops button').filter({ hasText: name }).count(), 1)
+  await page.locator('#stops button').filter({ hasText: 'G2 hostel' }).click()
+  await page.locator('#enter').filter({ hasText: 'Enter Hostel G2' }).click()
+  await zone(page, 'Hostel G2')
+  await page.click('#exit')
+  await page.click('#map')
+  await page.locator('#stops button').filter({ hasText: 'Hostel checkpoint' }).click()
+  await zone(page, 'Hostel checkpoint')
+  await page.click('#map')
+  await page.locator('#stops button').filter({ hasText: 'AB2 east entrance' }).click()
+  await zone(page, 'AB2 east entrance')
+  await page.click('#map')
   await page.locator('#stops button').filter({ hasText: 'AB1 cafés' }).click()
   await page.keyboard.down('w')
   try {

@@ -76,13 +76,22 @@ export function buildBoysHostel({ at, frame, box, solid, ground, hedge }, site =
     // Two staggered wings and two return walls enclose the open court.
     for (const k of [-1, 1]) {
       mass(k * 12.5, -2.5, 15, 5)
-      if (compact) continue
-      mass(k * 17, -11.5, 6, 13)
-      frame(k * 20, -11.5, (k * Math.PI) / 2, () => {
+      const depth = compact ? 12 : 23
+      frame(k * 20, -depth / 2, (k * Math.PI) / 2, () => {
         for (let j = 0; j < levels; j++)
-          for (let i = -2; i <= 2; i++)
-            windowBay(i * 3.84, (j + 0.55) * floor, i === -2 ? 2.3 : 1.24, i === -2 ? 0.58 : 1.35)
+          for (let i = 0; i < 6; i++)
+            windowBay(
+              ((i - 2.5) * depth) / 6,
+              (j + 0.55) * floor,
+              i >= 4 ? depth * 0.103 : 1.21,
+              i >= 4 ? 0.49 : 1.35,
+            )
       })
+      if (compact) {
+        mass(k * 16, -6, 4, 4, H, H + 1.57)
+        continue
+      }
+      mass(k * 17, -11.5, 6, 13)
       mass(k * 16, -11.5 + k * 6, 5, 4, H, H + 2.1)
       mass(k * 19.9, -11.5, 0.22, 23, H, H + 0.73)
       mass(0, -11.5 + k * 11.4, 39.6, 0.21, H, H + 0.73)

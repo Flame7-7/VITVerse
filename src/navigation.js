@@ -1,5 +1,14 @@
 import { messSite } from './mayuri.js'
-import { ab2Site, entryOffset, coveredRoutes, football, track, ponds, sideEntry } from './campusLayout.js'
+import {
+  ab2Site,
+  entryOffset,
+  coveredRoutes,
+  football,
+  track,
+  ponds,
+  sideEntry,
+  eastEntry,
+} from './campusLayout.js'
 const { PI: pi, sin, cos } = Math
 export function createNavigation({ world, me, controls, ui, chat, net }) {
   const { cam, areas, locations, routes, scale, walls, tables, lighting } = world
@@ -10,8 +19,10 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
   const p = me.position
   let nearDoor = null
   let viaShed = false
+  let viaEast = false
   function enterBuilding(b, index = -1) {
     if (!view.inside) viaShed = b.name === 'AB2' && Math.hypot(p.x - sideEntry[0], p.z - sideEntry[1]) < 5
+    if (!view.inside) viaEast = b.name === 'AB2' && Math.hypot(p.x - eastEntry[0], p.z - eastEntry[1]) < 5
     stopTour()
     if (!b.built) constructFloor(b)
     view.inside = b
@@ -37,7 +48,10 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
     let b = view.inside
     view.inside = null
     view.firstPerson = false
-    if (viaShed && b.name === 'AB2') {
+    if (viaEast && b.name === 'AB2') {
+      p.set(eastEntry[0], 1.19, eastEntry[1])
+      resetView(0)
+    } else if (viaShed && b.name === 'AB2') {
       p.set(sideEntry[0] + 2, 0, sideEntry[1])
       resetView(-pi / 2)
     } else {
@@ -45,6 +59,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       resetView(b.a + pi)
     }
     viaShed = false
+    viaEast = false
     if (dlg.open) dlg.close()
   }
   function directory() {
@@ -84,6 +99,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       for (let b of buildings) {
         let d = Math.hypot(p.x - b.door[0], p.z - b.door[1])
         if (b.name === 'AB2' && Math.hypot(p.x - sideEntry[0], p.z - sideEntry[1]) < 5) d = 0
+        if (b.name === 'AB2' && Math.hypot(p.x - eastEntry[0], p.z - eastEntry[1]) < 5) d = 0
         if (d < distance) {
           distance = d
           nearDoor = b
@@ -126,6 +142,14 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       view.zoom = 5
     }
     if (name === 'Boys’ hostels') view.pitch = -0.11
+    if (name === 'G2 hostel' || name === 'AB2 east entrance') {
+      view.pitch = -0.25
+      view.zoom = 6
+    }
+    if (name === 'Hostel walk' || name === 'Hostel checkpoint') {
+      view.pitch = 0.04
+      view.zoom = 4
+    }
     if (name === 'Block 2' || name === 'Block 3') {
       view.pitch = -0.31
       view.zoom = 5
@@ -236,7 +260,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       }
       for (let [x, z, w, d] of [
         [115, 160, 117, 99],
-        [383, 662, 138, 96],
+        [383, 664, 137 / scale, 105 / scale],
       ]) {
         ctx.fillStyle = '#dac09b'
         ctx.fillRect(x - w / 2, z - d / 2, w, d)

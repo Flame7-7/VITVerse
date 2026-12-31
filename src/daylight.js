@@ -141,7 +141,7 @@ export function daylightCycle(scene, cam, sun, skyLight, lamps, glow, materials)
       .lerp(fog.setHex(0xd1e6ee), day)
       .lerp(fog.setHex(0xffb388), dusk * 0.83)
       .lerp(fog.setHex(0x8ba5ba).multiplyScalar(0.14 + 0.86 * day), rain * 0.88)
-    scene.fog.density = 0.0054 + rain * 0.005
+    scene.fog.density = 0.0035 + rain * 0.0069
     skyLight.color.setHex(0x91aeff).lerp(sunColor.setHex(0xe1eeff), day)
     skyLight.intensity = inside ? 1.52 : 0.65 + 0.7 * day
     sun.color.setHex(0x95b4ff).lerp(sunColor.setHex(0xffe2bc), day).lerp(sunColor.setHex(0xff9654), dusk)

@@ -2,6 +2,7 @@ import { buildCafes } from './cafes.js'
 import { buildAB2Field } from './ab2.js'
 import { buildBoysHostel, hostelSites } from './boysHostel.js'
 import { buildHostelBoundary } from './hostelBoundary.js'
+import { buildG2 } from './girlsBlockTwo.js'
 import {
   ab2Site,
   block1Site,
@@ -18,6 +19,7 @@ import { shelter } from './redShed.js'
 import { buildFootballGround } from './football.js'
 const { PI: pi, sin, cos } = Math
 export function buildCampus({
+  rotor,
   at,
   frame,
   solid,
@@ -175,8 +177,19 @@ export function buildCampus({
           0.18,
           3.55,
           d,
-          hostel ? 0x9aaeba : [rose, cream, slate][j % 3],
+          hostel ? 0xc7d5e0 : [rose, cream, slate][j % 3],
         )
+      if (hostel && k === -1)
+        frame(-w / 2 - 0.16, -d / 2, -pi / 2, () => {
+          for (let j = 0; j < levels; j++)
+            for (let i = 0; i < 6; i++) {
+              const x = ((i - 2.5) * d) / 6,
+                y = (j + 0.5) * 3.55,
+                h = i < 4 ? 1.36 : 0.47
+              box(x, y, 0.052, 1.28, h, 0.094, 0x394752, null, undefined, 0, 'room')
+              box(x, y - h / 2, 0.15, 1.41, 0.09, 0.32, white)
+            }
+        })
     }
   }
   function reception() {
@@ -572,7 +585,8 @@ export function buildCampus({
   // G1 now has a separate model. Preserve the random sequence of the old
   // two facades (14 bays, 6 levels) and the two 12-flower planters.
   for (let i = 0; i < 2 * 14 * 6 + 2 * 12 * 2; i++) random()
-  dorm('G2', 388, 532, 81, 6, 0.1)
+  for (let i = 0; i < 2 * 23 * 6 + 2 * 12 * 2; i++) random()
+  buildG2({ at, frame, box, solid, hedge })
   dorm(1, block1Site.x, block1Site.z, 84, 7, block1Site.angle, 'pixel')
   for (const site of hostelSites) {
     // Retain the random draws of the replaced seven-storey facades and gardens.
@@ -593,7 +607,7 @@ export function buildCampus({
   // Preserve the seeded sequence of the former ground texture.
   for (let i = 0; i < 4800 * 5; i++) random()
   at(383, 664, 0.02, () => {
-    ground(0, 0, 100, 81, '#97ae57', 0.01)
+    ground(0, 0, 137, 105, '#b0906a', 0.01, 'earth')
     ground(0, 0, 4, 22, '#cfb182', 0.02)
     for (let k of [-1, 1]) {
       for (let i = -1; i <= 1; i++) post(i * 0.22, 0.54, 10 * k, 0.09, 1, white)
@@ -601,7 +615,7 @@ export function buildCampus({
     }
   })
   buildFootballGround({ frame, box, solid, ground, post, cube })
-  buildHostelBoundary({ frame, box, solid, ground, sign })
+  buildHostelBoundary({ frame, box, solid, ground, sign, rotor })
   at(109, 627, -0.2, () => {
     for (let i = 0; i < 6; i++) {
       box(0, i * 0.34, 7 + i, 28, 0.46, 1.1, 0xc58b65)

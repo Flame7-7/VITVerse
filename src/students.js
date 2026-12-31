@@ -25,7 +25,12 @@ export function walkingStudents(world, make) {
     }
   }
   const z = frontRoadZ * scale
-  walk(369, z - 4.55, 531, z - 4.55, 7)
+  walk(369, z - 4.55, 444, z - 4.55, 4)
+  walk(409, z - 1.25, 538, z - 1.25, 9)
+  walk(433, z + 1.27, 538, z + 1.27, 8)
+  walk(547, 463, 582, 452, 4)
+  walk(220, 419, 313, 513, 6)
+  walk(243, 409, 331, 479, 5)
   walk(374, z + 4.48, 444, z + 4.48, 4)
   walk(44.5, 106.4, 50.9, 156.5, 2)
   walk(72, 101, 86, 129, 3)

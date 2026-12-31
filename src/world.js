@@ -156,6 +156,23 @@ export function createWorld() {
     return materials.get(type)
   }
   function createMaterial(type) {
+    if (type === 'walkConcrete') {
+      // Short broom marks run across each poured slab.
+      const tile = document.createElement('canvas')
+      tile.width = 512
+      tile.height = 288
+      const ctx = tile.getContext('2d')
+      ctx.fillStyle = '#f6f6f6'
+      ctx.fillRect(0, 0, 512, 288)
+      for (let i = 0; i < 2400; i++) {
+        ctx.fillStyle = i % 3 ? '#5959590e' : '#ffffff59'
+        ctx.fillRect(((i * 137.34) % 600) - 88, (i * 63.02) % 288, 5 + 71 * (0.5 + 0.5 * sin(i)), 1)
+      }
+      const slab = new T.CanvasTexture(tile)
+      slab.colorSpace = T.SRGBColorSpace
+      slab.anisotropy = 4
+      return new T.MeshStandardMaterial({ map: slab, roughness: 0.94, envMapIntensity: 0.23 })
+    }
     if (type === 'daylight') return new T.MeshBasicMaterial()
     if (type === 'stainless')
       return new T.MeshStandardMaterial({ metalness: 0.64, roughness: 0.32, envMapIntensity: 0.94 })
@@ -334,7 +351,7 @@ export function createWorld() {
       // Keep the same seeded campus layout without painting unused canvases.
       for (let i = 0; i < 4800 * 5; i++) random()
     }
-    let field = ['#97b565', '#98b96a', '#89ac54', '#97ae57', '#c2af75'].includes(color),
+    let field = mode === 'earth' || ['#97b565', '#98b96a', '#89ac54', '#97ae57', '#c2af75'].includes(color),
       hall = ox > 1100 && mode !== 'cement',
       pavers = mode === 'brick'
     let tile = surface(
@@ -407,13 +424,61 @@ export function createWorld() {
       const covered = hostelRoute && a >= 244
 
       at((a + x) / 2, (b + z) / 2, Math.atan2(x - a, z - b), () => {
-        box(0, 0.024, 0, width, 0.052, len + 0.4, 0x838277)
+        const approach = b === frontRoadZ && (z === frontRoadZ || x === 859)
+        if (approach) {
+          const slabs = Math.ceil(len / 4),
+            span = len / slabs
+          box(0, 0.016, 0, width, 0.045, len + 0.4, 0x91897e)
+          for (let s = 0; s < slabs; s++)
+            box(
+              0,
+              0.024,
+              (s + 0.5) * span - len / 2,
+              width,
+              0.052,
+              span - 0.018,
+              0xa8a9a7,
+              null,
+              cube,
+              0,
+              'walkConcrete',
+            )
+          box(0, 0.051, 0, 0.018, 0.003, len, 0x958e84)
+        } else box(0, 0.024, 0, width, 0.052, len + 0.4, 0x838277)
         for (let n = 0; n + 6 < len; n += 11)
           wetSpots.push([...world(Math.sin(n + len) * width * 0.24, n + 5 - len / 2), angle])
         for (let k of [-1, 1]) {
           box(k * (width / 2 + 1), 0.03, 0, 2, 0.08, len + 0.4, 0xd7c7ac)
+          if (approach) {
+            const start = Math.max(0, (k < 0 ? 463 : 448) - a * scale),
+              end = Math.min(len, 581 - a * scale)
+            const edge = k * (width / 2 + 0.71)
+            box(k * (width / 2 + 1.58), 0.062, (start + end - len) / 2, 3.16, 0.058, end - start, 0x618040)
+            for (let j = start + 0.4; j < end; j += 0.76) {
+              if (k > 0 && Math.abs(a * scale + j - 549) < 4.3) continue
+              const v = j - len / 2
+              box(edge, 0.23, v, 0.77, 0.33, 0.81, 0x607b31)
+              box(
+                edge,
+                0.4,
+                v,
+                0.95,
+                0.49 + 0.11 * sin(j * 31),
+                1.13,
+                j % 3 < 1 ? 0x92a33c : 0xa8ac46,
+                null,
+                leaf,
+              )
+              if (j % 6 < 0.76) {
+                box(edge + 1.18 * k, 0.45, v, 1.46, 0.98, 1.42, 0x38652d, null, leaf)
+                for (let i = -1; i <= 1; i++)
+                  box(edge + (1.1 + 0.22 * i) * k, 0.92, v + i * 0.23, 0.16, 0.15, 0.16, 0xd53528, null, leaf)
+              }
+            }
+          }
           let n = Math.ceil(len / 1.6)
-          for (let j = 0; j < n; j++)
+          for (let j = 0; j < n; j++) {
+            if (approach && k > 0 && Math.abs(a * scale + ((j + 0.5) * len) / n - 549) < 2.5) continue
             box(
               (k * width) / 2,
               0.145,
@@ -423,6 +488,7 @@ export function createWorld() {
               len / n,
               j % 2 ? 0xffbf23 : 0x292d34,
             )
+          }
           if (trees && x !== 1086 && !(covered && k === -1))
             for (let j = 5; j < len - 2; j += 10) {
               const u = k * (width / 2 + 3.3),
@@ -442,6 +508,19 @@ export function createWorld() {
           )
             continue
           if (onG1Frontage(...world(width / 2 + 0.5, j - len / 2), scale)) continue
+          if (approach) {
+            const u = width / 2 + 0.53,
+              v = j - len / 2
+            post(u, 4, v, 0.135, 8, 0xb7bec1)
+            post(u, 0.38, v, 0.235, 0.76, 0x8d9498)
+            for (const k of [-1, 1]) {
+              box(u + k * 0.96, 8.31, v, 2.1, 0.088, 0.095, 0xaab4bc, null, cube, k * 0.34)
+              box(u + k * 1.91, 8.67, v, 0.69, 0.12, 0.29, ink, null, cube, k * 0.28)
+              box(u + k * 1.91, 8.597, v, 0.57, 0.052, 0.24, 0xffefc0, null, cube, k * 0.28, 'daylight')
+              streetLamps.push([...world(u + k * 1.91, v), 8.57])
+            }
+            continue
+          }
           post(width / 2 + 0.5, 3, j - len / 2, 0.13, 6, ink)
           box(width / 2 - 0.22, 6, j - len / 2, 1.6, 0.18, 0.38, ink)
           box(width / 2 - 0.6, 5.88, j - len / 2, 0.77, 0.12, 0.36, 0xffefc0, null, cube, 0, 'daylight')
@@ -466,7 +545,28 @@ export function createWorld() {
     }
   }
 
+  const turnstiles = []
+  function rotor(x, y, z) {
+    const [u, v] = world(x, z),
+      mount = new T.Group(),
+      hub = new T.Group()
+    mount.position.set(u, y, v)
+    mount.rotation.x = -pi / 4
+    mount.add(hub)
+    scene.add(mount)
+    for (let i = 0; i < 3; i++) {
+      const a = (i * 2 * pi) / 3,
+        end = new T.Vector3(0.8 * sin(a), -0.8, 0.8 * cos(a))
+      const arm = new T.Mesh(pole, materialFor('stainless'))
+      arm.scale.set(0.061, end.length(), 0.061)
+      arm.position.copy(end).multiplyScalar(0.5)
+      arm.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), end.normalize())
+      hub.add(arm)
+    }
+    turnstiles.push({ mount, hub, u, v })
+  }
   const geometry = {
+    rotor,
     seat,
     streetLamps,
     world,
@@ -508,6 +608,19 @@ export function createWorld() {
   forecourt(geometry)
   redShed(geometry)
   buildGirlsHostel(geometry)
+  ground(514, 431, 137, 55, '#bc9369', 0.003, 'earth')
+  ground(514, 501, 137, 56, '#815e46', 0.003, 'earth')
+  tree(464, 489, 1.18)
+  tree(487, 516, 1.95)
+  for (let x = 495; x < 580; x += 27) tree(x, 475 + (x % 3), 0.46)
+  for (let x = 495; x < 580; x += 9)
+    for (let z = 484; z < 522; z += 11) {
+      post(x, 0.63, z, 0.055, 1.26, 0xb19873)
+      box(x, 1.14, z, 0.69, 0.94, 0.7, 0x7a8a4b, null, leaf)
+    }
+  // Keep the checkpoint path clear of the concrete avenue and its kerb.
+  box(549, 0.069, 461.57, 4.5, 0.055, 4.35, 0xb4b0a7)
+  frame(565.6, 456.97, Math.atan2(34, -8.72), () => box(0, 0.047, 0, 4.5, 0.09, 36, 0xb4b0a7))
   for (const [x, z, a] of [
     [492, 510, 0],
     [178, 621, -0.32],
@@ -525,6 +638,10 @@ export function createWorld() {
   }
   at(ab2Site.x, ab2Site.z, ab2Site.angle, () => {
     for (const j of [1, 3, 5]) {
+      for (let u = -2; u <= 2; u++) seat(-31.5 + u, -(j + 0.5) * 0.44, (j + 1) * 0.17, 'Steps', 0)
+      frame(-35.78 + j * 0.44, -6.45, -pi / 2, () => {
+        for (let u = -1; u <= 1; u++) seat(u, 0, (j + 1) * 0.17, 'Steps', 0)
+      })
       for (let u = -3; u <= 3; u++) seat(entryOffset + u, -(j + 0.37) * 0.47, (j + 1) * 0.17, 'Steps', 0)
       frame(38.05 - j * 0.47, -5.6, pi / 2, () => {
         for (let u = -1; u <= 1; u++) seat(u, 0.06, (j + 1) * 0.17, 'Steps', 0)
@@ -595,6 +712,10 @@ export function createWorld() {
     'Residence road': [134, 596, -0.1],
     'Hostel pond': [492, 508, -0.12],
     'Residence pond': [178.6, 619.1, -0.32],
+    'G2 hostel': [397, 549, 0.1],
+    'Hostel checkpoint': [827, 646, -pi / 2],
+    'AB2 east entrance': [653, 666, pi / 2 + 0.49],
+    'Hostel walk': [755, 665, pi / 2],
     ...Object.fromEntries(
       hostelSites.map(({ id, x, z, angle: a }) => ['Block ' + id, [x + 36 * sin(a), z + 36 * cos(a), a]]),
     ),
@@ -632,6 +753,12 @@ export function createWorld() {
     lightX = -500
   }
   function render(p, inside) {
+    for (const { mount, hub, u, v } of turnstiles) {
+      mount.visible = !inside && Math.abs(p.x - u) < 57 && Math.abs(p.z - v) < 57
+      if (mount.visible)
+        hub.rotation.y =
+          Math.abs(p.z - v - 0.74) < 0.98 ? (T.MathUtils.smoothstep(p.x, u - 0.96, u + 0.96) * 2 * pi) / 3 : 0
+    }
     fill.visible = !!inside
     if (cycle.tick(env, inside, night)) lightX = -500
     updateShadows(p.x, p.z, inside)

@@ -12,7 +12,7 @@ const types = {
   hdr: 'application/octet-stream',
   txt: 'text/plain',
 }
-export function campusServer() {
+export function campusServer({ dedicated = true } = {}) {
   const files = new Map()
   const server = createServer((req, res) => {
     const name = req.url.split('?')[0].slice(1) || 'index.html'
@@ -22,7 +22,7 @@ export function campusServer() {
     try {
       if (!files.has(name)) {
         let file = readFileSync(new URL('./dist/' + name, import.meta.url))
-        if (name === 'index.html')
+        if (dedicated && name === 'index.html')
           file = Buffer.from(file.toString().replace('<html lang=en>', '<html lang=en data-server>'))
         files.set(name, file)
       }
@@ -48,6 +48,7 @@ export function campusServer() {
       res.writeHead(404).end()
     }
   })
+  if (!dedicated) return server
   const io = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false })
   const hub = createCampusHub()
   io.on('connection', hub.connect)

@@ -28,6 +28,12 @@ With an interactive server terminal, enter `kick 1 3` to disconnect seat 3 on ca
 
 Run `npm test`, `npm run test:public` and `npm run test:public-browser` for game checks, server capacity and the three-tab disconnection test. The browser test requires Chrome.
 
+## The walk from the hostels
+
+Choose **Hostel walk** on the map to look along the planted road toward AB2. At **AB2 east entrance**, climb either flight and press **E** to enter. Leaving returns you to that landing. **G2 hostel** takes you to the existing entrance between the new wings. At **Hostel checkpoint**, walk between the metal cabinets to rotate the arms. The readers are animated scenery and never use a camera or collect face data.
+
+These views use five player-supplied campus photos as references. Heights, distances and obscured sections are approximate. The photos are kept out of the game download.
+
 ## Track-facing boys’ hostel
 
 Choose **Boys’ hostels** on the map and walk forward through the arcade. Press **E** near the double doors across the courtyard to enter the existing room layout. The upper galleries are scenery. The exterior follows [DCOOP Architects’ walkthrough](https://www.youtube.com/watch?v=Hj1UWNY9LMc) at 0:28, 0:47, 0:57 and 3:32. Block 5 is the game's existing designation. Dimensions, floor count and the interior transition are approximate.

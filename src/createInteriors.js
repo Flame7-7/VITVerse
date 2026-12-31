@@ -3,6 +3,7 @@ import { ab2Site, entryOffset, block1Site } from './campusLayout.js'
 import { teachingRoom } from './ab2Rooms.js'
 import { messSite, buildMayuriHall } from './mayuri.js'
 import { g1Site } from './girlsHostel.js'
+import { g2Site } from './girlsBlockTwo.js'
 import { boysSite, hostelSites } from './boysHostel.js'
 import { g1Room, g1Lobby } from './girlsRooms.js'
 const { PI: pi, sin, cos } = Math
@@ -99,7 +100,7 @@ export function createInteriors({
     'triple',
   ])
   for (let [id, x, z, a] of [
-    ['G2', 388, 532, 0.1],
+    ['G2', g2Site.x, g2Site.z, g2Site.angle],
     [1, block1Site.x, block1Site.z, block1Site.angle],
     ...hostelSites.map(({ id, x, z, angle }) => [id, x, z, angle]),
     [4, 895, 774, -0.05],
