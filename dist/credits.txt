@@ -2,3 +2,4 @@ Surface maps and Kloofendal sky from Poly Haven, CC0. https://polyhaven.com/  Ma
 Girls’ Block 1 visual references include the supplied road photo by Kaushal Gangwar on Google Maps and Pranjali Tripathi’s Girls Hostel Tour | Block 1 | VIT Bhopal at https://www.youtube.com/watch?v=jmyGj1rhRFg
 Mayuri Mess visual references include the three supplied Block 1 views, the Hostel Area and Sports Ground panoramas at https://vitsta360.techynar.com/explore and Premium Mess | Block 2, 3, 4, 5 | VIT Bhopal at https://www.youtube.com/watch?v=zAaAcOgrGe4
 AB2 front elevation and football ground based on the supplied field photograph 1770044530_20251113_161427.webp.
+Birds and breeze ambience generated with OpenAI Sound for VITVerse. Footsteps, wind and rain use real-time Web Audio synthesis.

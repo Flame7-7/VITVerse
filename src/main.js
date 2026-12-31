@@ -16,6 +16,9 @@ import { createClub } from './club.js'
 import { createGames } from './games.js'
 import { createPlayers } from './players.js'
 import { createRooms } from './rooms.js'
+import { weather } from './weather.js'
+import { walkingStudents } from './students.js'
+import { campusAudio } from './ambience.js'
 
 let finishLoading = startLoading()
 const world = createWorld()
@@ -43,6 +46,9 @@ const gestures = createEmotes(ui, view, navigation, club, players, controls.gest
 world.skyControls(ui)
 const games = createGames(ui, net, world, controls, me, navigation)
 world.addSpawn()
+const outdoors = weather(world)
+const students = walkingStudents(world, avatar)
+const sounds = campusAudio(ui, world.cycle.climate)
 
 net.start({
   music: club.receive,
@@ -119,6 +125,9 @@ function draw(now) {
   players.draw(now, inClub, beat, voice.speaking)
   navigation.updateHud()
   voice.updateVolumes()
+  outdoors(now / 1000, view.inside)
+  students(now / 1000, view.inside)
+  sounds(action, view.inside, inClub, world.covered(me.position))
   world.render(me.position, view.inside)
   if (finishLoading && finishLoading()) {
     finishLoading = null

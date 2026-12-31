@@ -7,6 +7,7 @@ export function daylightCycle(scene, cam, sun, skyLight, lamps, glow, materials)
     uniforms: {
       sky: { value: null },
       day: { value: 1 },
+      rain: { value: 0 },
       dusk: { value: 0 },
       light: { value: new T.Vector3() },
       horizon: { value: scene.fog.color },
@@ -15,7 +16,7 @@ export function daylightCycle(scene, cam, sun, skyLight, lamps, glow, materials)
     void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `varying vec3 ray;
     uniform sampler2D sky;
-    uniform float day,dusk;
+    uniform float day,dusk,rain;
     uniform vec3 light,horizon;
     void main(){
       vec3 dir=normalize(ray);
@@ -32,6 +33,7 @@ export function daylightCycle(scene, cam, sun, skyLight, lamps, glow, materials)
       c+=vec3(1.,.53,.18)*(.5*dusk*exp(-distanceToSun*4.)+1.-smoothstep(.028,.031,distanceToSun))*day;
       float moon=length(dir+light);
       c+=vec3(.71,.83,1.)*(.13*exp(-moon*10.)+1.-smoothstep(.022,.024,moon))*(1.-day);
+      c=mix(c,mix(horizon,(vec3(.17,.21,.28)+clouds*.18)*(.13+.75*day),smoothstep(.0,.45,dir.y)),rain*.96);
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
     }`,
@@ -53,6 +55,26 @@ export function daylightCycle(scene, cam, sun, skyLight, lamps, glow, materials)
   const m = new T.Matrix4().makeRotationX(-Math.PI / 2)
   lamps.forEach(([x, z], i) => pools.setMatrixAt(i, m.setPosition(x, 0.155, z)))
   scene.add(pools)
+  const bulbs = new T.Points(
+    new T.BufferGeometry().setAttribute(
+      'position',
+      new T.Float32BufferAttribute(
+        lamps.flatMap(([x, z, y]) => [x, y ?? 5.82, z]),
+        3,
+      ),
+    ),
+    new T.PointsMaterial({
+      size: 3.8,
+      map: glow,
+      color: 0xffc56d,
+      blending: T.AdditiveBlending,
+      transparent: true,
+      depthWrite: false,
+    }),
+  )
+  scene.add(bulbs)
+  const climate = { day: 1, rain: 0, mode: 'Auto weather' }
+  let stamp = 0
   const sunColor = new T.Color(),
     fog = new T.Color()
   let override = null,
@@ -64,7 +86,7 @@ export function daylightCycle(scene, cam, sun, skyLight, lamps, glow, materials)
     $('sky').onclick = () => {
       panel(
         'Campus sky',
-        '<p>A full day lasts 20 minutes. Pick a fixed sky for your screen or follow the campus clock.</p>',
+        '<p class="climateChoice">A day lasts 20 minutes. Automatic weather brings a shower every 10 minutes. Manual changes only affect your view.</p>',
       )
       for (const [label, h] of [
         ['Automatic', null],
@@ -78,9 +100,22 @@ export function daylightCycle(scene, cam, sun, skyLight, lamps, glow, materials)
           dlg.close()
         }).setAttribute('aria-pressed', String(override === h))
       }
+      $('content').append(Object.assign(document.createElement('h3'), { textContent: 'Weather' }))
+      for (const mode of ['Auto weather', 'Clear', 'Rain']) {
+        btn(mode, () => {
+          climate.mode = mode
+          dlg.close()
+        }).setAttribute('aria-pressed', String(mode === climate.mode))
+      }
     }
   }
   function tick(env, inside, forced) {
+    const now = Date.now()
+    const target =
+      climate.mode === 'Rain' || (climate.mode === 'Auto weather' && now % 600000 < 105000) ? 1 : 0
+    climate.rain += (target - climate.rain) * (stamp ? 1 - Math.exp(-Math.max(0, now - stamp) / 780) : 1)
+    stamp = now
+    const rain = climate.rain
     const hour = forced ? 22 : (override ?? (Date.now() % 1200000) / 50000)
     const minutes = Math.floor(hour * 60)
     if (clock && minutes !== minute) {
@@ -97,27 +132,44 @@ export function daylightCycle(scene, cam, sun, skyLight, lamps, glow, materials)
     dome.position.copy(cam.position)
     u.sky.value = env
     u.day.value = day
+    climate.day = day
+    u.rain.value = rain
     u.dusk.value = dusk
     u.light.value.set(Math.cos(angle), alt, -0.48).normalize()
     scene.fog.color
       .setHex(0x293459)
       .lerp(fog.setHex(0xd1e6ee), day)
       .lerp(fog.setHex(0xffb388), dusk * 0.83)
+      .lerp(fog.setHex(0x8ba5ba).multiplyScalar(0.14 + 0.86 * day), rain * 0.88)
+    scene.fog.density = 0.0054 + rain * 0.005
     skyLight.color.setHex(0x91aeff).lerp(sunColor.setHex(0xe1eeff), day)
     skyLight.intensity = inside ? 1.52 : 0.65 + 0.7 * day
     sun.color.setHex(0x95b4ff).lerp(sunColor.setHex(0xffe2bc), day).lerp(sunColor.setHex(0xff9654), dusk)
     sun.intensity = inside ? 1.28 : 0.42 + day * (2.23 - dusk * 1.13)
-    pools.visible = day < 0.99
-    pools.material.opacity = 0.48 * (1 - day)
+    if (!inside) sun.intensity *= 1 - 0.74 * rain
+    pools.visible = bulbs.visible = day < 0.99
+    bulbs.material.opacity = 1 - day
+    pools.material.opacity = 0.58 * (1 - day)
+    const lit = materials.get('litRoom')
+    if (lit) {
+      lit.envMapIntensity = 0.12 + 1.53 * day
+      lit.emissive.setHex(0xffc277).multiplyScalar(0.98 * (1 - day))
+    }
+    const road = materials.get('road')
+    if (road) {
+      road.roughness = 0.94 - 0.55 * rain
+      road.envMapIntensity = 0.12 + 0.88 * day
+      road.color.setScalar(4 - 1.7 * rain)
+    }
     const glass = materials.get('glass')
     if (glass) {
       glass.envMapIntensity = 0.16 + 1.49 * day
-      glass.emissive.setHex(0xffc280).multiplyScalar(0.17 * (1 - day))
+      glass.emissive.setHex(0x6083ae).multiplyScalar(0.07 * (1 - day))
     }
     const step = Math.floor(hour * 20)
     if (step === last) return false
     last = step
     return true
   }
-  return { controls, tick, direction: gradient.uniforms.light.value }
+  return { controls, tick, climate, direction: gradient.uniforms.light.value }
 }

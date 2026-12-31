@@ -1,7 +1,12 @@
 // DCOOP walkthrough 0:28–1:10, 3:32. Dimensions fit the existing street grid.
 export const boysSite = { x: 896, z: 698, angle: Math.PI - 0.054, door: -16 }
-export function buildBoysHostel({ at, frame, box, solid, ground, hedge }) {
-  const { x, z, angle } = boysSite
+export const hostelSites = [
+  { id: 2, x: 1033, z: 791, angle: Math.PI - 0.05, door: 5 },
+  { id: 3, x: 964, z: 724, angle: Math.PI - 0.06, door: 5 },
+]
+export function buildBoysHostel({ at, frame, box, solid, ground, hedge }, site = boysSite) {
+  const { x, z, angle } = site
+  const compact = site.id === 2 || site.id === 3
   const chalk = 0xc7deff,
     trim = 0xd9eaff,
     ink = 0x24303a,
@@ -16,7 +21,7 @@ export function buildBoysHostel({ at, frame, box, solid, ground, hedge }) {
   }
   function windowBay(u, y, w = 1.28, h = 1.34) {
     box(u, y, 0.033, w, h, 0.09, ink)
-    box(u, y, 0.083, w - 0.13, h - 0.14, 0.025, glass)
+    box(u, y, 0.083, w - 0.13, h - 0.14, 0.025, glass, null, undefined, 0, 'room')
     box(u, y, 0.102, 0.05, h, 0.05, ink)
     box(u, y - h / 2, 0.105, w + 0.08, 0.06, 0.19, trim)
   }
@@ -71,6 +76,7 @@ export function buildBoysHostel({ at, frame, box, solid, ground, hedge }) {
     // Two staggered wings and two return walls enclose the open court.
     for (const k of [-1, 1]) {
       mass(k * 12.5, -2.5, 15, 5)
+      if (compact) continue
       mass(k * 17, -11.5, 6, 13)
       frame(k * 20, -11.5, (k * Math.PI) / 2, () => {
         for (let j = 0; j < levels; j++)
@@ -89,16 +95,34 @@ export function buildBoysHostel({ at, frame, box, solid, ground, hedge }) {
         }
       })
     }
-    mass(0, -20.5, 40, 5)
+    // The other two blocks share the corner block's frontage but keep their shallow rear wings.
+    if (compact) {
+      mass(0, -8.5, 40, 7)
+      mass(0, -0.105, 39.6, 0.21, H, H + 0.73)
+      frame(0, -12, Math.PI, () => {
+        for (let j = 0; j < levels; j++) for (let i = -5; i <= 5; i++) windowBay(i * 3.6, (j + 0.55) * floor)
+      })
+      box(0, 3.25, -4.94, 9.5, 6.5, 0.1, 0x78c9dc)
+      box(0, 1.47, -4.83, 2.45, 2.94, 0.11, ink)
+      for (const k of [-1, 1]) {
+        box(k * 0.58, 1.42, -4.74, 1.1, 2.74, 0.06, glass)
+        box(k * 2.74, 1.11, -4.81, 1, 2.22, 0.06, 0xd0bb99)
+        box(k * 2.74, 2.31, -4.8, 1.18, 0.55, 0.09, ink)
+      }
+      box(0, 5.93, -4.75, 9.5, 0.5, 0.22, 0xd9c9b1)
+      for (const h of [4.22, 4.84]) box(0, h, -2.18, 9.5, 0.066, 0.07, ink)
+      for (let i = -4; i <= 4; i++) box(i * 1.12, 4.15, -2.18, 0.06, 1.8, 0.07, ink)
+    } else mass(0, -20.5, 40, 5)
     mass(0, -2.5, 10, 5, 2 * floor)
     elevation()
-    frame(0, -23, Math.PI, () => {
-      elevation()
-      box(0, 3.36, 0.07, 9, 4.9, 0.15, glass)
-      for (let i = -3; i <= 3; i++) box(i * 1.25, 3.36, 0.2, 0.08, 5, 0.2, trim)
-    })
+    if (!compact)
+      frame(0, -23, Math.PI, () => {
+        elevation()
+        box(0, 3.36, 0.07, 9, 4.9, 0.15, glass)
+        for (let i = -3; i <= 3; i++) box(i * 1.25, 3.36, 0.2, 0.08, 5, 0.2, trim)
+      })
     // Projecting stair core and deep vertical landing strip.
-    for (const k of [-1, 1]) {
+    for (const k of compact ? [1] : [-1, 1]) {
       frame(0, k > 0 ? 0 : -23, k > 0 ? 0 : Math.PI, () => {
         mass(-15.71, 0.59, 8.56, 1.18)
         frame(-15.71, 1.18, 0, () => {
@@ -110,9 +134,12 @@ export function buildBoysHostel({ at, frame, box, solid, ground, hedge }) {
         for (let j = 0; j < levels; j++) box(-10, j * floor, 0.21, 2.87, 0.2, 0.43, ink)
       })
     }
-    ground(0, -6, 28, 24, '#bdc9d4', 0.06, 'cement')
-    frame(0, -18, 0, () => gallery(false))
-    frame(0, -5, Math.PI, () => gallery(true))
+    if (compact) ground(0, 0, 10, 11, '#bdc9d4', 0.06, 'cement')
+    else {
+      ground(0, -6, 28, 24, '#bdc9d4', 0.06, 'cement')
+      frame(0, -18, 0, () => gallery(false))
+      frame(0, -5, Math.PI, () => gallery(true))
+    }
     // Open entrance balcony and the long shaded arcade seen at 0:47.
     mass(0, 1.88, 35, 3.9, 3.01, 3.25, trim)
     mass(0, 3.78, 35, 0.16, 3.25, 4.08)
@@ -125,6 +152,7 @@ export function buildBoysHostel({ at, frame, box, solid, ground, hedge }) {
       hedge(k * 10, 5.08, 9, 0.87)
     }
     mass(0, -2.5, 9.52, 5, 3.02, 3.25)
+    if (compact) return
     for (let i = -4; i <= 4; i++) box(i * 1.1, 4.78, -4.88, 0.055, 3.1, 0.06, ink)
     box(0, 1.48, -17.78, 3.6, 2.94, 0.22, ink)
     for (const k of [-1, 1]) box(k * 0.85, 1.46, -17.63, 1.59, 2.72, 0.09, glass)

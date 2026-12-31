@@ -201,13 +201,14 @@ export function buildLounge(world, site) {
       dist = 2.25
     for (const seat of seats) {
       const d = Math.hypot(seat.x - p.x, seat.z - p.z)
-      if (d < dist) {
+      if (d < dist && (seat.exit === undefined || (d < 1.85 && Math.abs(p.y - seat.y) < 0.86))) {
         found = seat
         dist = d
       }
     }
     return found
   }
+  seats.push(...(world.outdoorSeats || []))
   return { seats, ludo, nearest, animate }
 }
 

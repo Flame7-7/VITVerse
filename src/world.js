@@ -2,7 +2,7 @@ import { wornPitch } from './football.js'
 import { cafeSite } from './cafes.js'
 import { entryOffset, scale, ab2Site, block1Site, football, track, frontRoadZ } from './campusLayout.js'
 import { buildTrack } from './track.js'
-import { boysSite } from './boysHostel.js'
+import { boysSite, hostelSites } from './boysHostel.js'
 import { buildPonds } from './ponds.js'
 import { redShed } from './redShed.js'
 import { buildMayuri, messSite } from './mayuri.js'
@@ -16,6 +16,13 @@ import { createInteriors } from './createInteriors.js'
 import { daylightCycle } from './daylight.js'
 export function createWorld() {
   const streetLamps = []
+  const outdoorSeats = [],
+    wetSpots = []
+  function seat(x, z, y, label = 'Bench', exit = 1.25) {
+    const [u, v] = world(x, z),
+      a = angle + Math.PI
+    outdoorSeats.push({ x: u, z: v, y, a, label, exit })
+  }
   const mobile = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 500
   let resolution = 1,
     frameStart = 0,
@@ -180,7 +187,7 @@ export function createWorld() {
     }
     if (type === 'leaf')
       return new T.MeshLambertMaterial({ map: foliage, alphaTest: 0.48, side: T.DoubleSide })
-    if (type === 'glass')
+    if (type === 'glass' || type === 'litRoom')
       return new T.MeshStandardMaterial({ metalness: 0.42, roughness: 0.24, envMapIntensity: 1.65 })
     if (type === 'wood')
       return new T.MeshStandardMaterial({
@@ -261,6 +268,10 @@ export function createWorld() {
                 : 'plain')
     let [u, v] = world(x, z),
       k = type + geo.id + ':' + Math.floor(u / 85) + ':' + Math.floor(v / 85)
+    if (type === 'room') {
+      type = Math.sin(u * 31 + y * 11 + v * 4) > -0.1 ? 'litRoom' : 'glass'
+      k = type + ':' + k
+    }
     if (!parts.has(k)) parts.set(k, { geo, type, list: [] })
     dummy.position.set(u, y, v)
     dummy.rotation.set(0, angle, roll, 'YXZ')
@@ -397,6 +408,8 @@ export function createWorld() {
 
       at((a + x) / 2, (b + z) / 2, Math.atan2(x - a, z - b), () => {
         box(0, 0.024, 0, width, 0.052, len + 0.4, 0x838277)
+        for (let n = 0; n + 6 < len; n += 11)
+          wetSpots.push([...world(Math.sin(n + len) * width * 0.24, n + 5 - len / 2), angle])
         for (let k of [-1, 1]) {
           box(k * (width / 2 + 1), 0.03, 0, 2, 0.08, len + 0.4, 0xd7c7ac)
           let n = Math.ceil(len / 1.6)
@@ -454,6 +467,9 @@ export function createWorld() {
   }
 
   const geometry = {
+    seat,
+    streetLamps,
+    world,
     at,
     frame,
     solid,
@@ -492,6 +508,29 @@ export function createWorld() {
   forecourt(geometry)
   redShed(geometry)
   buildGirlsHostel(geometry)
+  for (const [x, z, a] of [
+    [492, 510, 0],
+    [178, 621, -0.32],
+  ]) {
+    at(x, z, a + pi, () => {
+      for (let j = -2; j <= 2; j++) box(0, 0.69, j * 0.18, 3.5, 0.108, 0.15, 0xb47040)
+      for (let j = 0; j < 3; j++) box(0, 0.98 + j * 0.19, -0.43, 3.5, 0.15, 0.12, 0x9e5c30)
+      for (const u of [-1.36, 1.36]) {
+        box(u, 0.71, -0.44, 0.13, 1.39, 0.12, ink)
+        box(u, 0.33, 0.31, 0.13, 0.66, 0.12, ink)
+      }
+      solid(0, 0, 3.5, 0.91, 1.41)
+      for (const u of [-0.94, 0, 0.94]) seat(u, 0.1, 0.64)
+    })
+  }
+  at(ab2Site.x, ab2Site.z, ab2Site.angle, () => {
+    for (const j of [1, 3, 5]) {
+      for (let u = -3; u <= 3; u++) seat(entryOffset + u, -(j + 0.37) * 0.47, (j + 1) * 0.17, 'Steps', 0)
+      frame(38.05 - j * 0.47, -5.6, pi / 2, () => {
+        for (let u = -1; u <= 1; u++) seat(u, 0.06, (j + 1) * 0.17, 'Steps', 0)
+      })
+    }
+  })
   const gameSites = tables.slice(-2)
   const interiors = createInteriors({ ...geometry, tiledFloor: (b) => addTiledFloor(scene, b, mobile) })
   flushGeometry()
@@ -554,6 +593,11 @@ export function createWorld() {
     'Block 1': [block1Site.x, block1Site.z + 10, Math.PI],
     'Entrance road': [47, 30, pi],
     'Residence road': [134, 596, -0.1],
+    'Hostel pond': [492, 508, -0.12],
+    'Residence pond': [178.6, 619.1, -0.32],
+    ...Object.fromEntries(
+      hostelSites.map(({ id, x, z, angle: a }) => ['Block ' + id, [x + 36 * sin(a), z + 36 * cos(a), a]]),
+    ),
   }
   const areas = Object.fromEntries(
     Object.entries(locations).map(([key, [x, z, a]]) => [key, [x * scale, z * scale, a]]),
@@ -681,6 +725,9 @@ export function createWorld() {
     gameSites,
     lighting,
     skyControls: cycle.controls,
+    outdoorSeats,
+    wetSpots,
+    cycle,
     render,
     addSpawn,
     interiors,

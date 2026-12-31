@@ -238,7 +238,13 @@ export function createControls(world, me) {
       }
       const seat = view.seat
       const offset = seat.swing === undefined ? 1.14 : 1.46
-      p.set(seat.x + offset * Math.cos(seat.a), 0, seat.z - offset * Math.sin(seat.a))
+      if (seat.exit !== undefined)
+        p.set(
+          seat.x - seat.exit * Math.sin(seat.a),
+          seat.exit ? 0 : seat.y,
+          seat.z - seat.exit * Math.cos(seat.a),
+        )
+      else p.set(seat.x + offset * Math.cos(seat.a), 0, seat.z - offset * Math.sin(seat.a))
       view.seat = null
       if (view.emote === 'sit') view.emote = null
     }

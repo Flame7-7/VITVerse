@@ -43,6 +43,10 @@ export function createEmotes(ui, view, navigation, club, players, gestureStep) {
   }
   function perform(action) {
     if (!available()) return
+    if (action === 'sit' && !view.seat && !$('play').hidden && $('play').textContent.startsWith('Sit · ')) {
+      $('play').click()
+      return
+    }
     view.ride = null
     matched = false
     const stop = action === view.emote && action === 'sit'

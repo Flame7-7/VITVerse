@@ -364,6 +364,24 @@ async function multiplayer(context, host) {
   await button(host, 'Night')
   await host.locator('#clock').filter({ hasText: '22:00' }).waitFor({ state: 'attached' })
   await menuAction(host, '#sky')
+  await button(host, 'Rain')
+  await host.click('#map')
+  await host.locator('#stops button').filter({ hasText: 'Hostel pond' }).click()
+  await host.locator('#play').filter({ hasText: 'Sit · Bench' }).waitFor()
+  await host.keyboard.press('x')
+  await host.locator('#play').filter({ hasText: 'Stand up' }).waitFor()
+  await guest.locator('.tag[data-action="sit"]').first().waitFor({ state: 'attached' })
+  await host.click('#play')
+  await host.click('#respawn')
+  await menuAction(host, '#ambience')
+  await host.locator('#ambientLevel').press('Home')
+  assert.equal(await host.innerText('#levelText'), 'Muted')
+  await host.locator('#ambientLevel').press('ArrowRight')
+  await close(host)
+  await menuAction(host, '#sky')
+  await button(host, 'Auto weather')
+  console.log('PASS rain, pond bench, replicated sit, stand and independent ambience volume')
+  await menuAction(host, '#sky')
   await button(host, 'Automatic')
   for (const [label, action] of [
     ['Bicycle', 'bike'],
@@ -514,7 +532,8 @@ async function multiplayer(context, host) {
 }
 async function solo(page) {
   await page.click('#map')
-  assert.equal(await page.locator('#stops button').count(), 20)
+  for (const name of ['Block 2', 'Block 3', 'Hostel pond', 'Residence pond'])
+    assert.equal(await page.locator('#stops button').filter({ hasText: name }).count(), 1)
   await page.locator('#stops button').filter({ hasText: 'AB1 cafés' }).click()
   await page.keyboard.down('w')
   try {
@@ -597,6 +616,31 @@ async function solo(page) {
   await page.click('#exit')
   await page.locator('#enter').filter({ hasText: 'Enter Hostel 5' }).waitFor()
   console.log('PASS Block 5 map, arcade, courtyard, interior and exit')
+  for (const id of [2, 3]) {
+    await page.click('#map')
+    await page
+      .locator('#stops button')
+      .filter({ hasText: 'Block ' + id })
+      .click()
+    await zone(page, 'Block ' + id)
+    await page.keyboard.down('w')
+    try {
+      await page
+        .locator('#enter')
+        .filter({ hasText: 'Enter Hostel ' + id })
+        .waitFor()
+    } finally {
+      await page.keyboard.up('w')
+    }
+    await page.keyboard.press('e')
+    await zone(page, 'Hostel ' + id)
+    await page.click('#exit')
+    await page
+      .locator('#enter')
+      .filter({ hasText: 'Enter Hostel ' + id })
+      .waitFor()
+    console.log('PASS Block ' + id + ' entrance, interior and exit')
+  }
   await page.click('#map')
   await page.locator('#stops button').filter({ hasText: 'Girls’ hostels' }).click()
   await zone(page, 'Girls’ hostels')

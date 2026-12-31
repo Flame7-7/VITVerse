@@ -1,9 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { geometry, walk } from './geometry.js'
-import { buildBoysHostel, boysSite } from '../src/boysHostel.js'
+import { buildBoysHostel, boysSite, hostelSites } from '../src/boysHostel.js'
+import { shelterMap } from '../src/weather.js'
 import { createInteriors } from '../src/createInteriors.js'
 const g = geometry()
+for (const site of hostelSites) {
+  test('Block ' + site.id + ' has an accessible sheltered entrance and solid wings', () => {
+    const geo = geometry()
+    buildBoysHostel(geo, site)
+    const room = createInteriors(geometry()).buildings.find((b) => b.name === 'Hostel ' + site.id)
+    const p = { x: room.door[0] + 3 * Math.sin(site.angle), y: 0, z: room.door[1] + 3 * Math.cos(site.angle) }
+    const { covered } = shelterMap(geo.walls)
+    assert.equal(covered(p), false)
+    walk(geo.walls, p, 0, -1, 25, false, site.angle)
+    assert.ok(Math.hypot(p.x - room.door[0], p.z - room.door[1]) < 0.6)
+    walk(geo.walls, p, 0, -1, 18, false, site.angle)
+    assert.equal(covered(p), true)
+    walk(geo.walls, p, 0, -1, 105, false, site.angle)
+    assert.ok(Math.hypot(p.x - room.door[0], p.z - room.door[1]) < 10)
+    walk(geo.walls, p, 0, 1, 85, false, site.angle)
+    assert.equal(covered(p), false)
+  })
+}
 buildBoysHostel(g)
 const b = createInteriors(geometry()).buildings.find((b) => b.name === 'Hostel 5')
 function point(x, z) {

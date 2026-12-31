@@ -1,5 +1,19 @@
 // The central walk follows the map arrival bearing toward AB1.
-export function forecourt({ at, frame, ground, tree, box, post, solid, sign, leaf, random }) {
+export function forecourt({
+  at,
+  frame,
+  ground,
+  tree,
+  box,
+  post,
+  solid,
+  sign,
+  leaf,
+  random,
+  seat,
+  world,
+  streetLamps,
+}) {
   at(103, 145, -2.665, () => {
     ground(0, -14, 20, 42, '#d7c7ae', 0.019, 'pave')
     ground(0, -14, 8.4, 42, '#ceb095', 0.033, 'brick')
@@ -36,6 +50,7 @@ export function forecourt({ at, frame, ground, tree, box, post, solid, sign, lea
           post(0, 2.92, 0, 0.145, 5.85, 0x35445a)
           box(0, 5.83, 0, 0.9, 0.13, 0.9, 0x263447)
           box(0, 5.5, 0, 0.53, 0.57, 0.53, 0xfff1b6)
+          streetLamps?.push([...world(0, 0), 5.5])
           box(0, 5.19, 0, 0.63, 0.1, 0.63, 0x263447)
           solid(0, 0, 0.2, 0.2, 5.91)
           if (z !== -3) {
@@ -57,6 +72,7 @@ export function forecourt({ at, frame, ground, tree, box, post, solid, sign, lea
             box(u, 0.33, 0.31, 0.13, 0.66, 0.12, 0x273446)
           }
           solid(0, 0, 3.5, 0.91, 1.41)
+          for (const u of [-0.94, 0, 0.94]) seat?.(u, 0.1, 0.64)
         })
       }
     }

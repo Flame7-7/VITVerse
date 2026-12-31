@@ -15,7 +15,7 @@ export function createAnimator(rig) {
   let previous = null,
     gait = 0,
     seated = 0
-  return function animate(action, t, dance, beat, pedal = 0) {
+  return function animate(action, t, dance, beat, pedal = 0, wet = false, drop = 0) {
     const bike = action === 'bike' || action === 'pedal',
       scooter = action === 'scooter' || action === 'scoot'
     const dt = previous === null ? 1 : Math.max(0, t - previous)
@@ -338,6 +338,13 @@ export function createAnimator(rig) {
         outward = 1.15
         bend = -2.02
       }
+      if (wet && k === 1) {
+        swingArm = 0.24 - lean
+        bend = 2.28
+        spread = 0.16
+        outward = 0.19
+        twist = 0
+      }
       rotate(arm, swingArm, twist, k * spread)
       rotate(elbow, bend, 0, k * outward)
       // Solve hip and knee against a moving foot target. The ankle counters
@@ -345,7 +352,7 @@ export function createAnimator(rig) {
       // Slide the feet forward as the hips lower into a seated position.
       stride = mix(stride, 0.99, seated)
       reach = mix(reach, 0.017 * k, seated)
-      const down = hips.position.y - 0.15 - lift * (1 - seated)
+      const down = hips.position.y - 0.15 - lift * (1 - seated) + drop * seated
       const flex = Math.acos(clamp(Math.hypot(down, stride, reach) / 1.184))
       let hip = flex + Math.atan2(stride, down),
         kneeAngle = -2 * flex,
@@ -378,7 +385,7 @@ export function createAnimator(rig) {
       for (const { thigh, knee } of limbs) {
         const { x, z } = thigh.rotation
         const extension = 0.592 * cos(z) * (cos(x) + cos(x + knee.rotation.x))
-        hips.position.y = max(hips.position.y, 0.15 + extension)
+        hips.position.y = max(hips.position.y, 0.15 + extension - drop * seated)
       }
     }
     return seated

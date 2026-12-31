@@ -34,7 +34,7 @@ export function buildGirlsHostel({ at, frame, box: draw, solid, post, ground, tr
   function pane(x, y, z, curtain) {
     // Recessed opening with one sliding, green-tinted sash.
     box(x, y, z, 1.5, 1.61, 0.12, 0x4b4847)
-    box(x, y, z + 0.07, 1.38, 1.48, 0.05, 0x162028)
+    draw(x, y, z + 0.07, 1.38, 1.48, 0.05, 0x162028, null, undefined, 0, 'room')
     box(x + curtain * 0.34, y, z + 0.103, 0.66, 1.44, 0.04, curtain > 0 ? 0x77c3a1 : 0x5a9d88)
     box(x, y, z + 0.14, 0.045, 1.53, 0.04, 0xd5d4c7)
   }

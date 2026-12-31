@@ -2,6 +2,11 @@
 
 ## Campus controls
 
+- Menu → Sky sets local time and weather. Automatic showers last 105 seconds every ten minutes. Walk outside to open an umbrella. Under a covered walkway the umbrella closes.
+- Visit Hostel pond or Residence pond from the map at night to see the fireflies. Use X or the nearby Sit button on a pond bench, an AB1 forecourt bench or either flight of AB2 steps. Use X or Emotes → Sit for grass.
+- Menu → Campus sounds adjusts birds, breeze, rain and footfalls without changing stage music or nearby voice. Audio starts after a keypress or tap.
+- Background students follow campus paths and the jogging track. They are local scenery, never public room participants.
+
 - Press B or open Menu → Ride outdoors to choose a bicycle or scooter. Use movement controls to steer and Shift or full joystick tilt to speed up. Press B again to dismount.
 - Menu → Sky follows a 20-minute day using the device clock. Fixed sunrise, day, sunset and night previews affect your own view.
 - Press G or open Emotes for Garba, Giddha, Kuthu and Namaste. Stand close to another player and both choose High five or Fist bump to pair up. Moving cancels the gesture.

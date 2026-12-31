@@ -4,7 +4,9 @@ import { createAnimator } from './animation.js'
 import { createRides } from './rides.js'
 import { catalog, features, defaultLook, avatarScale } from './appearance.js'
 
-export function createAvatarFactory({ scene, shade, areas }) {
+import { umbrella } from './umbrella.js'
+export function createAvatarFactory(world) {
+  const { scene, shade, areas } = world
   const spawn = areas?.AB2
   const template = studentTemplate()
   const plane = new T.PlaneGeometry(1.56, 1.27)
@@ -66,6 +68,7 @@ export function createAvatarFactory({ scene, shade, areas }) {
     }
     const animate = createAnimator(rig)
     const rides = createRides(g)
+    let canopy, lastTint
     g.pose = (action, t, look, move = 0, beat = 0) => {
       const changed = g.dress(look)
       shadow.visible = g.visible && g.position.y < 2
@@ -76,9 +79,26 @@ export function createAvatarFactory({ scene, shade, areas }) {
         const distance = Math.hypot(g.position.x - spawn[0], g.position.z - spawn[1])
         rise = (Math.max(0, 0.137 - g.position.y) * (1 - T.MathUtils.smoothstep(distance, 3.39, 3.74))) / size
       }
-      g.seated = animate(action, t, move, beat, rides(action, t, rise))
+      const wet =
+        parent === scene &&
+        g.visible &&
+        ['idle', 'walk', 'run', 'sit'].includes(action) &&
+        world.needsUmbrella?.(g.position)
+      const drop = action === 'sit' && parent === scene ? Math.min(0.54, g.position.y / size) : 0
+      g.seated = animate(action, t, move, beat, rides(action, t, rise), wet, drop)
       rig.hips.position.y += rise
+      if (wet) {
+        if (!canopy || look[3] !== lastTint) {
+          if (canopy) g.remove(canopy)
+          canopy = umbrella(catalog.top.colors[look[3]])
+          lastTint = look[3]
+          g.add(canopy)
+        }
+        canopy.position.set(0.12, rig.hips.position.y + 2.36, -0.4)
+      }
+      if (canopy) canopy.visible = !!wet
       g.labelHeight = (rig.hips.position.y + 2.26) * size
+      if (wet) g.labelHeight += 0.68
       return changed
     }
     g.dress(defaultLook)

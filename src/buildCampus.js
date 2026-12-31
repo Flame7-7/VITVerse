@@ -1,6 +1,6 @@
 import { buildCafes } from './cafes.js'
 import { buildAB2Field } from './ab2.js'
-import { buildBoysHostel } from './boysHostel.js'
+import { buildBoysHostel, hostelSites } from './boysHostel.js'
 import { buildHostelBoundary } from './hostelBoundary.js'
 import {
   ab2Site,
@@ -64,6 +64,10 @@ export function buildCampus({
       [865, avenueZ(865)],
       [859, 676],
       [852, 789],
+      // Clear the rear of Block 2, including the kerb and streetlamps.
+      [974, 798],
+      [993, 818],
+      [1072, 823],
       [1115, 805],
       [1086, 576],
     ],
@@ -134,7 +138,19 @@ export function buildCampus({
             box(x, y, 0.08, step, 3.55, 0.18, c)
             let a = hostel ? 1.33 : step * 0.56
             box(x, y, 0.185, a, 1.72, 0.09, 0x39393a)
-            box(x, y - 0.07, 0.24, a - 0.2, 1.51, 0.05, random() > 0.62 ? 0x526476 : 0x243648)
+            box(
+              x,
+              y - 0.07,
+              0.24,
+              a - 0.2,
+              1.51,
+              0.05,
+              random() > 0.62 ? 0x526476 : 0x243648,
+              null,
+              undefined,
+              0,
+              hostel || style === 'pixel' ? 'room' : 'glass',
+            )
             box(x, y, 0.29, 0.078, 1.56, 0.06, white)
             box(x, y + 0.39, 0.29, a, 0.066, 0.06, white)
             for (let k of [-1, 1]) box(x + k * (a * 0.47), y, 0.33, 0.07, 1.71, 0.11, 0x524d4c)
@@ -558,8 +574,11 @@ export function buildCampus({
   for (let i = 0; i < 2 * 14 * 6 + 2 * 12 * 2; i++) random()
   dorm('G2', 388, 532, 81, 6, 0.1)
   dorm(1, block1Site.x, block1Site.z, 84, 7, block1Site.angle, 'pixel')
-  dorm(2, 1033, 791, 40, 7, pi - 0.05)
-  dorm(3, 964, 724, 39, 7, pi - 0.06)
+  for (const site of hostelSites) {
+    // Retain the random draws of the replaced seven-storey facades and gardens.
+    for (let i = 0; i < 2 * 11 * 7 + 2 * 12 * 2; i++) random()
+    buildBoysHostel({ at, frame, box, solid, ground, hedge }, site)
+  }
   dorm(4, 895, 774, 38)
   // Preserve the seeded window and planter choices for the other blocks.
   for (let i = 0; i < 2 * 11 * 8 + 2 * 12 * 2; i++) random()

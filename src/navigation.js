@@ -126,6 +126,10 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       view.zoom = 5
     }
     if (name === 'Boys’ hostels') view.pitch = -0.11
+    if (name === 'Block 2' || name === 'Block 3') {
+      view.pitch = -0.31
+      view.zoom = 5
+    }
   }
   let tourIndex = -1,
     chatWasOpen = false
