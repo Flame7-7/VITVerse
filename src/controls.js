@@ -6,6 +6,7 @@ import {
   queueJump,
   toggleFlight,
   movePlayer,
+  tryStep,
   stickInput,
   turnToward,
   cameraLimit,
@@ -53,7 +54,7 @@ export function createControls(world, me) {
   }
   function resetView(a = 0) {
     release()
-    Object.assign(view, initialMotion(), { emote: null, dance: 0, seat: null })
+    Object.assign(view, initialMotion(), { ride: null, emote: null, dance: 0, seat: null })
     me.rotation.y = view.yaw = a
     view.pitch = view.inside ? 0.075 : 0.028
     view.zoom = view.inside ? 5 : 9
@@ -278,5 +279,16 @@ export function createControls(world, me) {
     cam.position.copy(origin).addScaledVector(direction, boom)
     cam.lookAt(origin.sub(direction))
   }
-  return { view, resetView, release, bind, step, updateCamera }
+  function gestureStep(target, gap, dt) {
+    const dx = target.x - p.x,
+      dz = target.z - p.z,
+      d = Math.hypot(dx, dz)
+    if (d < 0.2 || d > 2.65 || Math.abs(p.y - target.y) > 0.22) return
+    me.rotation.y = Math.atan2(-dx, -dz)
+    const scale = MathUtils.clamp((d - gap) * 0.5, -2 * dt, 2 * dt) / d
+    const x = p.x + dx * scale,
+      z = p.z + dz * scale
+    if (tryStep(x, z, p, view, walls(), ceiling()) === p.y) p.set(x, p.y, z)
+  }
+  return { view, resetView, release, bind, step, updateCamera, gestureStep }
 }

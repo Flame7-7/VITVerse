@@ -58,8 +58,19 @@ export const dances = [
   'Bhangra',
   'Baraat',
   'Jhatka',
+  'Garba',
+  'Giddha',
+  'Kuthu',
 ]
-export const emotes = { wave: 'Say hi', clap: 'Clap', salute: 'Salute', cheer: 'Cheer' }
+export const emotes = {
+  wave: 'Say hi',
+  clap: 'Clap',
+  salute: 'Salute',
+  cheer: 'Cheer',
+  namaste: 'Namaste',
+  highFive: 'High five',
+  bump: 'Fist bump',
+}
 export const actions = new Set([
   'idle',
   'walk',
@@ -70,6 +81,10 @@ export const actions = new Set([
   'glide',
   'sit',
   'dance',
+  'bike',
+  'pedal',
+  'scooter',
+  'scoot',
   ...Object.keys(emotes),
 ])
 export function validLook(value) {
@@ -110,6 +125,8 @@ export function saveLook(look) {
 export function currentAction(view, dance = 0) {
   if (view.flying) return view.walking ? 'glide' : 'fly'
   if (!view.grounded) return view.vy > 0 ? 'jump' : 'fall'
+  if (view.ride === 'bike') return view.walking ? 'pedal' : 'bike'
+  if (view.ride === 'scooter') return view.walking ? 'scoot' : 'scooter'
   if (view.walking) return Math.hypot(view.vx, view.vz) > (view.inside ? 6.7 : 10.5) ? 'run' : 'walk'
   return view.emote || (dance ? 'dance' : 'idle')
 }

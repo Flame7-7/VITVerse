@@ -13,7 +13,9 @@ import * as T from 'three'
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js'
 import { buildCampus } from './buildCampus.js'
 import { createInteriors } from './createInteriors.js'
+import { daylightCycle } from './daylight.js'
 export function createWorld() {
+  const streetLamps = []
   const mobile = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 500
   let resolution = 1,
     frameStart = 0,
@@ -120,7 +122,6 @@ export function createWorld() {
   new RGBELoader().load('kloofendal_48d_partly_cloudy_puresky.hdr', (m) => {
     m.mapping = T.EquirectangularReflectionMapping
     env = m
-    if (!night) scene.background = m
     scene.environment = m
     scene.backgroundIntensity = 0.65
   })
@@ -430,7 +431,8 @@ export function createWorld() {
           if (onG1Frontage(...world(width / 2 + 0.5, j - len / 2), scale)) continue
           post(width / 2 + 0.5, 3, j - len / 2, 0.13, 6, ink)
           box(width / 2 - 0.22, 6, j - len / 2, 1.6, 0.18, 0.38, ink)
-          box(width / 2 - 0.6, 5.88, j - len / 2, 0.77, 0.12, 0.36, white)
+          box(width / 2 - 0.6, 5.88, j - len / 2, 0.77, 0.12, 0.36, 0xffefc0, null, cube, 0, 'daylight')
+          streetLamps.push(world(width / 2 - 0.6, j - len / 2))
         }
       })
     }
@@ -516,11 +518,11 @@ export function createWorld() {
     lightZ = -500
   function updateShadows(x, z, inside) {
     if (Math.hypot(x - lightX, z - lightZ) < 26) return
-    sun.intensity = night ? 0.14 : inside ? 1.28 : 2.65
     lightX = x
     lightZ = z
     sun.target.position.set(x, 0, z)
-    sun.position.set(x + 83, 79, z - 92)
+    const dir = cycle.direction
+    sun.position.set(x + dir.x * 117, Math.max(38, Math.abs(dir.y) * 118), z + dir.z * 117)
     r.shadowMap.needsUpdate = true
   }
   const locations = {
@@ -578,20 +580,17 @@ export function createWorld() {
     arm.position.set(x - 0.21, 6.67, z)
     scene.add(head, stem, arm)
   }
-  const daylight = scene.background,
-    skyLight = scene.children.find((o) => o.isHemisphereLight)
+  const skyLight = scene.children.find((o) => o.isHemisphereLight)
+  const cycle = daylightCycle(scene, cam, sun, skyLight, streetLamps, glow, materials)
   function lighting(dark) {
     night = dark
     for (let light of labLamps) light.visible = dark
-    scene.background = dark ? new T.Color(0x151834) : env || daylight
-    scene.fog.color.setHex(dark ? 0x272342 : 0xd1e6ee)
-    skyLight.intensity = dark ? 0.32 : 1.35
     lightX = -500
   }
   function render(p, inside) {
     fill.visible = !!inside
+    if (cycle.tick(env, inside, night)) lightX = -500
     updateShadows(p.x, p.z, inside)
-    skyLight.intensity = night ? 0.32 : inside ? 1.52 : 1.35
     for (const mesh of vegetation) {
       const sphere = mesh.boundingSphere
       mesh.visible = sphere.center.distanceToSquared(p) < (sphere.radius + (mobile ? 145 : 245)) ** 2
@@ -681,6 +680,7 @@ export function createWorld() {
     tables,
     gameSites,
     lighting,
+    skyControls: cycle.controls,
     render,
     addSpawn,
     interiors,

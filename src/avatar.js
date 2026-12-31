@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { studentTemplate } from './student.js'
 import { createAnimator } from './animation.js'
+import { createRides } from './rides.js'
 import { catalog, features, defaultLook, avatarScale } from './appearance.js'
 
 export function createAvatarFactory({ scene, shade, areas }) {
@@ -64,17 +65,19 @@ export function createAvatarFactory({ scene, shade, areas }) {
       return changed
     }
     const animate = createAnimator(rig)
+    const rides = createRides(g)
     g.pose = (action, t, look, move = 0, beat = 0) => {
       const changed = g.dress(look)
       shadow.visible = g.visible && g.position.y < 2
       shadow.position.set(g.position.x, parent === scene ? 0.148 : 0.003, g.position.z)
-      g.seated = animate(action, t, move, beat)
+      let rise = 0
       // The circular spawn platform is slightly raised above the walkway.
       if (spawn && parent === scene && g.position.y < 0.15) {
         const distance = Math.hypot(g.position.x - spawn[0], g.position.z - spawn[1])
-        rig.hips.position.y +=
-          (Math.max(0, 0.137 - g.position.y) * (1 - T.MathUtils.smoothstep(distance, 3.39, 3.74))) / size
+        rise = (Math.max(0, 0.137 - g.position.y) * (1 - T.MathUtils.smoothstep(distance, 3.39, 3.74))) / size
       }
+      g.seated = animate(action, t, move, beat, rides(action, t, rise))
+      rig.hips.position.y += rise
       g.labelHeight = (rig.hips.position.y + 2.26) * size
       return changed
     }

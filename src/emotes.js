@@ -1,8 +1,33 @@
 import { emotes, dances, currentAction } from './appearance.js'
 
-export function createEmotes(ui, view, navigation, club) {
+export function createEmotes(ui, view, navigation, club, players, gestureStep) {
   const { $, dlg, btn, panel, note } = ui
   let until = 0
+  const paired = (action) => action === 'highFive' || action === 'bump'
+  let matched = false
+  $('ride').onclick = () => {
+    if (view.ride) {
+      view.ride = null
+      note('Back on foot')
+      return
+    }
+    if (!available() || view.inside || club.active || view.atTable || view.seat)
+      return note('Stand outside, away from the stage, to ride.')
+    panel(
+      'Campus rides',
+      '<p>Steer with your usual controls. Hold Shift or push the joystick fully for extra speed. Press B or choose Ride again to hop off.</p>',
+    )
+    for (const [ride, name] of [
+      ['bike', 'Bicycle'],
+      ['scooter', 'Scooter'],
+    ])
+      btn(name, () => {
+        clear()
+        view.ride = ride
+        dlg.close()
+        note(name + ' · B or Menu → Ride to hop off')
+      })
+  }
   function clear() {
     view.emote = null
     view.dance = 0
@@ -18,15 +43,19 @@ export function createEmotes(ui, view, navigation, club) {
   }
   function perform(action) {
     if (!available()) return
+    view.ride = null
+    matched = false
     const stop = action === view.emote && action === 'sit'
     clear()
     if (!stop) {
       view.emote = action
-      until = action === 'sit' ? Infinity : performance.now() + 3000
+      until = action === 'sit' ? Infinity : performance.now() + (paired(action) ? 8500 : 3000)
+      if (paired(action)) note('Stand close together and choose the same emote.')
     }
     if (dlg.open) dlg.close()
   }
   function selectDance(i) {
+    view.ride = null
     clear()
     if (club.active) club.danceMove(i)
     else view.dance = i
@@ -37,20 +66,40 @@ export function createEmotes(ui, view, navigation, club) {
     panel('Emotes', '<div id="gesturesList"></div><h3>Dances</h3><div id="danceList"></div>')
     btn(view.emote === 'sit' ? 'Stand' : 'Sit', () => perform('sit'), $('gesturesList'))
     for (const [key, name] of Object.entries(emotes)) btn(name, () => perform(key), $('gesturesList'))
+    $('gesturesList').append(
+      Object.assign(document.createElement('p'), {
+        textContent: 'High five or fist bump together by choosing the same gesture nearby.',
+      }),
+    )
     dances.forEach((name, i) => btn(name, () => selectDance(i), $('danceList')))
   }
   window.addEventListener('keydown', (e) => {
     if (dlg.open || navigation.touring || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.target.closest?.('input,textarea,[contenteditable]')) return
+    if (e.code === 'KeyB') $('ride').click()
     if (e.code === 'KeyG') $('gestures').click()
     if (e.code === 'KeyX') perform('sit')
   })
-  function update(now) {
+  function update(now, dt) {
+    if (view.flying || !view.grounded || view.inside || view.atTable || view.seat || club.active)
+      view.ride = null
     if (view.atTable) {
       view.emote = 'sit'
       return
     }
     if (view.walking || !view.grounded || navigation.touring) clear()
     else if (!view.seat && view.emote && now >= until) view.emote = null
+    if (paired(view.emote)) {
+      const p = players.partner(view.emote)
+      if (p) {
+        if (!matched || until - now > 1480) gestureStep(p, view.emote === 'bump' ? 1.32 : 1.17, dt)
+        if (!matched) {
+          matched = true
+          until = now + 1900
+          note(emotes[view.emote] + '!')
+        }
+      }
+    }
   }
   function pose() {
     const index = club.active ? club.dance : view.dance

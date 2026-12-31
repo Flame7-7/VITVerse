@@ -15,7 +15,9 @@ export function createAnimator(rig) {
   let previous = null,
     gait = 0,
     seated = 0
-  return function animate(action, t, dance, beat) {
+  return function animate(action, t, dance, beat, pedal = 0) {
+    const bike = action === 'bike' || action === 'pedal',
+      scooter = action === 'scooter' || action === 'scoot'
     const dt = previous === null ? 1 : Math.max(0, t - previous)
     previous = t
     const blend = 1 - Math.exp(-dt * 15)
@@ -44,7 +46,12 @@ export function createAnimator(rig) {
       nod = 0.025 * breath,
       glance = 0.105 * sin(t * 1.28),
       spin = 0
-    if (moving) {
+    if (bike || scooter) {
+      height = bike ? 1.55 : 1.515
+      lean = bike ? -0.29 : -0.13
+      nod = -lean * 0.7
+      turn = offset = 0
+    } else if (moving) {
       height = running ? 1.225 + 0.131 * pulse : 1.297 - 0.052 * abs(wave)
       offset = 0.023 * wave
       lean = running ? -0.29 : -0.112
@@ -124,6 +131,25 @@ export function createAnimator(rig) {
         nod = 0.23 * sin(beat)
         height = 1.19 + 0.1 * cos(beat)
       }
+      if (dance === 12) {
+        spin = phase * 0.25
+        turn = 0.43 * wave
+        offset = 0.2 * wave
+        height = 1.19 + 0.105 * abs(cycle)
+      } else if (dance === 13) {
+        height = 1.12 + 0.18 * abs(wave)
+        roll = 0.22 * cycle
+        turn = 0.36 * cycle
+        nod = 0.15 * sin(beat)
+      } else if (dance === 14) {
+        lean = -0.29 + 0.15 * sin(beat)
+        height = 1.04 + 0.21 * pulse
+        roll = 0.22 * wave
+        turn = -0.49 * wave
+      }
+    } else if (action === 'namaste') {
+      lean = -0.2 - 0.14 * breath
+      nod = lean
     } else if (action === 'wave') {
       roll = -0.079
       glance = -0.09
@@ -156,7 +182,14 @@ export function createAnimator(rig) {
         lift = 0,
         reach = 0.023 * k - offset,
         toe = 0
-      if (moving) {
+      if (bike || scooter) {
+        swingArm = bike ? 1.23 : 1.08
+        bend = bike ? 0.38 : 0.34
+        spread = 0
+        stride = bike ? 0.11 - k * 0.225 * sin(pedal) : k * 0.255
+        lift = bike ? 0.6 + k * 0.225 * cos(pedal) : 0.25
+        reach = bike ? 0.045 * k : -0.16 * k
+      } else if (moving) {
         swingArm = -(running ? 1.05 : 0.64) * step - (running ? 0.28 : 0.13)
         spread = running ? 0.255 : 0.151
         bend = (running ? 1.42 : 0.562) - 0.19 * step
@@ -183,6 +216,29 @@ export function createAnimator(rig) {
         swingArm = 0.31 + 0.34 * step
         bend = 0.73 + 0.33 * cycle
         switch (dance) {
+          case 12:
+            swingArm = 1.2 + 0.4 * wave
+            spread = 0.67 - 0.65 * cycle
+            outward = -0.44 - 0.51 * cycle
+            bend = 0.86
+            stride = 0.33 * step
+            lift = 0.34 * max(0, -step)
+            break
+          case 13:
+            spread = 1.56 + 1.02 * step
+            outward = 0.88
+            bend = 0.16
+            lift = 0.43 * max(0, k * cycle)
+            stride = 0.28 * step
+            break
+          case 14:
+            spread = 0.84 + 0.4 * sin(beat)
+            swingArm = 1.12 * step
+            bend = 1.28
+            reach = k * 0.28 - offset
+            lift = 0.52 * max(0, step)
+            stride = 0.55 * max(0, step)
+            break
           case 1:
             spread = 1.31 + 0.68 * cycle
             outward = 0.93
@@ -254,6 +310,15 @@ export function createAnimator(rig) {
             stride = 0.18 * cycle * k
             break
         }
+      } else if (action === 'namaste') {
+        swingArm = 0.53
+        bend = 1.68
+        spread = -0.2
+        outward = -0.85
+      } else if ((action === 'highFive' || action === 'bump') && k === 1) {
+        swingArm = action === 'highFive' ? 1.77 : 1.28
+        bend = action === 'highFive' ? 0.48 : 0.24
+        spread = -0.48
       } else if (action === 'wave' && k === 1) {
         spread = 1.82 + 0.093 * swing
         outward = 1.042 + 0.48 * sin(t * 10)

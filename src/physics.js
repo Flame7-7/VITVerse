@@ -35,7 +35,7 @@ function overlaps(wall, x, z) {
   return Math.abs((x - u) * c - (z - v) * s) < w + RADIUS && Math.abs((x - u) * s + (z - v) * c) < d + RADIUS
 }
 // Return the new foot height, or null if a wall or low ceiling blocks this step.
-function tryStep(x, z, p, v, walls, ceiling) {
+export function tryStep(x, z, p, v, walls, ceiling) {
   let y = p.y
   for (const wall of walls) {
     if (!overlaps(wall, x, z)) continue
@@ -82,12 +82,26 @@ function vertical(p, v, walls, ceiling, axis, dt) {
 export function movePlayer(p, v, input, walls, ceiling, dt) {
   // Restrict the swept area before substepping, including maximum sprint displacement.
   const near = walls.filter(([u, b, w, d]) => Math.abs(p.x - u) < w + d + 3 && Math.abs(p.z - b) < w + d + 3)
-  const speed = v.inside ? (input.run ? 10 : 5.8) : input.run ? 20 : 9
+  const speed = v.inside
+    ? input.run
+      ? 10
+      : 5.8
+    : v.ride === 'bike'
+      ? input.run
+        ? 30
+        : 21
+      : v.ride === 'scooter'
+        ? input.run
+          ? 36
+          : 26
+        : input.run
+          ? 20
+          : 9
   const s = Math.sin(v.yaw),
     c = Math.cos(v.yaw)
   const dx = (input.x * c + input.z * s) * speed
   const dz = (input.z * c - input.x * s) * speed
-  const rate = dx || dz ? 12 : 19
+  const rate = v.ride ? (dx || dz ? 5 : 10) : dx || dz ? 12 : 19
   const n = Math.max(1, Math.ceil(dt * 90))
   const h = dt / n
   for (let i = 0; i < n; i++) {

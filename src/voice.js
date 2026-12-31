@@ -25,6 +25,48 @@ export function createVoice({ $, note, dlg, panel, btn }, net, distance) {
     requesting = false,
     generation = 0
   const mic = $('mic')
+  let context, localMeter
+  function startMeters() {
+    try {
+      context ??= new AudioContext()
+      context.resume().catch(() => {})
+    } catch {}
+  }
+  function meter(media) {
+    if (!context) return
+    try {
+      const source = context.createMediaStreamSource(media),
+        analyser = context.createAnalyser()
+      analyser.fftSize = 1024
+      source.connect(analyser)
+      const data = new Float32Array(analyser.fftSize)
+      let next = 0,
+        until = 0
+      return {
+        close() {
+          source.disconnect()
+          analyser.disconnect()
+        },
+        active(now) {
+          if (now >= next) {
+            next = now + 60
+            analyser.getFloatTimeDomainData(data)
+            let power = 0
+            for (const sample of data) power += sample * sample
+            if (power / data.length > 0.000144) until = now + 260
+          }
+          return now < until
+        },
+      }
+    } catch {
+      return null
+    }
+  }
+  function speaking(id, now) {
+    if (id === net.self) return !!localMeter?.active(now)
+    const entry = calls.get(id)
+    return !!(entry?.audio && !entry.audio.muted && !entry.audio.paused && entry.meter?.active(now))
+  }
   const chatMic = $('chatMic')
   chatMic.onclick = () => mic.click()
   function indicator() {
@@ -44,6 +86,7 @@ export function createVoice({ $, note, dlg, panel, btn }, net, distance) {
     const entry = calls.get(id)
     if (!entry) return
     calls.delete(id)
+    entry.meter?.close()
     if (entry.audio) {
       entry.audio.muted = true
       entry.audio.pause()
@@ -57,6 +100,10 @@ export function createVoice({ $, note, dlg, panel, btn }, net, distance) {
     const enrolled = mode !== false
     mode = false
     const old = stream
+    localMeter?.close()
+    localMeter = null
+    context?.close().catch(() => {})
+    context = null
     stream = null
     old?.getTracks().forEach((track) => track.stop())
     for (const id of calls.keys()) detach(id)
@@ -110,6 +157,7 @@ export function createVoice({ $, note, dlg, panel, btn }, net, distance) {
       if (entry.audio) return
       const audio = new Audio()
       entry.audio = audio
+      entry.meter = meter(incoming)
       audio.dataset.player = String(id)
       volume(id, audio)
       audio.srcObject = incoming
@@ -208,6 +256,7 @@ export function createVoice({ $, note, dlg, panel, btn }, net, distance) {
       for (const id of calls.keys()) detach(id)
       retryAfter.clear()
       stream = media
+      localMeter = meter(media)
       mode = true
       media.getAudioTracks()[0].addEventListener(
         'ended',
@@ -248,6 +297,7 @@ export function createVoice({ $, note, dlg, panel, btn }, net, distance) {
       'Turn mic on',
       () => {
         dlg.close()
+        startMeters()
         enableMicrophone()
       },
       $('voiceChoices'),
@@ -268,6 +318,7 @@ export function createVoice({ $, note, dlg, panel, btn }, net, distance) {
           dlg.close()
           if (!net.online) return
           mode = 'listen'
+          startMeters()
           if (!net.send({ voice: mode })) mode = false
           indicator()
         },
@@ -283,5 +334,5 @@ export function createVoice({ $, note, dlg, panel, btn }, net, distance) {
     stop(false)
     note('Voice connection failed. You can still play and use text chat.')
   }
-  return { accept, roster, failed, updateVolumes, toggleMute, isMuted: (id) => muted.has(id) }
+  return { speaking, accept, roster, failed, updateVolumes, toggleMute, isMuted: (id) => muted.has(id) }
 }

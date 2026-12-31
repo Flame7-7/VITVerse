@@ -378,6 +378,10 @@ dialog:has(#joinForm)::backdrop{background:#06132580;backdrop-filter:blur(3px)}
  .dancing #mix.folded{bottom:calc(var(--bottom) + 182px)}
 }#tray #club[hidden]{display:none}
 #tray svg{pointer-events:none}
+.tag.talking span{border-color:#64ffbe;color:white;overflow:visible;vertical-align:middle;box-shadow:0 0 10px #31efad77}
+.tag.talking span::after{content:"";display:inline-block;vertical-align:middle;width:21px;height:21px;margin:-3px -5px -3px 6px;border-radius:50%;background:#55ffc1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23072b38' stroke-width='2.3' stroke-linecap='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3' fill='%23072b38'/%3E%3Cpath d='M5 10v1a7 7 0 0014 0v-1M12 18v4M9 22h6'/%3E%3C/svg%3E") center/16px no-repeat;animation:micPulse .65s ease-in-out infinite alternate}
+@keyframes micPulse{from{opacity:.72;transform:scale(.91)}to{opacity:1;transform:scale(1.08);box-shadow:0 0 0 4px #67ffc750}}
+@media(prefers-reduced-motion:reduce){.tag.talking span::after{animation:none}}
 </style>
 <body class="starting">
 <div id="loading" role="status">
@@ -409,6 +413,8 @@ window.addEventListener('error',showLoadError)
 <button id="indoors" hidden>Rooms</button>
 <button id="club">AB2 stage</button>
 <button id="styleBtn">Avatar</button>
+<button id="ride">Ride</button>
+<button id="sky">Sky <span id="clock"></span></button>
 <button id="help">Controls</button>
 </div></nav></header>
 <div id="mix" hidden><div id="deck"><strong id="song">Dhol Rush</strong><button id="pause">Pause</button><button id="next">Next ›</button><input aria-label="Music volume" id="vol" type="range" min="0" max="100" value="33"><label for="pick">+ My song</label><input hidden type=file id="pick" accept="audio/*"></div><div id="stageActions"><button id="stageToggle" aria-expanded="true" aria-controls="deck moves">Hide controls</button><button id="offStage">Step off</button></div><div id="moves"></div></div><div hidden id="tourBar"><button id="tourBack" aria-label="Previous stop">‹</button><div><select aria-label="Tour stop" id="tourChoice"></select><a id="tourSource" target="_blank" rel="noopener noreferrer">Original 360° ↗</a></div><button id="tourForward" aria-label="Next stop">›</button><button id="tourEnd">Walk here</button></div><footer><aside><span id="moveHint"></span></aside><div id="pad" role="group" aria-label="Movement joystick"><span id="thumb"></span></div>

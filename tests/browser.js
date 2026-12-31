@@ -129,6 +129,9 @@ async function testVoice(host, guest, third) {
   await waitAudio(host, [])
   await enableVoice(host, true)
   await waitAudio(host, ['1', '2'])
+  await guest.locator('.tag.mine.talking').waitFor({ state: 'attached' })
+  await host.locator('.tag:not(.mine).talking').first().waitFor({ state: 'attached' })
+  console.log('PASS active mic indicators for self and listener')
   assert.equal(await host.evaluate(() => window.micTracks.length), 0)
   console.log(
     'PASS guest-to-guest voice with host offline from voice and listen-only without microphone access',
@@ -357,6 +360,34 @@ async function multiplayer(context, host) {
   for (const p of [host, guest, third]) await p.click('#respawn')
   console.log('PASS guest football shot and shared score in three tabs')
 
+  await menuAction(host, '#sky')
+  await button(host, 'Night')
+  await host.locator('#clock').filter({ hasText: '22:00' }).waitFor({ state: 'attached' })
+  await menuAction(host, '#sky')
+  await button(host, 'Automatic')
+  for (const [label, action] of [
+    ['Bicycle', 'bike'],
+    ['Scooter', 'scooter'],
+  ]) {
+    await menuAction(host, '#ride')
+    await button(host, label)
+    for (const page of [guest, third])
+      await page.locator('.tag[data-action="' + action + '"]').waitFor({ state: 'attached' })
+    await host.keyboard.press('b')
+  }
+  for (const label of ['Garba', 'Giddha', 'Kuthu', 'High five', 'Fist bump']) {
+    await host.click('#gestures')
+    await button(host, label)
+    const action = label === 'High five' ? 'highFive' : label === 'Fist bump' ? 'bump' : 'dance'
+    await guest.locator('.tag[data-action="' + action + '"]').waitFor({ state: 'attached' })
+    if (action === 'highFive') {
+      await guest.click('#gestures')
+      await button(guest, label)
+      await host.locator('#notice').filter({ hasText: 'High five!' }).waitFor()
+    }
+  }
+  await host.click('#respawn')
+  console.log('PASS clock, rides and emotes in three tabs')
   await testVoice(host, guest, third)
   await menuAction(host, '#club')
   await menuAction(guest, '#club')

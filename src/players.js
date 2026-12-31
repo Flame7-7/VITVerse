@@ -18,7 +18,7 @@ export function createPlayers(world, avatar, me, net) {
     const speaking = !record.bubble.hidden
     const width = Math.min(
       innerWidth * 0.6,
-      speaking ? Math.max(record.width, record.textWidth) : record.width,
+      Math.max(record.width + (record.talking ? 28 : 0), speaking ? record.textWidth : 0),
     )
     const height = 32 + (speaking ? record.textHeight : 0)
     const center = Math.max(width / 2 + 3, Math.min(innerWidth - width / 2 - 3, x))
@@ -54,6 +54,7 @@ export function createPlayers(world, avatar, me, net) {
     tag.hidden = true
     layer.append(tag)
     records.set(id, {
+      id,
       student,
       tag,
       bubble,
@@ -95,7 +96,7 @@ export function createPlayers(world, avatar, me, net) {
     record.bubble.hidden = !text
     record.until = text ? performance.now() + 5200 : 0
   }
-  function draw(now, inClub, beat) {
+  function draw(now, inClub, beat, speaking) {
     const { cam } = world
     cam.updateMatrixWorld()
     const placed = []
@@ -130,6 +131,11 @@ export function createPlayers(world, avatar, me, net) {
       tag.hidden = true
       if (!student.visible || student.position.distanceToSquared(cam.position) > 48 * 48) continue
       point.copy(student.position)
+      const talking = speaking(record.id, now)
+      if (talking !== record.talking) {
+        record.talking = talking
+        tag.classList.toggle('talking', talking)
+      }
       point.y += student.labelHeight
       point.project(cam)
       if (point.z > 1 || point.z < 0 || Math.abs(point.x) > 1 || Math.abs(point.y) > 1) continue
@@ -146,5 +152,17 @@ export function createPlayers(world, avatar, me, net) {
     const local = me.position
     return Math.hypot(local.x - x, local.y - y, local.z - z)
   }
-  return { roster, state, speak, draw, distance }
+  function partner(action) {
+    let closest = 2.6,
+      target = null
+    for (const [id, r] of records) {
+      if (r.local || r.history.at(-1)?.state.action !== action) continue
+      const d = distance(id)
+      if (d >= closest || d < 0.25) continue
+      closest = d
+      target = r.student.position
+    }
+    return target
+  }
+  return { partner, roster, state, speak, draw, distance }
 }

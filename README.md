@@ -1,5 +1,12 @@
 # VITVerse · Public campuses
 
+## Campus controls
+
+- Press B or open Menu → Ride outdoors to choose a bicycle or scooter. Use movement controls to steer and Shift or full joystick tilt to speed up. Press B again to dismount.
+- Menu → Sky follows a 20-minute day using the device clock. Fixed sunrise, day, sunset and night previews affect your own view.
+- Press G or open Emotes for Garba, Giddha, Kuthu and Namaste. Stand close to another player and both choose High five or Fist bump to pair up. Moving cancels the gesture.
+- Voice participants see a pulsing mint microphone by the names of audible players. The local audio meter runs in the browser without sending an extra activity message. Muting a player also hides their indicator.
+
 The public game at https://vitverse-campus-interiors.foggypretzel1024.chatgpt.site connects to Railway via wss://vitverse-campus-production.up.railway.app/campus. The website serves the assets. Railway hosts one continuous multiplayer process while the workspace has service allowance. Each room clears when everyone leaves. Keep one replica so public players see the same rooms.
 
 After server edits run `npm run build:railway` and deploy the generated railway-build.ts to the existing Railway function. The function uses the shared campusHub.js logic with Bun WebSockets. If the Site domain changes, update the origin in railway.js and src/main.js together. If the service domain changes, update the WebSocket address in src/main.js and rebuild the website. The terminal kick command below applies only to the Node.js edition.

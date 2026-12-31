@@ -39,7 +39,8 @@ const navigation = createNavigation({ world, me, controls, ui, chat, net })
 const club = createClub({ world, avatar, me, controls, ui, net, navigation })
 controls.bind(ui, navigation, club)
 const drawPreview = createWardrobe(ui, view, avatar)
-const gestures = createEmotes(ui, view, navigation, club)
+const gestures = createEmotes(ui, view, navigation, club, players, controls.gestureStep)
+world.skyControls(ui)
 const games = createGames(ui, net, world, controls, me, navigation)
 world.addSpawn()
 
@@ -107,7 +108,7 @@ function draw(now) {
   last = now
   controls.step(dt)
   ball.step(dt)
-  gestures.update(now)
+  gestures.update(now, dt)
   navigation.updateDoors()
   club.frame()
   const inClub = club.active
@@ -115,7 +116,7 @@ function draw(now) {
   const { action, move } = gestures.pose()
   me.pose(action, now / 1000, view.look, move, inClub ? beat : now * 0.012)
   controls.updateCamera(inClub, dt)
-  players.draw(now, inClub, beat)
+  players.draw(now, inClub, beat, voice.speaking)
   navigation.updateHud()
   voice.updateVolumes()
   world.render(me.position, view.inside)
