@@ -39,13 +39,13 @@ const types = {
 }
 export function campusServer({ dedicated = true } = {}) {
   const files = new Map()
-  const stats = dedicated && analytics()
+  const stats = dedicated && analytics(Date.now, JSON.parse(process.env.VITVERSE_BASELINE || 'null'))
   const hub = dedicated && createCampusHub(stats)
   const route = dedicated && dashboard(stats, hub.kickPlayer,
     readFileSync(new URL('./admin/index.html', import.meta.url), 'utf8'), origin, undefined, hub)
   const server = createServer((req, res) => {
     const name = req.url.split('?')[0].slice(1) || 'index.html'
-    if (route && (name === 'chu' || name === 'chu/' || name === 'visit' || name === 'admin' || name.startsWith('admin/')))
+    if (route && (name === 'chu' || name === 'chu/' || name === 'confessions' || name === 'visit' || name === 'admin' || name.startsWith('admin/')))
       return adminRequest(req, res, route)
     if (name === 'healthz') return res.end('ok')
     if (!/^[\w-]+\.(html|js|jpg|wav|hdr|txt)$/.test(name) || !['GET', 'HEAD'].includes(req.method))

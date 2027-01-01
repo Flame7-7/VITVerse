@@ -11,6 +11,7 @@ import { createControls } from './controls.js'
 import { createUI } from './ui.js'
 import { createNavigation } from './navigation.js'
 import { createNetwork } from './net.js'
+import { createConfessions } from './confessions.js'
 import { createChat } from './chat.js'
 import { createVoice } from './voice.js'
 import { createClub } from './club.js'
@@ -42,6 +43,7 @@ const ball = (world.ball = createBall(world, me, view, net))
 const players = createPlayers(world, avatar, me, net)
 const chat = createChat(ui, controls, net, players.speak)
 const voice = createVoice(ui, net, players.distance)
+const noteResult = createConfessions(ui, net)
 const rooms = createRooms(ui, net, chat, voice)
 const navigation = createNavigation({ world, me, controls, ui, chat, net })
 const club = createClub({ world, avatar, me, controls, ui, net, navigation })
@@ -75,6 +77,7 @@ function population(count) {
   ui.$('invite').dataset.online = count ? String(count) : ''
 }
 const events = {
+  noteResult,
   population,
   activities: life.receive,
   music: club.receive,

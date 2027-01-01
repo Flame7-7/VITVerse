@@ -59,6 +59,8 @@ export function dashboard(stats, kick, html, gameOrigin, verify = approve, hub) 
     if (!post && req.method !== 'GET') return deny()
     if (!post && (path === '/chu' || path === '/chu/' || path === '/admin' || path === '/admin/'))
       return new Response(html, { headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } })
+    if (hub && path === '/confessions' && !post)
+      return respond(hub.confessions.filter(n => n.published).map(n => n.text))
     const id = req.headers.get('cookie')?.match(/(?:^|; *)__Host-vv=([a-f0-9-]+)/)?.[1]
     const cookie = (value) =>
       '__Host-vv=' + value + '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' + (value ? 43200 : 0)
@@ -93,7 +95,13 @@ export function dashboard(stats, kick, html, gameOrigin, verify = approve, hub) 
       return respond(true, 200, { 'set-cookie': cookie('') })
     }
     if (!s || s.until < t || !s.approved) return deny()
-    if (path === '/admin/stats' && !post) return respond({ ...stats.snapshot(), paused: hub?.paused ?? false })
+    if (path === '/admin/stats' && !post) return respond({ ...stats.snapshot(), paused: hub?.paused ?? false, notes: hub?.confessions ?? [] })
+    if (hub && post && path === '/admin/note' && Number(req.headers.get('content-length') || 999) < 140) {
+      try {
+        const { id, action } = await req.json()
+        return hub.moderateNote(id, action) ? respond(true) : respond(false, 409)
+      } catch { return deny() }
+    }
     if (hub && post && path === '/admin/launch') {
       const ticket = randomUUID()
       const expires = t + 120000

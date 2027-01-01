@@ -291,6 +291,11 @@
         </div>
         <p id="feedback" role="status"></p>
       </section>
+      <details>
+        <summary id="noteCount">Campus confessions</summary>
+        <p>Publish only notes without names, personal details or targeted claims. Remove notes to free space.</p>
+        <div id="notes"></div>
+      </details>
       <p id="stamp"></p>
       <div class="grid" id="tiles"></div>
       <section>
@@ -346,7 +351,7 @@
         </section>
       </div>
       <small
-        >Counts start at server startup and reset on redeploy or restart. A visitor is a browser ID, not a
+        >New activity resets on restart. Imported totals are retained. A visitor is a browser ID, not a
         verified individual. Returning browsers visited on an earlier date in India. Online counts connected
         public sessions. Solo visits are included in traffic only. Device type is estimated. No chat messages
         or voice recordings are collected here.</small
@@ -424,12 +429,14 @@
     }
     $('metric').onchange = $('period').onchange = chart
     function render(d) {
-      $('stamp').textContent = 'Since ' + fmt(d.since) + ' IST · Updated ' + fmt(d.now) + ' · In memory'
+      $('stamp').textContent = 'Since ' + fmt(d.since) + ' IST · Updated ' + fmt(d.now) +
+        (d.importedAt ? ' · Imported through ' + fmt(d.importedAt) + ' IST. Charts show live data since ' +
+          fmt(d.liveSince) + ' IST. Browser counts may overlap across the import.' : ' · In memory')
       $('tiles').replaceChildren()
       for (const [name, v, h] of [
         ['Online now', d.online, 'Peak ' + d.peak],
         ['Visitors', d.total, d.returning + ' returning'],
-        ['Active today', d.days.at(-1).players, 'Public browsers'],
+        ['Active today', d.activeToday, 'Public browsers'],
         [
           'Avg. playtime',
           d.finished ? Math.floor(d.avg / 60) + 'm ' + (d.avg % 60) + 's' : '—',
@@ -506,6 +513,21 @@
         $('campusState').textContent = data.paused ? 'Campus closed for maintenance' : 'Campus online'
         $('maintenance').textContent = data.paused ? 'Reopen campus' : 'Pause for maintenance'
         $('launch').disabled = data.paused
+        $('noteCount').textContent = 'Campus confessions · ' + data.notes.filter(n => !n.published).length + ' pending'
+        $('notes').replaceChildren()
+        for (const n of data.notes) {
+          const row = el('section', '', $('notes'))
+          el('small', n.published ? 'Public' : 'Pending', row)
+          el('p', n.text, row).style.overflowWrap = 'anywhere'
+          for (const action of n.published ? ['remove'] : ['publish','remove']) {
+            el('button', action === 'publish' ? 'Publish' : 'Remove', row).onclick = async () => {
+              try {
+                if (!(await post('note', { id: n.id, action })).ok) throw Error()
+                await load()
+              } catch { $('feedback').textContent = 'Review failed. Refresh and try again.' }
+            }
+          }
+        }
         waiting = 0
         $('msg').textContent = ''
         $('login').hidden = true

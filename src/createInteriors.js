@@ -115,6 +115,14 @@ export function createInteriors({
       'reading',
       'sleep',
     ])
+  // Separate coordinates keep upstairs occupants out of downstairs voice range.
+  for (const b of buildings) {
+    if (b.kind !== 'residence' && b.kind !== 'court') continue
+    b.upper = {
+      ...b, name: b.name + ' · Floor 1', z: b.z + 220, lower: b,
+      rooms: ['triple', 'single', 'single', 'triple'],
+    }
+  }
   function obstacle(x, z, w, d, h, c) {
     box(x, h / 2, z, w, h, d, c)
     solid(x, z, w, d, h)
@@ -342,12 +350,12 @@ export function createInteriors({
 
   function constructFloor(b) {
     const ab2 = b.name === 'AB2'
-    const residence = b.kind === 'residence'
+    const residence = b.kind === 'residence' || !!b.lower
     let start = walls.length
     frame(b.x, b.z, 0, () => {
       if (b.kind === 'mess')
         return buildMayuriHall({ frame, solid, box, post, sign, table, registerTable, cube })
-      const court = b.kind === 'court',
+      const court = b.kind === 'court' && !b.lower,
         atrium = b.kind === 'atrium',
         cafe = b.kind === 'cafe',
         accent = court ? 0x82baab : atrium ? 0x226fa3 : cafe ? 0xe88739 : 0x9b4a34
@@ -382,7 +390,7 @@ export function createInteriors({
           if (kind !== 'auditorium')
             frame(k * 8.75, z, (-k * pi) / 2, () =>
               residence
-                ? sign(roomNames[kind], 0, 4.61, 0.1, 3.79, 0.88, '#18483b', 'white', 'Georgia')
+                ? sign((b.lower ? (101 + index) + '  ' : '') + roomNames[kind], 0, 4.61, 0.1, 3.79, 0.88, '#18483b', 'white', 'Georgia')
                 : sign(roomNames[kind].toUpperCase(), 0, 4.61, 0.1, 5.06, 0.88),
             )
           frame(k * 16.5, z, 0, () => {
@@ -433,8 +441,53 @@ export function createInteriors({
         box(0, 2, 0, 5.3, 4, 0.33, glass)
         box(0, 2, 0.2, 0.13, 4, 0.15, white)
         for (let k of [-1, 1]) box(k * 0.45, 1.85, 0.42, 0.1, 1.2, 0.12, white)
-        sign('EXIT   •   CAMPUS', 0, 4.61, 0.15, 5.6, 0.84, '#186341')
+        sign(b.lower ? 'LIFT   •   GROUND' : 'EXIT   •   CAMPUS', 0, 4.61, 0.15, 5.6, 0.84, '#186341')
       })
+      if (b.upper || b.lower) {
+        const label = b.lower ? 'GROUND' : 'FLOOR 1'
+        const color = b.lower ? '#643348' : '#155453'
+        if (court) {
+          box(0, 2.73, -16.15, 5.98, 5.46, .57, metal)
+          for (const k of [-1,1]) {
+            box(k*.86, 2.19, -15.81, 1.67, 4.38, .32, 0xc5cbd1)
+            box(k*1.78, 2.23, -15.69, .09, 4.46, .17, 0x283440)
+          }
+          solid(0, -16.03, 6, .8, 5.5)
+          box(2.26, 2, -15.81, .31, .7, .15, ink)
+          box(2.26, 2.15, -15.7, .14, .14, .06, gold)
+        }
+        sign('LIFT   /   ' + label, 0, 4.97, -15.41, 5.65, .84, color)
+        sign('Walk in', 0, 2.5, -15.34, 2.32, .62, color)
+        for (let i = 0; i < 3; i++)
+          for (const k of [-1, 1])
+            frame(k * .27, -12 - i * .82, -k*.54, () => box(0, .06, 0, .69, .045, .15, gold))
+        if (residence) sign('STAIRS  /  ' + label, 6.28, 5.24, -15.41, 4.15, .66, color)
+        if (b.upper) {
+          frame(-8.61, 2.78, pi/2, () => {
+            box(0, 2.77, 0, 4.76, 2.98, .13, walnut)
+            box(0, 2.77, .08, 4.5, 2.74, .09, 0xb68654)
+            sign('MENU  /  CONFESSIONS', 0, 3.74, .16, 4.36, .59, '#164945')
+            for (let i=0;i<5;i++) {
+              const x = (i-2)*.81, y = 2.48 + .18*Math.sin(i*4)
+              box(x, y, .16, .7, 1.04, .05, [0xffe696,0xb6ecdf,0xfac2ba][i%3])
+              box(x, y+.43, .21, .09, .09, .05, rose)
+              for (let j=0;j<4;j++) box(x,y+.17-j*.15,.2,j===3?.28:.5,.03,.02,metal)
+            }
+          })
+        }
+        if (b.lower) {
+          box(0, .02, 0, 3.5, .03, 21, 0x844059)
+          for (const k of [-1,1]) {
+            box(k * 1.61, .044, 0, .06, .012, 21, 0xf1bf78)
+            for (const z of [-6,0,6]) {
+              box(k*8.64,2.88,z, .16, 2.42, 2.2, walnut)
+              box(k*8.53,2.88,z, .08, 2.2, 2, 0xf3e1bd)
+              for (let i=0; i<4; i++)
+                box(k*8.46,2.55+.14*i,z-.6+i*.39,.06,.86+i*.22,.33,[teal,rose,gold,blueSeat][i])
+            }
+          }
+        }
+      }
       if (residence) {
         g1Lobby({ box, solid, post, frame })
       } else if (court) {
@@ -526,13 +579,23 @@ export function createInteriors({
         solid(0, -15, 6.2, 0.5)
       } else if (cafe) {
         box(0, 4, -16.68, 16, 7.85, 0.22, teal)
-        sign(b.name.toUpperCase(), 0, 6.13, -16.48, 11, 1.55, '#104446')
+        sign(b.name === 'AB1 cafés' ? 'UNDERBELLY' : b.name.toUpperCase(), 0, 6.13, -16.48, 11, 1.55, '#104446')
         for (let j = -1; j <= 1; j++) {
           sign(['CHAI', 'DOSAS', 'THALI'][j + 1], j * 4.2, 4.18, -16.44, 3.6, 0.99, '#202d39', '#ffda84')
           for (let i = -1; i <= 1; i++) {
             post(j * 4.2 + i, 1.94, -12, 0.8, 0.45, white)
             post(j * 4.2 + i, 2.15, -12, 0.6, 0.1, gold)
           }
+        }
+        for (let i=-6; i<=6; i++) {
+          box(i, 2.92, -11.12, .98, 1.14, .08, i%2 ? 0xb84920 : 0xf0a052)
+          box(i, 2.31, -11.1, .98, .08, .1, cream)
+          post(i, 1.05, -10.98, .075, 1.24, walnut)
+        }
+        for (const x of [-5,0,5]) {
+          post(x, 6.82, -7, .045, 2.4, metal)
+          post(x, 5.59, -7, 1.06, .38, 0xe3782a)
+          post(x, 5.34, -7, .72, .15, 0xffe3a0)
         }
         obstacle(0, -12, 14, 1.65, 1.64, walnut)
         box(0, 1.68, -12, 14.25, 0.14, 1.9, cream)

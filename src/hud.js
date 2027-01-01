@@ -43,6 +43,7 @@ const paths = {
   respawn: 'M4 11a8 8 0 1 1 2 7 M4 4v7h7',
   club: 'M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   indoors: 'M2 21h20 M5 21V3h14v18 M9 21V14h6v7 M9 7h1 M14 7h1 M9 10h1 M14 10h1',
+  confessions: 'M3 5h18v14H3z M3 5l9 7 9-7',
   styleBtn: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0z',
   help: 'M2 5h20v14H2z M6 9h.1 M10 9h.1 M14 9h.1 M18 9h.1 M7 15h10',
 }

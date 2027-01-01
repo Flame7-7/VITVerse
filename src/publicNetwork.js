@@ -64,6 +64,7 @@ export function publicNetwork(serverURL) {
       campus = raw.campus
       return
     }
+    if (typeof raw?.noteResult === 'string') return events.noteResult(raw.noteResult)
     if (Array.isArray(raw?.admins)) {
       admins = raw.admins
       return
@@ -174,6 +175,7 @@ export function publicNetwork(serverURL) {
   }
   return {
     dedicated: true,
+    confess: text => players.size > 0 && write({ confess: text }),
     report: (id, reason) => limit('report', performance.now()) && write({ report: [id, reason] }),
     join,
     leave,

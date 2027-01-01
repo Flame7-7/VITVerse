@@ -93,6 +93,18 @@ test('dashboard needs owner approval, rejects wrong origins and expires on logou
   const ticket = new URL(url).hash.slice(7)
   const owner = join({ ticket })
   const guest = join()
+  const wall = async () => (await route(new Request(root + '/confessions'))).json()
+  guest.emit('message', JSON.stringify({ confess: 'I miss the canteen.' }))
+  guest.emit('message', JSON.stringify({ confess: 'duplicate' }))
+  assert.deepEqual(await wall(), [])
+  const [pending] = (await (await call('stats')).json()).notes
+  assert.equal(hub.confessions.length, 1)
+  const review = action => JSON.stringify({ id: pending.id, action })
+  assert.equal((await call('note', review('publish'), '', 'https://example.org')).status, 403)
+  await call('note', review('publish'))
+  assert.deepEqual(await wall(), ['I miss the canteen.'])
+  await call('note', review('remove'))
+  assert.deepEqual(await wall(), [])
   assert.deepEqual(guest.packets.find(p => p.admins).admins, [0])
   assert.equal(join({ admin: true }).code, 1008)
   assert.equal(join({ ticket }).code, 4011)
@@ -109,4 +121,31 @@ test('dashboard needs owner approval, rejects wrong origins and expires on logou
   back.close(1000)
   await call('logout', '{}')
   assert.equal((await call('stats')).status, 403)
+})
+
+test('imported aggregates combine with live counts without fabricating sessions or chart points', () => {
+  let t = Date.parse('2026-04-02T23:55:00+05:30')
+  const seed = { since:t-600000, at:t, total:12, returning:2, activeToday:4, peak:3, avg:100,
+    finished:2, visits:15, joins:2, reddit:5, redditJoins:1, solo:3 }
+  const a = analytics(() => t, seed)
+  const first = a.snapshot()
+  assert.equal(first.online, 0)
+  assert.equal(first.activeToday, 4)
+  assert.equal(first.days.at(-1).players, 0)
+  assert.equal(first.avg, 100)
+  const id = randomUUID(), p = {}
+  a.event({kind:'visit', id, device:'Mobile', source:'Reddit'})
+  a.join(p,id)
+  t += 40000
+  a.leave(p)
+  const d = a.snapshot()
+  assert.equal(d.avg, 80)
+  assert.equal(d.peak, 3)
+  assert.equal(d.total, 13)
+  assert.equal(d.activeToday, 5)
+  assert.equal(d.redditJoins, 2)
+  assert.equal(Object.values(d.sources).reduce((a,b)=>a+b), 16)
+  t += 300000
+  assert.equal(a.snapshot().activeToday, 0)
+  assert.equal(analytics(() => t, seed).snapshot().total, 12)
 })
