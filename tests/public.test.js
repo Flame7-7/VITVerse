@@ -128,3 +128,22 @@ test('30 distinct arrival positions and dance spots stay on the platform', () =>
     }
   }
 })
+
+test('combined server serves admin, protects analytics and accepts production metrics', async t => {
+  const server = campusServer()
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const base = 'http://127.0.0.1:' + server.address().port
+  const origin = 'https://vitverse-campus-production.up.railway.app'
+  assert.match(await (await fetch(base + '/chu', { redirect: 'error' })).text(), /Play as admin/)
+  assert.equal((await fetch(base + '/admin/stats')).status, 403)
+  const post = { method: 'POST', body: '{}', headers: { origin } }
+  const login = await fetch(base + '/admin/start', post)
+  assert.match(login.headers.get('set-cookie'), /HttpOnly; Secure/)
+  assert.match((await login.json()).code, /^[A-F0-9]{12}$/)
+  assert.equal((await fetch(base + '/admin/pause', post)).status, 403)
+  const body = JSON.stringify({ id: crypto.randomUUID(), kind: 'visit', device: 'Desktop', source: 'Reddit' })
+  assert.equal((await fetch(base + '/visit', { ...post, body })).status, 200)
+  assert.equal((await fetch(base + '/visit', { ...post, body: 'x'.repeat(241) })).status, 413)
+})

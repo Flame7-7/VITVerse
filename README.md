@@ -12,9 +12,9 @@
 - Press G or open Emotes for Garba, Giddha, Kuthu and Namaste. Stand close to another player and both choose High five or Fist bump to pair up. Moving cancels the gesture.
 - Voice participants see a pulsing mint microphone by the names of audible players. The local audio meter runs in the browser without sending an extra activity message. Muting a player also hides their indicator.
 
-The public game at https://vitverse-campus-interiors.foggypretzel1024.chatgpt.site connects to Railway via wss://vitverse-campus-production.up.railway.app/campus. The website serves the assets. Railway hosts one continuous multiplayer process while the workspace has service allowance. Each room clears when everyone leaves. Keep one replica so public players see the same rooms.
+The Railway homepage serves the game and multiplayer from one Node process. Keep one replica so everyone sees the same rooms.
 
-After server edits run `npm run build:railway` and deploy the generated railway-build.ts to the existing Railway function. The function uses the shared campusHub.js logic with Bun WebSockets. If the Site domain changes, update the origin in railway.js and src/main.js together. If the service domain changes, update the WebSocket address in src/main.js and rebuild the website. The terminal kick command below applies only to the Node.js edition.
+Push tested changes to main for the Railway Docker build. The existing Sites URL redirects Reddit visitors to Railway.
 
 ## Dedicated public server
 
@@ -188,11 +188,11 @@ Open /chu on the game site or multiplayer host. The original /admin route still 
 
 Stats, reports, and logins live only in memory. Export snapshots before restarting. Time buckets use India time. Visit IDs are random per browser in local storage and the server remembers up to 50,000 IDs. Page opens within five seconds count once. Returning means visiting or joining on a later date. Public joins include reconnects. Activity counters track starts. Area counters sample every ten seconds. Client traffic and error events are best-effort and may include bots. The dashboard retains the latest 100 reports, with reported nickname, campus, reason and time. It keeps no chat text or voice recording. Removal ends that session only.
 
-Use ?utm_source=reddit on campaign links. The local Node server is for gameplay testing. Production telemetry is enabled only on the published site. Rebuild with npm run build and npm run build:railway before deploying.
+Use ?utm_source=reddit on campaign links. The local Node server is for gameplay testing. Production telemetry is enabled only on the published site. The Docker build runs npm run build.
 
 ### Railway hosting
 
-The canonical game URL is https://vitverse-campus-production.up.railway.app/ and the dashboard is at /chu. Railway serves the public game files from the existing Sites publication. Keep that publication active for assets and old links. The old homepage forwards visitors with their query string and campus fragment. Build with npm run build and npm run build:railway, then publish dist and update the Railway function from railway-build.ts.
+The canonical game URL is https://vitverse-campus-production.up.railway.app/ and the dashboard is at /chu. Railway builds the root Dockerfile from main. The Node server serves dist, multiplayer, analytics and the owner dashboard together. Run npm ci, npm run build and npm start locally. Keep the old Sites publication active for Reddit links. Its homepage forwards visitors with their query string and campus fragment. The Bun function build is retained for rollback only.
 
 ### Campus controls
 

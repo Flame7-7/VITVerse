@@ -4,6 +4,31 @@ import { pathToFileURL } from 'node:url'
 import { WebSocketServer } from 'ws'
 import { CAPACITY, MAX_CAMPUS } from './src/protocol.js'
 import { createCampusHub } from './campusHub.js'
+import { analytics } from './admin/stats.js'
+import { dashboard } from './admin/access.js'
+
+const origin = 'https://vitverse-campus-production.up.railway.app'
+async function adminRequest(req, res, route) {
+  try {
+    const chunks = []
+    if (req.method === 'POST') {
+      const length = Number(req.headers['content-length'])
+      if (!Number.isInteger(length) || length < 0 || length > 240)
+        return res.writeHead(413).end()
+      for await (const chunk of req) chunks.push(chunk)
+    }
+    const response = await route(new Request(origin + req.url, {
+      method: req.method, headers: req.headers,
+      body: chunks.length ? Buffer.concat(chunks) : undefined,
+    }))
+    res.writeHead(response.status, Object.fromEntries(response.headers))
+    res.end(Buffer.from(await response.arrayBuffer()))
+  } catch {
+    if (!res.headersSent) res.writeHead(400)
+    res.end()
+  }
+}
+
 const types = {
   html: 'text/html; charset=utf-8',
   js: 'text/javascript',
@@ -14,10 +39,14 @@ const types = {
 }
 export function campusServer({ dedicated = true } = {}) {
   const files = new Map()
+  const stats = dedicated && analytics()
+  const hub = dedicated && createCampusHub(stats)
+  const route = dedicated && dashboard(stats, hub.kickPlayer,
+    readFileSync(new URL('./admin/index.html', import.meta.url), 'utf8'), origin, undefined, hub)
   const server = createServer((req, res) => {
     const name = req.url.split('?')[0].slice(1) || 'index.html'
-    if (name === 'chu' || name === 'chu/')
-      return res.writeHead(302, { Location: 'https://vitverse-campus-production.up.railway.app/chu' }).end()
+    if (route && (name === 'chu' || name === 'chu/' || name === 'visit' || name === 'admin' || name.startsWith('admin/')))
+      return adminRequest(req, res, route)
     if (name === 'healthz') return res.end('ok')
     if (!/^[\w-]+\.(html|js|jpg|wav|hdr|txt)$/.test(name) || !['GET', 'HEAD'].includes(req.method))
       return res.writeHead(404).end()
@@ -52,7 +81,6 @@ export function campusServer({ dedicated = true } = {}) {
   })
   if (!dedicated) return server
   const io = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false })
-  const hub = createCampusHub()
   io.on('connection', hub.connect)
   server.on('upgrade', (req, socket, head) => {
     if (
