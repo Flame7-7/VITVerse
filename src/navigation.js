@@ -31,7 +31,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
     const tiered = b.name === 'AB2' && index === 3
     const x = index < 0 ? 0 : index % 2 === 0 ? -16.5 : 16.5
     const z = index < 0 ? 11 : index < 2 ? -2.16 : tiered ? 1.9 : 14.84
-    if (b.kind === 'residence' && index >= 0 && b.rooms[index] !== 'reading') {
+    if ((b.kind === 'residence' || b.lower) && index >= 0 && b.rooms[index] !== 'reading') {
       // Start just inside the door, looking down the central aisle.
       const side = Math.sign(x)
       p.set(b.x + side * 10.7, 0, b.z + (index < 2 ? -8.5 : 8.5))
@@ -45,7 +45,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
   function leaveBuilding() {
     stopTour()
     if (!view.inside) return
-    let b = view.inside
+    let b = view.inside.lower || view.inside
     if (b.personal) return b.leave()
     view.inside = null
     view.firstPerson = false
@@ -83,18 +83,36 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       () => enterBuilding(b),
       $('rooms'),
     )
-    b.rooms.forEach((k, i) => btn(roomNames[k] + ' · ' + (i + 1), () => enterBuilding(b, i), $('rooms')))
+    b.rooms.forEach((k, i) => btn(roomNames[k] + ' · ' + (b.lower ? 101 + i : i + 1), () => enterBuilding(b, i), $('rooms')))
+    if (b.upper || b.lower)
+      btn(b.upper ? 'Floor 1 · Bedrooms' : 'Ground floor', () => enterBuilding(b.upper || b.lower))
     btn('Exit to campus', leaveBuilding).className = 'primary'
   }
   $('indoors').onclick = directory
   $('exit').onclick = leaveBuilding
   $('viewMode').onclick = () => (view.firstPerson = !view.firstPerson)
   $('enter').onclick = () => {
-    if (view.inside) leaveBuilding()
+    if (view.inside?.lower) enterBuilding(view.inside.lower)
+    else if (view.inside) leaveBuilding()
     else if (nearDoor) enterBuilding(nearDoor)
   }
   function updateDoors() {
     let label = ''
+    const walking = view.walking && !view.flying && !view.ride && !dlg.open && tourIndex < 0
+    const floor = view.inside
+    if (walking && (floor?.upper || floor?.lower || floor?.kind === 'cafe')) {
+      const x = p.x - floor.x, z = p.z - floor.z
+      const lift = Math.abs(x) < 1.8 && z < -14
+      const stairs = (floor.lower || floor.kind === 'residence') && Math.abs(x-6.31)<1.8 && z < -14 && p.y > 1
+      const exit = Math.abs(x) < 2.6 && z > 15 && p.y < 1.6
+      if ((floor.upper || floor.lower) && ((lift || stairs) && view.vz < 0 || exit && floor.lower && view.vz > 0)) {
+        const next = floor.upper || floor.lower
+        enterBuilding(next)
+        p.set(next.x, 0, next.z - 10)
+        resetView(pi)
+        note(next.name + (next.upper ? ' · Ground floor' : ' · Rooms 101–104'))
+      } else if (exit && view.vz > 0) leaveBuilding()
+    }
     if (!view.inside) {
       let distance = 9.5
       nearDoor = null
@@ -107,13 +125,22 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
           nearDoor = b
         }
       }
-      if (nearDoor && p.y < 1.6) label = 'Enter ' + nearDoor.name
+      if (nearDoor && p.y < 1.6) {
+        const b = nearDoor
+        const auto = b.upper || b.kind === 'cafe'
+        const inward = view.vx * sin(b.a) + view.vz * cos(b.a) < -.1
+        if (auto && walking && inward && distance < 3.1) {
+          enterBuilding(b)
+          nearDoor = null
+          if (b.upper) note('Walk to the lift ahead for Floor 1')
+        } else label = (auto ? 'Walk in · ' : 'Enter ') + b.name
+      }
     } else if (
       p.y < 1.6 &&
       Math.abs(p.x - view.inside.x) < 3.7 &&
       p.z - view.inside.z > (view.inside.personal ? 3 : 13)
     )
-      label = 'Exit to campus'
+      label = view.inside.lower ? 'Ground floor' : 'Exit to campus'
     $('enter').hidden = !label || tourIndex >= 0
     $('enter').textContent = label + '  [E]'
     $('indoors').hidden = !view.inside

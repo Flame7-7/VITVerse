@@ -62,3 +62,25 @@ test('G1 has its own layout and the other hostels keep theirs', () => {
   for (const b of building.buildings.filter((b) => b.kind === 'court'))
     assert.deepEqual(b.rooms, ['sleep', 'living', 'reading', 'sleep'])
 })
+
+test('each hostel has a reachable lift and four open upstairs bedrooms', () => {
+  const hostels = building.buildings.filter(b => b.name.startsWith('Hostel '))
+  assert.equal(hostels.length, 10)
+  for (const b of hostels) {
+    if (!b.built) building.constructFloor(b)
+    const p = { x: b.x, y: 0, z: b.z + 11 }
+    walk(b.walls, p, 0, -1, 295)
+    assert.ok(p.z < b.z - 14, b.name)
+    const floor = b.upper
+    assert.equal(floor.lower, b)
+    building.constructFloor(floor)
+    for (const [index, kind] of floor.rooms.entries()) {
+      const side = index % 2 ? 1 : -1
+      const q = { x: floor.x, y: 0, z: floor.z + (index < 2 ? -8.5 : 8.5) }
+      walk(floor.walls, q, side, 0, 145)
+      assert.ok(side * (q.x - floor.x) > 12, b.name + ' ' + kind)
+      walk(floor.walls, q, -side, 0, 145)
+      assert.ok(Math.abs(q.x - floor.x) < 1)
+    }
+  }
+})

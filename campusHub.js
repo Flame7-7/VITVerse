@@ -25,6 +25,15 @@ export function createCampusHub(stats) {
   const rooms = new Map()
   let paused = false
   const tickets = new Map()
+  const confessions = []
+  function moderateNote(id, action) {
+    const index = confessions.findIndex(n => n.id === id)
+    if (index < 0) return false
+    if (action === 'remove') confessions.splice(index, 1)
+    else if (action === 'publish') confessions[index].published = true
+    else return false
+    return true
+  }
   function issue(ticket, active, expires) {
     for (const [key, grant] of tickets)
       if (grant.expires <= Date.now() || !grant.active()) tickets.delete(key)
@@ -102,6 +111,16 @@ export function createCampusHub(stats) {
   function route(p, data) {
     const { room, id } = p
     const now = performance.now()
+    if (typeof data.confess === 'string' && Object.keys(data).length === 1) {
+      const text = data.confess.trim().replace(/\s+/g, ' ')
+      if (now < p.nextNote || confessions.length >= 80)
+        return send(p.ws, { noteResult: 'Please try again later.' })
+      if (!text || text.length > 160 || /@|https?:|www\.|(?:\d[ .-]*){7}/i.test(text))
+        return send(p.ws, { noteResult: 'Use 1–160 characters without handles, links or phone numbers.' })
+      p.nextNote = now + 60000
+      confessions.unshift({ id: randomUUID(), text, published: false })
+      return send(p.ws, { noteResult: 'Sent for admin review.' })
+    }
     if (Object.keys(data).length === 1 && typeof data.pause === 'boolean') {
       if (now >= room.nextPause && p.onStage && now - p.last < 1000) {
         room.music.set(room.music.track, room.music.time(), !data.pause)
@@ -285,5 +304,5 @@ export function createCampusHub(stats) {
     p.ws.close(4001)
     return true
   }
-  return { issue, setPaused, get paused() { return paused }, connect, kickPlayer, stop: () => clearInterval(tick) }
+  return { confessions, moderateNote, issue, setPaused, get paused() { return paused }, connect, kickPlayer, stop: () => clearInterval(tick) }
 }

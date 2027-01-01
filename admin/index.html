@@ -291,6 +291,11 @@
         </div>
         <p id="feedback" role="status"></p>
       </section>
+      <details>
+        <summary id="noteCount">Campus confessions</summary>
+        <p>Publish only notes without names, personal details or targeted claims. Remove notes to free space.</p>
+        <div id="notes"></div>
+      </details>
       <p id="stamp"></p>
       <div class="grid" id="tiles"></div>
       <section>
@@ -506,6 +511,21 @@
         $('campusState').textContent = data.paused ? 'Campus closed for maintenance' : 'Campus online'
         $('maintenance').textContent = data.paused ? 'Reopen campus' : 'Pause for maintenance'
         $('launch').disabled = data.paused
+        $('noteCount').textContent = 'Campus confessions · ' + data.notes.filter(n => !n.published).length + ' pending'
+        $('notes').replaceChildren()
+        for (const n of data.notes) {
+          const row = el('section', '', $('notes'))
+          el('small', n.published ? 'Public' : 'Pending', row)
+          el('p', n.text, row).style.overflowWrap = 'anywhere'
+          for (const action of n.published ? ['remove'] : ['publish','remove']) {
+            el('button', action === 'publish' ? 'Publish' : 'Remove', row).onclick = async () => {
+              try {
+                if (!(await post('note', { id: n.id, action })).ok) throw Error()
+                await load()
+              } catch { $('feedback').textContent = 'Review failed. Refresh and try again.' }
+            }
+          }
+        }
         waiting = 0
         $('msg').textContent = ''
         $('login').hidden = true

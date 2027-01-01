@@ -41,8 +41,11 @@ export function g1Room({ box, solid, frame, post, bench, table }, kind) {
     for (let j = -4; j <= 4; j++)
       for (let i = -2; i <= 2; i++) post(x + 0.51 * i, 1.224, z + 0.53 * j, 0.137, 0.012, 0xd7979f)
     for (const k of sides) box(x, 0.79, z + 2.69 * k, 2.92, 1.58, 0.13, oak)
+    box(x, 1.33, z-1.93, 2.06, .24, .96, 0xffeedc)
+    for (const dz of [1.33,1.53]) box(x,1.25,z+dz,2.84,.04,.08,0xf7c985)
     solid(x, z, 2.95, 5.53, 1.58)
   }
+  // Personal details stay on the furniture so the walking aisle remains clear.
   function wardrobe() {
     box(0, 2.61, 0, 2.72, 5.21, 1.46, walnut)
     for (const k of sides) {
@@ -58,6 +61,10 @@ export function g1Room({ box, solid, frame, post, bench, table }, kind) {
     box(0, 0.66, -0.65, 2.96, 1.23, 0.1, oak)
     for (const k of sides) box(k * 1.45, 0.63, 0, 0.12, 1.26, 1.51, oak)
     solid(0, 0, 3.08, 1.52, 1.38)
+    for (let i=0;i<3;i++) box(-.88,1.43+i*.12,0,.8,.1,.63,[0x285761,0xdf9254,0x603148][i])
+    post(1.08,1.72,-.28,.08,.72,steel)
+    post(1.08,2.09,-.28,.45,.28,0xe8a151)
+    box(.12,1.41,.24,.91,.04,.62,0xfff4cc)
     if (overhead) {
       // Wall cupboard and two open shelves above the writing surface.
       box(0, 3.96, -0.65, 3.03, 1.53, 0.12, walnut)
@@ -129,8 +136,7 @@ export function g1Room({ box, solid, frame, post, bench, table }, kind) {
   }
 }
 
-// Only the lobby landing is modelled. The tour does not establish an
-// upper-floor layout, so the lift doors remain closed.
+// The lift and staircase share the floor transition in navigation.js.
 export function g1Lobby({ box, solid, post, frame }) {
   const dark = 0x37272a
   box(0, 6.13, 0, 18, 0.32, 34, white)

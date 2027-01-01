@@ -54,7 +54,7 @@ These views use five player-supplied campus photos as references. Heights, dista
 
 ## Track-facing boys’ hostel
 
-Choose **Boys’ hostels** on the map and walk forward through the arcade. Press **E** near the double doors across the courtyard to enter the existing room layout. The upper galleries are scenery. The exterior follows [DCOOP Architects’ walkthrough](https://www.youtube.com/watch?v=Hj1UWNY9LMc) at 0:28, 0:47, 0:57 and 3:32. Block 5 is the game's existing designation. Dimensions, floor count and the interior transition are approximate.
+Choose **Boys’ hostels** on the map and walk forward through the arcade. Walk toward the double doors across the courtyard. The lift at the far end leads to four bedrooms on Floor 1. The exterior follows [DCOOP Architects’ walkthrough](https://www.youtube.com/watch?v=Hj1UWNY9LMc) at 0:28, 0:47, 0:57 and 3:32. Block 5 is the game's existing designation. Dimensions, floor count and the interior transition are approximate.
 
 Uploading only **dist** to static hosting enables the older browser-hosted mode. Use the full server project for dedicated matchmaking.
 
@@ -76,7 +76,7 @@ The overall depth, nine roof bays per bank and spacing of the tables are estimat
 
 ## Girls’ Block 1
 
-Choose **Map → Girls’ hostels** and walk straight through the open black gate. Press **E** when **Enter Hostel G1** appears. Use **Menu → Rooms** or the open doorways to visit the single room, Indoor Games, the library and the triple room.
+Choose **Map → Girls’ hostels** and walk straight through the open black gate. Walk straight into the lobby. Continue to the lift or climb the rear stairs for Floor 1. Use **Menu → Rooms** or the open doorways to visit the single room, Indoor Games, the library and the triple room.
 
 The road view follows photo 6 by Kaushal Gangwar and Pranjali Tripathi’s [Block 1 tour](https://www.youtube.com/watch?v=jmyGj1rhRFg&t=26s). The tour shows the finished top storey, [entrance](https://www.youtube.com/watch?v=jmyGj1rhRFg&t=55s), [lobby](https://www.youtube.com/watch?v=jmyGj1rhRFg&t=201s), [Indoor Games](https://www.youtube.com/watch?v=jmyGj1rhRFg&t=435s) and [bedrooms](https://www.youtube.com/watch?v=jmyGj1rhRFg&t=556s).
 
@@ -201,3 +201,9 @@ After approval, choose **Play as admin** and join a public campus within two min
 **Pause for maintenance** disconnects everyone on the public multiplayer server and blocks joins. **Reopen campus** allows new joins. Players must reconnect. The pause is held in server memory and clears on restart. Solo play stays available.
 
 Drag the lower-right corner of chat or focus it and press arrow keys. Double-click the corner to reset the saved size.
+
+### Walk-in hostels and confessions
+
+Walk toward a hostel or café entrance on foot. The threshold transfers you into its interior. Walk to the far lift to switch floors or return through the lobby exit. E and the Rooms menu remain optional shortcuts. Floor 1 is an approximate layout shared across blocks with separate multiplayer positions. Run node tests/walkIn.js in Chrome to check the walk-in routes.
+
+Use Menu → Confessions to read public notes or submit one while online. An owner reviews submissions at /chu before publication. The server holds at most 80 notes in memory and clears them on restart. Names and player IDs are omitted from the notes. The board is shared across campuses.
