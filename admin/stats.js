@@ -18,8 +18,9 @@ function zone(p) {
   if (x > 30 && x < 156 && z > 60 && z < 175) return 'AB1'
   return 'Other areas'
 }
-export function analytics(now = Date.now) {
-  const since = now(),
+export function analytics(now = Date.now, baseline = null) {
+  const liveSince = now()
+  const since = baseline?.since ?? liveSince,
     people = new Map(),
     active = new Map(),
     hours = new Map(),
@@ -40,6 +41,16 @@ export function analytics(now = Date.now) {
     maxLag = 0,
     solo = 0,
     redditJoins = 0
+  if (baseline) {
+    const fields = ['since','at','total','returning','activeToday','peak','avg','finished','visits','joins','reddit','redditJoins','solo']
+    if (!fields.every(key => Number.isSafeInteger(baseline[key]) && baseline[key] >= 0) ||
+        baseline.reddit > baseline.visits || baseline.at < baseline.since)
+      throw new Error('Invalid analytics baseline')
+    ;({ peak, finished, total, returning, joins, solo, redditJoins } = baseline)
+    duration = baseline.avg * finished * 1000
+    sources.Reddit = baseline.reddit
+    sources['Other imported visits'] = baseline.visits - baseline.reddit
+  }
   function bucket(map, k, n) {
     if (!map.has(k)) {
       map.set(k, { slot: k, visits: 0, joins: 0, peak: 0, players: 0 })
@@ -121,7 +132,7 @@ export function analytics(now = Date.now) {
       duration += now() - p.joined
     }
   }
-  let lastSample = since
+  let lastSample = liveSince
   function tick(dt) {
     const t = now()
     if (dt > 200) missed++
@@ -170,6 +181,9 @@ export function analytics(now = Date.now) {
       )
     return {
       since,
+      liveSince,
+      importedAt: baseline?.at ?? null,
+      activeToday: days.get(day(t)).players + (baseline && day(t) === day(baseline.at) ? baseline.activeToday : 0),
       now: t,
       online: active.size,
       peak,

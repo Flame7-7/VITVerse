@@ -122,3 +122,30 @@ test('dashboard needs owner approval, rejects wrong origins and expires on logou
   await call('logout', '{}')
   assert.equal((await call('stats')).status, 403)
 })
+
+test('imported aggregates combine with live counts without fabricating sessions or chart points', () => {
+  let t = Date.parse('2026-04-02T23:55:00+05:30')
+  const seed = { since:t-600000, at:t, total:12, returning:2, activeToday:4, peak:3, avg:100,
+    finished:2, visits:15, joins:2, reddit:5, redditJoins:1, solo:3 }
+  const a = analytics(() => t, seed)
+  const first = a.snapshot()
+  assert.equal(first.online, 0)
+  assert.equal(first.activeToday, 4)
+  assert.equal(first.days.at(-1).players, 0)
+  assert.equal(first.avg, 100)
+  const id = randomUUID(), p = {}
+  a.event({kind:'visit', id, device:'Mobile', source:'Reddit'})
+  a.join(p,id)
+  t += 40000
+  a.leave(p)
+  const d = a.snapshot()
+  assert.equal(d.avg, 80)
+  assert.equal(d.peak, 3)
+  assert.equal(d.total, 13)
+  assert.equal(d.activeToday, 5)
+  assert.equal(d.redditJoins, 2)
+  assert.equal(Object.values(d.sources).reduce((a,b)=>a+b), 16)
+  t += 300000
+  assert.equal(a.snapshot().activeToday, 0)
+  assert.equal(analytics(() => t, seed).snapshot().total, 12)
+})

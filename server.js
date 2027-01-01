@@ -39,7 +39,7 @@ const types = {
 }
 export function campusServer({ dedicated = true } = {}) {
   const files = new Map()
-  const stats = dedicated && analytics()
+  const stats = dedicated && analytics(Date.now, JSON.parse(process.env.VITVERSE_BASELINE || 'null'))
   const hub = dedicated && createCampusHub(stats)
   const route = dedicated && dashboard(stats, hub.kickPlayer,
     readFileSync(new URL('./admin/index.html', import.meta.url), 'utf8'), origin, undefined, hub)
