@@ -192,7 +192,7 @@ Use ?utm_source=reddit on campaign links. The local Node server is for gameplay 
 
 ### Railway hosting
 
-The canonical game URL is https://vitverse-campus-production.up.railway.app/ and the dashboard is at /chu. Railway builds the root Dockerfile from main. The Node server serves dist, multiplayer, analytics and the owner dashboard together. Run npm ci, npm run build and npm start locally. Keep the old Sites publication active for Reddit links. Its homepage forwards visitors with their query string and campus fragment. The Bun function build is retained for rollback only.
+The canonical game URL is https://vitverse-campus-production.up.railway.app/ and the dashboard is at /chu. Railway builds the root Dockerfile from main. The production service settings specify node server.js and a /healthz check with a 90-second timeout. The Node server serves dist, multiplayer, analytics and the owner dashboard together. Run npm ci, npm run build and npm start locally. Keep the old Sites publication active for Reddit links. Its homepage forwards visitors with their query string and campus fragment. The Bun function build is retained for rollback only.
 
 ### Campus controls
 
