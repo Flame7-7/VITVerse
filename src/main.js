@@ -1,3 +1,4 @@
+import { metric } from './metrics.js'
 import { publicNetwork } from './publicNetwork.js'
 import { spawnOffset } from './capacity.js'
 import { createBall } from './ball.js'
@@ -21,6 +22,9 @@ import { walkingStudents } from './students.js'
 import { campusAudio } from './ambience.js'
 
 import { campusLife } from './campusLife.js'
+metric('visit')
+let readyForStats = false
+window.addEventListener('error', () => metric(readyForStats ? 'Runtime' : 'Startup'))
 let finishLoading = startLoading()
 const world = createWorld()
 const avatar = createAvatarFactory(world)
@@ -161,6 +165,7 @@ function draw(now) {
   sounds(action, view.inside, inClub, world.covered(me.position))
   world.render(me.position, view.inside)
   if (finishLoading && finishLoading()) {
+    readyForStats = true
     finishLoading = null
     if (!navigation.touring) rooms.open()
   }

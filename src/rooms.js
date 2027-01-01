@@ -1,3 +1,4 @@
+import { metric } from './metrics.js'
 import { CAPACITY, requestedCampus, validName } from './protocol.js'
 
 export function createRooms(ui, net, chat, voice) {
@@ -62,6 +63,29 @@ export function createRooms(ui, net, chat, voice) {
           },
           actions,
         )
+        if (net.report)
+          btn(
+            'Report',
+            () => {
+              const panel = document.createElement('div')
+              panel.textContent = 'Choose the closest reason'
+              ;['Harassment', 'Spam', 'Unsafe behaviour', 'Cheating'].forEach((reason, i) =>
+                btn(
+                  reason,
+                  () => {
+                    if (net.players.get(id)?.name !== player.name) return showPlayers()
+                    if (net.report(id, i)) {
+                      panel.textContent = 'Report sent for review.'
+                    } else panel.textContent = 'Wait a few seconds before reporting again.'
+                  },
+                  panel,
+                ),
+              )
+              btn('Cancel', showPlayers, panel)
+              actions.replaceChildren(panel)
+            },
+            actions,
+          )
         if (net.host) {
           const kick = btn(
             'Kick',
@@ -127,7 +151,7 @@ export function createRooms(ui, net, chat, voice) {
       target ? 'Public campus ' + target : 'Welcome to campus',
       `<form class="roomPane" id="joinForm"><p>Explore VIT Bhopal with up to ${CAPACITY} players or take a solo walk.</p>` +
         '<label for="nickname">Nickname</label><input id="nickname" required autocomplete="off" maxlength="18" spellcheck="false">' +
-        '<small>Use a nickname and keep personal details out of chat. ' +
+        '<small>Keep personal details private. We count visits and returns with a random browser ID. ' +
         (net.dedicated
           ? 'Optional voice calls can reveal your IP address to other voice participants.'
           : 'Peer-to-peer connections can reveal IP addresses to connected players.') +
@@ -140,6 +164,7 @@ export function createRooms(ui, net, chat, voice) {
     $('nickname').setAttribute('aria-label', 'Nickname')
     $('roomError').textContent = error
     $('solo').onclick = () => {
+      metric('solo')
       clearLink()
       dlg.close()
     }

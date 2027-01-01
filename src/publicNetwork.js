@@ -1,3 +1,4 @@
+import { visitor, metric } from './metrics.js'
 import Peer from 'peerjs'
 import {
   MAX_CAMPUS,
@@ -109,7 +110,7 @@ export function publicNetwork(serverURL) {
     const ws = (socket = new WebSocket(serverURL || url))
     deadline = setTimeout(() => leave('Campus connection timed out.'), 12000)
     ws.onopen = () => {
-      if (ws === socket) write({ hello: name, target: target || 0 })
+      if (ws === socket) write({ hello: name, target: target || 0, ...(visitor ? { browser: visitor } : {}) })
     }
     ws.onmessage = (e) => {
       if (ws !== socket || typeof e.data !== 'string' || e.data.length > 65536) return
@@ -122,6 +123,7 @@ export function publicNetwork(serverURL) {
       receive(raw)
     }
     ws.onclose = (e) => {
+      if (ws === socket && e.code === 1006) metric('Connection')
       if (ws === socket)
         leave(
           e.code === 4003
@@ -156,6 +158,7 @@ export function publicNetwork(serverURL) {
   }
   return {
     dedicated: true,
+    report: (id, reason) => limit('report', performance.now()) && write({ report: [id, reason] }),
     join,
     leave,
     start(callbacks) {

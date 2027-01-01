@@ -21,7 +21,7 @@ function send(socket, data) {
   if (socket.bufferedAmount > 262144) return socket.terminate()
   socket.send(typeof data === 'string' ? data : JSON.stringify(data))
 }
-export function createCampusHub() {
+export function createCampusHub(stats) {
   const rooms = new Map()
   const cup = standings()
   function population() {
@@ -47,7 +47,7 @@ export function createCampusHub() {
       send(p.ws, { boards: room.boards })
     }
   }
-  function join(ws, name, target) {
+  function join(ws, name, target, browser) {
     let n = target || 1
     if (target && !rooms.has(n) && n !== 1) return ws.close(4004)
     if (!target) while (rooms.get(n)?.people.size === CAPACITY) n++
@@ -76,6 +76,7 @@ export function createCampusHub() {
       allow: createLimiter(),
     }
     room.people.set(id, p)
+    stats?.join(p, browser)
     room.nextFull = 0
     send(ws, { campus: n, endpoint: p.address })
     roster(room)
@@ -90,6 +91,10 @@ export function createCampusHub() {
         room.music.set(room.music.track, room.music.time(), !data.pause)
         room.nextPause = now + 300
       }
+      return
+    }
+    if (Array.isArray(data.report) && data.report.length === 2 && Object.keys(data).length === 1) {
+      if (p.allow('report', now)) stats?.report(p, room.people.get(data.report[0]), data.report[1])
       return
     }
     const msg = decodeMessage(data)
@@ -120,7 +125,15 @@ export function createCampusHub() {
         }
         break
       case 'order':
-        if (apply(room.boards, id, msg.order)) broadcast(room, { boards: room.boards })
+        {
+          const index = msg.order[0],
+            before = room.boards[index].started
+          if (apply(room.boards, id, msg.order)) {
+            if (room.boards[index].started && (!before || msg.order[2] === 'again'))
+              stats?.activity(['Tic-tac-toe', 'Ludo', 'Chess'][index])
+            broadcast(room, { boards: room.boards })
+          }
+        }
         break
       case 'shot':
         if (now - p.last < 500 && strike(room.ball, p.state.pos, msg.yaw)) room.life.kick(id)
@@ -156,7 +169,12 @@ export function createCampusHub() {
       if (!data || Object.getPrototypeOf(data) !== Object.prototype) return ws.close(1008)
       if (!p) {
         if (
-          Object.keys(data).length !== 2 ||
+          !(
+            Object.keys(data).length === 2 ||
+            (Object.keys(data).length === 3 &&
+              typeof data.browser === 'string' &&
+              /^[a-f0-9-]{36}$/.test(data.browser))
+          ) ||
           !validName(data.hello) ||
           !Number.isInteger(data.target) ||
           data.target < 0 ||
@@ -164,13 +182,14 @@ export function createCampusHub() {
         )
           return ws.close(1008)
         clearTimeout(timer)
-        p = join(ws, data.hello, data.target)
+        p = join(ws, data.hello, data.target, data.browser)
       } else route(p, data)
     })
     ws.on('close', () => {
       clearTimeout(timer)
       if (!p) return
       const { room, id } = p
+      stats?.leave(p)
       room.people.delete(id)
       for (const i of room.boards.keys()) apply(room.boards, id, [i, 0, 'leave', 0])
       if (!room.people.size) rooms.delete(p.number)
@@ -186,12 +205,18 @@ export function createCampusHub() {
   const tick = setInterval(() => {
     const now = performance.now(),
       dt = Math.min((now - last) / 1000, 0.15)
+    stats?.tick(now - last)
     last = now
     for (const room of rooms.values()) {
       const { ball: b, music } = room
       for (let i = 0; i < 3; i++) advanceBall(b, dt / 3)
       if (now >= room.nextLife) {
         const activities = room.life.tick((id) => room.people.get(id)?.state, b.scores[0] + b.scores[1])
+        const flags = [activities[3][0] > 0, activities[4][2].length > 0, activities[5][1] > 0]
+        flags.forEach((active, i) => {
+          if (active && !room.liveEvents?.[i]) stats?.activity(['Hide & seek', 'Group moves', 'Festivals'][i])
+        })
+        room.liveEvents = flags
         broadcast(room, { activities })
         room.nextLife = now + 200
       }

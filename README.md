@@ -182,3 +182,10 @@ Serve `dist/` over HTTP on localhost for testing or HTTPS for remote play. Keep 
 - `npm run test:capacity` runs 31 network clients in Chrome without rendering 31 scenes. It checks the 30-player limit, relayed outfits and poses, audio from one guest reaching 29 listeners and overflow into a second public campus.
 
 The browser checks require Google Chrome and internet access. Build first to refresh the playable bundle.
+
+## Owner dashboard
+The Railway deployment serves /admin on the multiplayer host. Get a code, open Approve dashboard in GitHub Actions on main, paste only your own code, and return to the page. Codes expire after ten minutes. A successful GitHub identity check grants that browser twelve hours of access, or until sign-out or restart. The workflow requires the original repository and owner numeric IDs. No repository secret or personal access token is needed.
+
+Stats, reports, and logins live only in memory. Export snapshots before restarting. Time buckets use India time. Visit IDs are random per browser in local storage and the server remembers up to 50,000 IDs. Page opens within five seconds count once. Returning means visiting or joining on a later date. Public joins include reconnects. Activity counters track starts. Area counters sample every ten seconds. Client traffic and error events are best-effort and may include bots. The dashboard retains the latest 100 reports, with reported nickname, campus, reason and time. It keeps no chat text or voice recording. Removal ends that session only.
+
+Use ?utm_source=reddit on campaign links. The local Node server is for gameplay testing. Production telemetry is enabled only on the published site. Rebuild with npm run build and npm run build:railway before deploying.

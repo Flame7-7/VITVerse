@@ -6,14 +6,15 @@
     "test:public": "node --test tests/public.test.js",
     "test:public-browser": "node tests/browser.js --public",
     "build": "esbuild src/main.js --bundle --minify --outfile=dist/game.js",
-    "test": "node --test tests/chess.test.js tests/life.test.js tests/protocol.test.js tests/rooms.test.js tests/voice.test.js tests/movement.test.js tests/avatar.test.js tests/stage.test.js tests/boards.test.js tests/ab2.test.js tests/g1.test.js tests/mayuri.test.js tests/approach.test.js tests/boysHostel.test.js",
+    "test": "node --test tests/admin.test.js tests/chess.test.js tests/life.test.js tests/protocol.test.js tests/rooms.test.js tests/voice.test.js tests/movement.test.js tests/avatar.test.js tests/stage.test.js tests/boards.test.js tests/ab2.test.js tests/g1.test.js tests/mayuri.test.js tests/approach.test.js tests/boysHostel.test.js",
     "test:browser": "node tests/browser.js",
     "test:capacity": "node tests/capacity.js",
-    "build:railway": "esbuild railway.js --bundle --platform=node --format=esm --minify --outfile=railway-build.ts"
+    "build:railway": "esbuild railway.js --bundle --platform=node --format=esm --minify --loader:.html=text --outfile=railway-build.ts"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
     "esbuild": "0.28.2",
+    "jose": "^6.3.1",
     "peerjs": "1.5.5",
     "three": "0.160.1",
     "ws": "8.23.4"

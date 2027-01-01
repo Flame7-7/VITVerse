@@ -225,6 +225,7 @@ export function createLimiter() {
       shot: 250,
       state: 25,
       chat: 700,
+      report: 3000,
       voice: 0,
       order: 0,
       song: 1000,

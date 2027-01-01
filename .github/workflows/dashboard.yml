@@ -1,0 +1,32 @@
+name: Approve dashboard
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: Code from your own VITVerse dashboard
+        type: string
+        required: true
+permissions:
+  id-token: write
+jobs:
+  approve:
+    if: github.actor_id == '181438137' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Approve this browser for 12 hours
+        env:
+          CODE: ${{ inputs.code }}
+        run: |
+          node --input-type=module <<'NODE'
+          const code = process.env.CODE.trim().toUpperCase()
+          if (!/^[A-F0-9]{12}$/.test(code)) throw Error('Copy your current dashboard code.')
+          const root = 'https://vitverse-campus-production.up.railway.app'
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL)
+          url.searchParams.set('audience', root + '/admin/' + code)
+          const auth = await fetch(url,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}})
+          if(!auth.ok) throw Error('GitHub identity unavailable')
+          const {value} = await auth.json()
+          const response = await fetch(root+'/admin/approve',{method:'POST',headers:{Authorization:'Bearer '+value},body:code,redirect:'error'})
+          if(!response.ok) throw Error('Code expired or access denied. Request a new code.')
+          NODE

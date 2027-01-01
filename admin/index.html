@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    VITVerse · Campus analytics
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f1f5f4;
+      color: #142836;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      background: #102738;
+      color: #fff;
+    }
+    main,
+    header div {
+      width: min(1140px, 92%);
+      margin: auto;
+    }
+    header div,
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header div {
+      height: 70px;
+    }
+    header b {
+      font-size: 23px;
+      font-weight: 1000;
+      letter-spacing: -1px;
+      font-style: italic;
+    }
+    header span {
+      color: #bcf76d;
+    }
+    header small {
+      color: #c3d0d6;
+      border-left: 1px solid #587080;
+      padding-left: 15px;
+      margin-left: 6px;
+    }
+    button,
+    a,
+    select {
+      cursor: pointer;
+      font: inherit;
+      font-weight: 650;
+      color: #113446;
+      background: #e5f1ee;
+      border: 0;
+      padding: 10px 15px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    button:hover,
+    a:hover {
+      filter: brightness(0.95);
+    }
+    .go,
+    a {
+      background: #bcf76d;
+    }
+    #out {
+      margin-left: auto;
+      color: white;
+      background: #294456;
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      letter-spacing: -1.3px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 12px;
+    }
+    p,
+    small {
+      color: #546b76;
+    }
+    p {
+      margin: 6px 0 16px;
+    }
+    main {
+      padding: 30px 0 50px;
+    }
+    .grow {
+      flex: 1;
+    }
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 16px 0;
+    }
+    section {
+      border-radius: 18px;
+      padding: 22px;
+      background: white;
+      border: 1px solid #dce5e5;
+    }
+    #tiles {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    #tiles section:first-child {
+      background: #14374a;
+      color: #fff;
+    }
+    #tiles section:first-child small {
+      color: #c4dedf;
+    }
+    #tiles section:first-child strong {
+      color: #bcf76d;
+    }
+    strong {
+      font-size: 32px;
+      font-weight: 700;
+      display: block;
+      letter-spacing: -1px;
+    }
+    #login {
+      max-width: 510px;
+      margin: 6vh auto;
+      padding: 32px;
+    }
+    #code {
+      font: 700 24px monospace;
+      letter-spacing: 2px;
+      padding: 18px;
+      background: #edf5f5;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      display: block;
+      text-align: center;
+    }
+    #chart {
+      display: flex;
+      align-items: end;
+      height: 190px;
+      gap: 5px;
+      margin: 28px 0 6px;
+      border-bottom: 1px solid #b3c7c7;
+      background: repeating-linear-gradient(to top, #eaf1f1 0 1px, transparent 1px 25%);
+    }
+    #chart button {
+      position: relative;
+      flex: 1;
+      padding: 0;
+      border-radius: 5px 5px 0 0;
+      background: #138678;
+      min-height: 3px;
+      min-width: 0;
+    }
+    #chart button:last-child {
+      background: #87bd3c;
+    }
+    #chart span {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+    }
+    .bar {
+      height: 6px;
+      background: #e7eeef;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 5px 0 12px;
+    }
+    .bar div {
+      background: #268b81;
+      height: 100%;
+    }
+    #reports article {
+      padding: 12px 0;
+      border-top: 1px solid #dce5e5;
+      overflow-wrap: anywhere;
+    }
+    #reports button:last-child {
+      color: #a63b2a;
+      background: #ffebe2;
+    }
+    #msg {
+      color: #9f3921;
+    }
+    #wait {
+      margin-top: 14px;
+    }
+    #board .go {
+      background: #14374a;
+      color: white;
+    }
+    #login li {
+      margin-bottom: 9px;
+    }
+    #login ol {
+      padding-left: 20px;
+    }
+    select {
+      font-size: 14px;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #fcab36;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 760px) {
+      #tiles {
+        grid-template-columns: 1fr 1fr;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+      section {
+        padding: 14px;
+      }
+      #chart {
+        gap: 2px;
+      }
+      #chart span,
+      header small {
+        display: none;
+      }
+      #login {
+        padding: 20px;
+      }
+      strong {
+        font-size: 26px;
+      }
+      .row h1 {
+        min-width: 100%;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <b>VIT<span>VERSE</span></b
+      ><small>Campus analytics</small><button id="out" hidden>Sign out</button>
+    </div>
+  </header>
+  <main>
+    <section id="login" hidden>
+      <h1>Campus analytics</h1>
+      <p>Private dashboard for Flame7-7. Approve this browser with your GitHub account.</p>
+      <button class="go" id="start">Get sign-in code</button>
+      <div id="pair" hidden>
+        <output id="code"></output>
+        <div class="row">
+          <button id="copy">Copy code</button
+          ><a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://github.com/Flame7-7/VITVerse/actions/workflows/dashboard.yml"
+            >Open GitHub ↗</a
+          >
+        </div>
+        <ol>
+          <li>On GitHub choose <b>Run workflow</b> on <b>main</b>.</li>
+          <li>Paste the code above and run the workflow. Only approve a code from your own browser.</li>
+          <li>Return here. Your stats will load automatically.</li>
+        </ol>
+        <small id="wait">Waiting for approval · Code valid for 10 minutes</small>
+      </div>
+    </section>
+    <div id="msg" role="status"></div>
+    <div id="board" hidden>
+      <div class="row">
+        <h1 class="grow">Campus overview</h1>
+        <button id="refresh">Refresh</button><button class="go" id="save">Export CSV ↓</button>
+      </div>
+      <p id="stamp"></p>
+      <div class="grid" id="tiles"></div>
+      <section>
+        <div class="row">
+          <h2 class="grow">Traffic over time</h2>
+          <select aria-label="Metric" id="metric">
+            <option value="visits">Visits</option>
+            <option value="players">Active browsers</option>
+            <option value="joins">Public joins</option>
+            <option value="peak">Peak online</option></select
+          ><select id="period" aria-label="Time range">
+            <option value="hours">24 hours</option>
+            <option value="days">30 days</option>
+          </select>
+        </div>
+        <div id="chart"></div>
+        <div class="row">
+          <small id="first"></small><b class="grow" id="point" style="text-align: center"></b
+          ><small id="last"></small>
+        </div>
+      </section>
+      <div class="grid">
+        <section>
+          <h2>Visit sources</h2>
+          <div id="sources"></div>
+        </section>
+        <section>
+          <h2>Devices</h2>
+          <div id="devices"></div>
+        </section>
+        <section>
+          <h2>Activity starts</h2>
+          <div id="activities"></div>
+        </section>
+        <section>
+          <h2>Campus hotspots</h2>
+          <div id="areas"></div>
+          <small>Share of outdoor samples taken every 10 seconds across the listed areas.</small>
+        </section>
+      </div>
+      <section>
+        <h2>Player reports</h2>
+        <div id="reports"></div>
+      </section>
+      <div class="grid">
+        <section>
+          <h2>Server health</h2>
+          <div id="health"></div>
+        </section>
+        <section>
+          <h2>Client errors</h2>
+          <div id="errors"></div>
+        </section>
+      </div>
+      <small
+        >Counts start at server startup and reset on redeploy or restart. A visitor is a browser ID, not a
+        verified individual. Returning browsers visited on an earlier date in India. Online counts connected
+        public sessions. Solo visits are included in traffic only. Device type is estimated. No chat messages
+        or voice recordings are collected here.</small
+      >
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id)
+    const post = (url, data) => fetch('/admin/' + url, { method: 'POST', body: JSON.stringify(data || {}) })
+    const el = (tag, text, root, cls = '') => {
+      const e = document.createElement(tag)
+      e.className = cls
+      e.textContent = text
+      root.append(e)
+      return e
+    }
+    const fmt = (t) =>
+      new Date(t).toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      })
+    let data,
+      waiting = 0,
+      running = false
+    $('start').onclick = async () => {
+      try {
+        const r = await post('start')
+        if (!r.ok) throw Error()
+        $('code').textContent = (await r.json()).code
+        $('start').hidden = true
+        $('pair').hidden = false
+        waiting = Date.now() + 600000
+        $('msg').textContent = ''
+      } catch {
+        $('msg').textContent = 'Could not start sign-in. Try again shortly.'
+      }
+    }
+    $('copy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($('code').textContent)
+        $('copy').textContent = 'Copied'
+      } catch {
+        $('copy').textContent = 'Select code above'
+      }
+    }
+    $('out').onclick = async () => {
+      await post('logout')
+      location.reload()
+    }
+    function chart() {
+      const unit = $('period').value,
+        m = $('metric').value,
+        rows = data[unit],
+        max = Math.max(1, ...rows.map((r) => r[m]))
+      const label = (r) =>
+        unit === 'hours'
+          ? fmt(r.slot * 3600000 - 19800000)
+          : new Date(r.slot * 86400000).toISOString().slice(0, 10)
+      $('chart').replaceChildren()
+      $('first').textContent = label(rows[0])
+      $('last').textContent = label(rows.at(-1))
+      $('point').textContent = ''
+      for (const r of rows) {
+        const b = el('button', '', $('chart'))
+        b.style.height = (r[m] / max) * 88 + '%'
+        b.title = label(r) + ' · ' + r[m]
+        b.ariaLabel = b.title
+        b.onclick = b.onmouseenter = b.onfocus = () => ($('point').textContent = b.title)
+        if (r[m]) el('span', r[m], b)
+      }
+    }
+    $('metric').onchange = $('period').onchange = chart
+    function render(d) {
+      $('stamp').textContent = 'Since ' + fmt(d.since) + ' IST · Updated ' + fmt(d.now) + ' · In memory'
+      $('tiles').replaceChildren()
+      for (const [name, v, h] of [
+        ['Online now', d.online, 'Peak ' + d.peak],
+        ['Visitors', d.total, d.returning + ' returning'],
+        ['Active today', d.days.at(-1).players, 'Public browsers'],
+        [
+          'Avg. playtime',
+          d.finished ? Math.floor(d.avg / 60) + 'm ' + (d.avg % 60) + 's' : '—',
+          d.finished + ' completed sessions',
+        ],
+        ['Visits', Object.values(d.sources).reduce((a, b) => a + b, 0), 'All sources'],
+        ['Public joins', d.joins, 'Includes rejoins'],
+        ['Reddit visits', d.sources.Reddit || 0, d.redditJoins + ' public joins'],
+        ['Solo starts', d.solo, 'Explore solo'],
+      ]) {
+        const tile = el('section', '', $('tiles'))
+        el('div', name, tile)
+        el('strong', v, tile)
+        el('small', h, tile)
+      }
+      chart()
+      for (const id of ['sources', 'devices', 'activities', 'areas', 'errors']) {
+        const list = Object.entries(d[id]).sort((a, b) => b[1] - a[1]),
+          sum = list.reduce((a, b) => a + b[1], 0)
+        const root = $(id)
+        root.replaceChildren()
+        if (!sum) el('small', id === 'errors' ? 'No client errors reported.' : 'No activity yet.', root)
+        for (const [k, v] of list) {
+          const row = el('div', '', root, 'row')
+          el('div', k, row, 'grow')
+          el('b', id === 'areas' ? Math.round((100 * v) / sum) + '%' : v, row)
+          el('div', '', el('div', '', root, 'bar')).style.width = (v * 100) / sum + '%'
+        }
+      }
+      $('health').textContent =
+        d.heap + ' MB JS heap · ' + d.missed + ' ticks over 200 ms · ' + d.maxLag + ' ms max delay'
+      const root = $('reports')
+      root.replaceChildren()
+      if (!d.reports.length) el('small', 'No reports received.', root)
+      for (const r of d.reports) {
+        const row = el('article', '', root, 'row')
+        const info = el('div', '', row, 'grow')
+        el('b', r.name + ' · ' + r.reason, info)
+        el(
+          'div',
+          'Campus ' + r.campus + ' · ' + fmt(r.at) + ' · ' + (r.result || (r.connected ? 'Online' : 'Left')),
+          info,
+        )
+        if (!r.result)
+          for (const action of r.connected ? ['dismiss', 'kick'] : ['dismiss']) {
+            el('button', action === 'dismiss' ? 'Dismiss' : 'Remove player', row).onclick = async () => {
+              if (action === 'kick' && !confirm('Remove ' + r.name + ' from their current session?')) return
+              const res = await post('review', { id: r.id, action })
+              if (!res.ok) alert('This report or session is no longer available.')
+              load()
+            }
+          }
+      }
+    }
+    async function load() {
+      if (running) return
+      running = true
+      try {
+        const r = await fetch('/admin/stats')
+        if (r.status === 403) {
+          $('login').hidden = false
+          $('board').hidden = $('out').hidden = true
+          data = null
+          if (waiting && Date.now() > waiting) {
+            waiting = 0
+            $('msg').textContent = 'Code expired. Please get a new one.'
+            $('pair').hidden = true
+            $('start').hidden = false
+          }
+          return
+        }
+        if (!r.ok) throw Error()
+        data = await r.json()
+        waiting = 0
+        $('msg').textContent = ''
+        $('login').hidden = true
+        $('board').hidden = $('out').hidden = false
+        $('pair').hidden = true
+        $('start').hidden = false
+        render(data)
+      } catch {
+        $('msg').textContent = 'Connection lost. Retrying…'
+      } finally {
+        running = false
+      }
+    }
+    $('save').onclick = () => {
+      const rows = [['Period', 'Start IST', 'Visits', 'Active browsers', 'Joins', 'Peak']]
+      for (const unit of ['days', 'hours'])
+        for (const r of data[unit])
+          rows.push([
+            unit,
+            new Date(r.slot * (unit === 'days' ? 86400000 : 3600000)).toISOString().slice(0, 16),
+            r.visits,
+            r.players,
+            r.joins,
+            r.peak,
+          ])
+      rows.push([], ['Category', 'Metric', 'Value'])
+      for (const id of ['sources', 'devices', 'activities', 'areas', 'errors'])
+        for (const [k, v] of Object.entries(data[id])) rows.push([id, k, v])
+      for (const [k, v] of Object.entries(data)) if (typeof v === 'number') rows.push(['Summary', k, v])
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(
+        new Blob([rows.map((r) => r.join(',')).join('\r\n')], { type: 'text/csv' }),
+      )
+      a.download = 'VITVerse-' + data.now + '.csv'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+    }
+    $('refresh').onclick = load
+    load()
+    setInterval(() => {
+      if (!document.hidden && (waiting || data || $('msg').textContent)) load()
+    }, 5000)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) load()
+    })
+  </script>
+</html>
