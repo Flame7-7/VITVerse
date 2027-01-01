@@ -20,7 +20,7 @@ export async function approve(token, code) {
     String(payload.run_attempt) === '1'
   )
 }
-export function dashboard(stats, kick, html, gameOrigin, verify = approve) {
+export function dashboard(stats, kick, html, gameOrigin, verify = approve, hub) {
   const sessions = new Map()
   const headers = {
     'cache-control': 'private, no-store',
@@ -57,7 +57,7 @@ export function dashboard(stats, kick, html, gameOrigin, verify = approve) {
       }
     }
     if (!post && req.method !== 'GET') return deny()
-    if (!post && (path === '/admin' || path === '/admin/'))
+    if (!post && (path === '/chu' || path === '/chu/' || path === '/admin' || path === '/admin/'))
       return new Response(html, { headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } })
     const id = req.headers.get('cookie')?.match(/(?:^|; *)__Host-vv=([a-f0-9-]+)/)?.[1]
     const cookie = (value) =>
@@ -93,7 +93,17 @@ export function dashboard(stats, kick, html, gameOrigin, verify = approve) {
       return respond(true, 200, { 'set-cookie': cookie('') })
     }
     if (!s || s.until < t || !s.approved) return deny()
-    if (path === '/admin/stats' && !post) return respond(stats.snapshot())
+    if (path === '/admin/stats' && !post) return respond({ ...stats.snapshot(), paused: hub?.paused ?? false })
+    if (hub && post && path === '/admin/launch') {
+      const ticket = randomUUID()
+      const expires = t + 120000
+      hub.issue(ticket, () => sessions.get(id) === s && s.until > Date.now(), expires)
+      return respond({ url: gameOrigin + '/#owner=' + ticket })
+    }
+    if (hub && post && ['/admin/pause', '/admin/resume'].includes(path)) {
+      hub.setPaused(path === '/admin/pause')
+      return respond(true)
+    }
     if (path === '/admin/review' && post && Number(req.headers.get('content-length') || 999) < 140) {
       try {
         const { id, action } = await req.json()

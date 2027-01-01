@@ -1,8 +1,52 @@
 export function createChat(ui, controls, net, showBubble) {
   const { $, note } = ui
+  const panel = $('talk')
+  const grip = document.createElement('button')
+  grip.id = 'chatResize'
+  grip.title = 'Drag or use arrow keys to resize chat. Double-click to reset.'
+  grip.setAttribute('aria-label', grip.title)
+  grip.textContent = '◢'
+  panel.append(grip)
+  const key = 'vitverse.chatSize'
+  function resize(w, h) {
+    if (!Number.isFinite(w) || !Number.isFinite(h)) return
+    panel.style.setProperty('--chat-width', Math.max(232, Math.min(innerWidth - 24, w)) + 'px')
+    panel.style.setProperty('--chat-height', Math.max(52, Math.min(innerHeight - 135, h)) + 'px')
+  }
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify([panel.offsetWidth, $('history').offsetHeight])) } catch {}
+  }
+  try {
+    const size = JSON.parse(localStorage.getItem(key))
+    if (Array.isArray(size)) resize(size[0], size[1])
+  } catch {}
+  grip.onpointerdown = e => {
+    e.preventDefault()
+    grip.setPointerCapture(e.pointerId)
+    const w = panel.offsetWidth, h = $('history').offsetHeight
+    grip.onpointermove = m => resize(w + m.clientX - e.clientX, h + m.clientY - e.clientY)
+  }
+  grip.onlostpointercapture = () => {
+    grip.onpointermove = null
+    save()
+  }
+  grip.onkeydown = e => {
+    const step = { ArrowLeft: [-20,0], ArrowRight: [20,0], ArrowUp: [0,-20], ArrowDown: [0,20] }[e.key]
+    if (!step) return
+    e.stopPropagation()
+    e.preventDefault()
+    resize(panel.offsetWidth + step[0], $('history').offsetHeight + step[1])
+    save()
+  }
+  grip.ondblclick = () => {
+    panel.style.removeProperty('--chat-width')
+    panel.style.removeProperty('--chat-height')
+    try { localStorage.removeItem(key) } catch {}
+  }
   const historyLog = []
   const ignored = new Set()
   function log(text, name = '', id = null) {
+    if (name && net.players.get(id)?.admin) name = 'ADMIN • ' + name
     historyLog.push({ text, name, id })
     if (historyLog.length > 40) historyLog.shift()
     const history = $('history')

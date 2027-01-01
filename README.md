@@ -184,8 +184,20 @@ Serve `dist/` over HTTP on localhost for testing or HTTPS for remote play. Keep 
 The browser checks require Google Chrome and internet access. Build first to refresh the playable bundle.
 
 ## Owner dashboard
-The Railway deployment serves /admin on the multiplayer host. Get a code, open Approve dashboard in GitHub Actions on main, paste only your own code, and return to the page. Codes expire after ten minutes. A successful GitHub identity check grants that browser twelve hours of access, or until sign-out or restart. The workflow requires the original repository and owner numeric IDs. No repository secret or personal access token is needed.
+Open /chu on the game site or multiplayer host. The original /admin route still works on Railway. Get a code, open Approve dashboard in GitHub Actions on main, paste only your own code, and return to the page. Codes expire after ten minutes. A successful GitHub identity check grants that browser twelve hours of access, or until sign-out or restart. The workflow requires the original repository and owner numeric IDs. No repository secret or personal access token is needed.
 
 Stats, reports, and logins live only in memory. Export snapshots before restarting. Time buckets use India time. Visit IDs are random per browser in local storage and the server remembers up to 50,000 IDs. Page opens within five seconds count once. Returning means visiting or joining on a later date. Public joins include reconnects. Activity counters track starts. Area counters sample every ten seconds. Client traffic and error events are best-effort and may include bots. The dashboard retains the latest 100 reports, with reported nickname, campus, reason and time. It keeps no chat text or voice recording. Removal ends that session only.
 
 Use ?utm_source=reddit on campaign links. The local Node server is for gameplay testing. Production telemetry is enabled only on the published site. Rebuild with npm run build and npm run build:railway before deploying.
+
+### Railway hosting
+
+The canonical game URL is https://vitverse-campus-production.up.railway.app/ and the dashboard is at /chu. Railway serves the public game files from the existing Sites publication. Keep that publication active for assets and old links. The old homepage forwards visitors with their query string and campus fragment. Build with npm run build and npm run build:railway, then publish dist and update the Railway function from railway-build.ts.
+
+### Campus controls
+
+After approval, choose **Play as admin** and join a public campus within two minutes. The single-use link grants the winged character and ADMIN label for that connection only. Launch again to rejoin as admin. Signing out or session expiry disconnects the admin character.
+
+**Pause for maintenance** disconnects everyone on the public multiplayer server and blocks joins. **Reopen campus** allows new joins. Players must reconnect. The pause is held in server memory and clears on restart. Solo play stays available.
+
+Drag the lower-right corner of chat or focus it and press arrow keys. Double-click the corner to reset the saved size.

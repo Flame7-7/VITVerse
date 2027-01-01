@@ -32,7 +32,7 @@ const me = avatar()
 const controls = createControls(world, me)
 const { view } = controls
 const ui = createUI(controls)
-const railway = location.origin === 'https://vitverse-campus-interiors.foggypretzel1024.chatgpt.site'
+const railway = ['https://vitverse-campus-production.up.railway.app', 'https://vitverse-campus-interiors.foggypretzel1024.chatgpt.site'].includes(location.origin)
 const net = railway
   ? publicNetwork('wss://vitverse-campus-production.up.railway.app/campus')
   : document.documentElement.hasAttribute('data-server')

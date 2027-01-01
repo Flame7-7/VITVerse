@@ -1,4 +1,4 @@
-const live = location.origin === 'https://vitverse-campus-interiors.foggypretzel1024.chatgpt.site'
+const live = ['https://vitverse-campus-production.up.railway.app', 'https://vitverse-campus-interiors.foggypretzel1024.chatgpt.site'].includes(location.origin)
 export let visitor
 if (live) {
   visitor = crypto.randomUUID()

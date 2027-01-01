@@ -283,6 +283,14 @@
         <h1 class="grow">Campus overview</h1>
         <button id="refresh">Refresh</button><button class="go" id="save">Export CSV ↓</button>
       </div>
+      <section>
+        <div class="row">
+          <strong class="grow" id="campusState"></strong>
+          <button id="maintenance"></button>
+          <button class="go" id="launch">Play as admin</button>
+        </div>
+        <p id="feedback" role="status"></p>
+      </section>
       <p id="stamp"></p>
       <div class="grid" id="tiles"></div>
       <section>
@@ -495,6 +503,9 @@
         }
         if (!r.ok) throw Error()
         data = await r.json()
+        $('campusState').textContent = data.paused ? 'Campus closed for maintenance' : 'Campus online'
+        $('maintenance').textContent = data.paused ? 'Reopen campus' : 'Pause for maintenance'
+        $('launch').disabled = data.paused
         waiting = 0
         $('msg').textContent = ''
         $('login').hidden = true
@@ -531,6 +542,29 @@
       a.download = 'VITVerse-' + data.now + '.csv'
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+    }
+    $('maintenance').onclick = async () => {
+      const action = data.paused ? 'resume' : 'pause'
+      if (action === 'pause' && !confirm('Disconnect all online players and block new joins until reopening?')) return
+      $('maintenance').disabled = true
+      try {
+        if (!(await post(action)).ok) throw Error()
+        $('feedback').textContent = ''
+        await load()
+      } catch {
+        $('feedback').textContent = 'Could not confirm campus status. Refresh and try again.'
+      } finally {
+        $('maintenance').disabled = false
+      }
+    }
+    $('launch').onclick = async () => {
+      try {
+        const r = await post('launch')
+        if (!r.ok) throw Error()
+        location.assign((await r.json()).url)
+      } catch {
+        $('feedback').textContent = 'Launch failed. Refresh and sign in again.'
+      }
     }
     $('refresh').onclick = load
     load()

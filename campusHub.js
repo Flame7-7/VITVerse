@@ -23,6 +23,19 @@ function send(socket, data) {
 }
 export function createCampusHub(stats) {
   const rooms = new Map()
+  let paused = false
+  const tickets = new Map()
+  function issue(ticket, active, expires) {
+    for (const [key, grant] of tickets)
+      if (grant.expires <= Date.now() || !grant.active()) tickets.delete(key)
+    if (tickets.size >= 200) tickets.delete(tickets.keys().next().value)
+    tickets.set(ticket, { active, expires })
+  }
+  function setPaused(value) {
+    paused = value
+    if (paused) for (const room of rooms.values())
+      for (const p of room.people.values()) p.ws.close(4010)
+  }
   const cup = standings()
   function population() {
     let online = 0
@@ -42,12 +55,14 @@ export function createCampusHub(stats) {
       voice,
       address: voice ? address : null,
     }))
+    const admins = [...room.people.values()].filter(v => v.owner).map(v => v.id)
     for (const p of room.people.values()) {
+      if (admins.length) send(p.ws, { admins })
       send(p.ws, { roster: p.voice ? list : list.map((v) => ({ ...v, address: null })), you: p.id })
       send(p.ws, { boards: room.boards })
     }
   }
-  function join(ws, name, target, browser) {
+  function join(ws, name, target, browser, owner) {
     let n = target || 1
     if (target && !rooms.has(n) && n !== 1) return ws.close(4004)
     if (!target) while (rooms.get(n)?.people.size === CAPACITY) n++
@@ -67,6 +82,7 @@ export function createCampusHub(stats) {
     while (room.people.has(id)) id++
     const p = {
       ws,
+      owner,
       id,
       name: uniqueName(name, room.people.values()),
       voice: false,
@@ -167,7 +183,14 @@ export function createCampusHub(stats) {
         return ws.close(1007)
       }
       if (!data || Object.getPrototypeOf(data) !== Object.prototype) return ws.close(1008)
+      if (paused) return ws.close(4010)
       if (!p) {
+        const grant = tickets.get(data.ticket)
+        if (grant) tickets.delete(data.ticket)
+        if ('ticket' in data) {
+          if (!grant || grant.expires <= Date.now() || !grant.active()) return ws.close(4011)
+          delete data.ticket
+        }
         if (
           !(
             Object.keys(data).length === 2 ||
@@ -182,7 +205,7 @@ export function createCampusHub(stats) {
         )
           return ws.close(1008)
         clearTimeout(timer)
-        p = join(ws, data.hello, data.target, data.browser)
+        p = join(ws, data.hello, data.target, data.browser, grant?.active)
       } else route(p, data)
     })
     ws.on('close', () => {
@@ -205,6 +228,9 @@ export function createCampusHub(stats) {
   const tick = setInterval(() => {
     const now = performance.now(),
       dt = Math.min((now - last) / 1000, 0.15)
+    for (const room of rooms.values())
+      for (const p of room.people.values())
+        if (p.owner && !p.owner()) p.ws.close(4011)
     stats?.tick(now - last)
     last = now
     for (const room of rooms.values()) {
@@ -259,5 +285,5 @@ export function createCampusHub(stats) {
     p.ws.close(4001)
     return true
   }
-  return { connect, kickPlayer, stop: () => clearInterval(tick) }
+  return { issue, setPaused, get paused() { return paused }, connect, kickPlayer, stop: () => clearInterval(tick) }
 }

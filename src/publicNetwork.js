@@ -11,6 +11,9 @@ import {
 import { hostClock } from './stageTime.js'
 
 export function publicNetwork(serverURL) {
+  let ticket = location.hash.match(/^#owner=([a-f0-9-]{36})$/)?.[1]
+  if (ticket) history.replaceState(null, '', location.pathname + location.search)
+  let admins = []
   let events,
     socket,
     peer,
@@ -56,8 +59,13 @@ export function publicNetwork(serverURL) {
         raw.campus > MAX_CAMPUS
       )
         return
+      ticket = undefined
       endpoint = raw.endpoint
       campus = raw.campus
+      return
+    }
+    if (Array.isArray(raw?.admins)) {
+      admins = raw.admins
       return
     }
     const packet = readRoomPacket(raw, true)
@@ -67,6 +75,11 @@ export function publicNetwork(serverURL) {
       self = packet.you
       if (packet.roster.get(self).voice && packet.roster.get(self).address !== endpoint) return
       clearTimeout(deadline)
+      for (const id of admins) {
+        const p = packet.roster.get(id)
+        if (p) p.admin = true
+      }
+      admins = []
       update(packet.roster)
       events.status()
       return
@@ -110,7 +123,7 @@ export function publicNetwork(serverURL) {
     const ws = (socket = new WebSocket(serverURL || url))
     deadline = setTimeout(() => leave('Campus connection timed out.'), 12000)
     ws.onopen = () => {
-      if (ws === socket) write({ hello: name, target: target || 0, ...(visitor ? { browser: visitor } : {}) })
+      if (ws === socket) write({ hello: name, ticket, target: target || 0, ...(visitor ? { browser: visitor } : {}) })
     }
     ws.onmessage = (e) => {
       if (ws !== socket || typeof e.data !== 'string' || e.data.length > 65536) return
@@ -123,10 +136,13 @@ export function publicNetwork(serverURL) {
       receive(raw)
     }
     ws.onclose = (e) => {
+      if (ws === socket && e.code === 4011) ticket = undefined
       if (ws === socket && e.code === 1006) metric('Connection')
       if (ws === socket)
         leave(
-          e.code === 4003
+          e.code === 4010 ? 'Campus is closed for maintenance. Please try again later.'
+          : e.code === 4011 ? 'Admin link expired. Launch again from /chu.'
+          : e.code === 4003
             ? 'Campus full. Join another public campus.'
             : e.code === 4004
               ? 'This campus is empty. Join an open campus.'

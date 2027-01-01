@@ -68,6 +68,7 @@ export function createPlayers(world, avatar, me, net) {
   function roster(previous, next) {
     for (const [id, entry] of records)
       if (!next.has(id)) {
+        entry.student.admin = false
         if (!entry.local) {
           entry.student.visible = false
           entry.student.pose('idle', performance.now() / 1000, defaultLook)
@@ -76,9 +77,13 @@ export function createPlayers(world, avatar, me, net) {
         entry.tag.remove()
         records.delete(id)
       }
-    for (const [id, { name }] of next) {
+    for (const [id, player] of next) {
+      const name = player.admin ? 'ADMIN  •  ' + player.name : player.name
       if (!records.has(id)) add(id, name)
-      else records.get(id).tag.lastChild.textContent = name
+      const entry = records.get(id)
+      entry.student.admin = !!player.admin
+      entry.tag.classList.toggle('owner', !!player.admin)
+      entry.tag.lastChild.textContent = name
     }
   }
   function state(id, message) {

@@ -165,3 +165,18 @@ test('sitting lowers the name tag and returns to standing with level feet', () =
     assert.equal(student.labelHeight < 2.3, state === 'sit')
   }
 })
+
+test('admin wings animate and disappear when an avatar is reused', () => {
+  const avatar = factory()
+  avatar.admin = true
+  avatar.pose('idle', 0, defaultLook)
+  const armor = avatar.getObjectByName('adminArmor')
+  assert.ok(armor.visible)
+  const angle = armor.children[0].rotation.y
+  avatar.pose('walk', .5, defaultLook)
+  assert.notEqual(armor.children[0].rotation.y, angle)
+  avatar.admin = false
+  avatar.pose('idle', 1, defaultLook)
+  assert.equal(armor.visible, false)
+  assert.equal(avatar.getObjectByName('adminCrown').visible, false)
+})

@@ -1,4 +1,5 @@
 node_modules/
+.site-release/
 .env
 .env.*
 *.log

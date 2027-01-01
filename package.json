@@ -9,7 +9,7 @@
     "test": "node --test tests/admin.test.js tests/chess.test.js tests/life.test.js tests/protocol.test.js tests/rooms.test.js tests/voice.test.js tests/movement.test.js tests/avatar.test.js tests/stage.test.js tests/boards.test.js tests/ab2.test.js tests/g1.test.js tests/mayuri.test.js tests/approach.test.js tests/boysHostel.test.js",
     "test:browser": "node tests/browser.js",
     "test:capacity": "node tests/capacity.js",
-    "build:railway": "esbuild railway.js --bundle --platform=node --format=esm --minify --loader:.html=text --outfile=railway-build.ts"
+    "build:railway": "node buildRailway.js"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

@@ -1,3 +1,4 @@
+import { adminArmor } from './adminArmor.js'
 import * as T from 'three'
 import { studentTemplate } from './student.js'
 import { createAnimator } from './animation.js'
@@ -68,8 +69,11 @@ export function createAvatarFactory(world) {
     }
     const animate = createAnimator(rig)
     const rides = createRides(g)
-    let canopy, lastTint
+    let canopy, lastTint, armor
     g.pose = (action, t, look, move = 0, beat = 0) => {
+      if (g.admin && !armor) armor = adminArmor(rig, materials)
+      armor?.(!!g.admin, t)
+      if (g.admin) look = [look[0], 0, 0, 4, 1, 3, 0]
       const changed = g.dress(look)
       shadow.visible = g.visible && g.position.y < 2
       shadow.position.set(g.position.x, parent === scene ? 0.148 : 0.003, g.position.z)
@@ -98,6 +102,7 @@ export function createAvatarFactory(world) {
       }
       if (canopy) canopy.visible = !!wet
       g.labelHeight = (rig.hips.position.y + 2.26) * size
+      if (g.admin) g.labelHeight += .28 * size
       if (wet) g.labelHeight += 0.68
       return changed
     }

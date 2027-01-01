@@ -1,3 +1,5 @@
+import { createCampusHub } from '../campusHub.js'
+import { EventEmitter } from 'node:events'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { analytics } from '../admin/stats.js'
@@ -34,7 +36,9 @@ test('visitor attribution, deduplication, play time and reports follow a session
   assert.equal(stats.snapshot().days.at(-2).visits, 1)
   assert.equal(stats.event({ ...event, source: '<img>' }), false)
 })
-test('dashboard needs owner approval, rejects wrong origins and expires on logout', async () => {
+test('dashboard needs owner approval, rejects wrong origins and expires on logout', async t => {
+  const hub = createCampusHub()
+  t.after(hub.stop)
   const root = 'https://vitverse-campus-production.up.railway.app'
   const route = dashboard(
     analytics(),
@@ -42,7 +46,9 @@ test('dashboard needs owner approval, rejects wrong origins and expires on logou
     'page',
     'https://example.org',
     async (token) => token === 'verified',
+    hub,
   )
+  assert.equal(await (await route(new Request(root + '/chu'))).text(), 'page')
   let cookie = ''
   const call = (path, body, token = '', origin = root) =>
     route(
@@ -58,6 +64,8 @@ test('dashboard needs owner approval, rejects wrong origins and expires on logou
       }),
     )
   assert.equal((await call('stats')).status, 403)
+  assert.equal((await call('pause', '{}')).status, 403)
+  assert.equal((await call('launch', '{}')).status, 403)
   const r = await call('start', '{}')
   cookie = r.headers.get('set-cookie').split(';')[0]
   const { code } = await r.json()
@@ -67,6 +75,38 @@ test('dashboard needs owner approval, rejects wrong origins and expires on logou
   assert.equal((await call('approve', code, 'verified')).status, 403)
   assert.equal((await call('stats')).status, 200)
   assert.equal((await call('review', '{}', '', 'https://example.org')).status, 403)
+  function join(extra = {}) {
+    const ws = new EventEmitter()
+    ws.readyState = 1
+    ws.packets = []
+    ws.send = raw => ws.packets.push(JSON.parse(raw))
+    ws.close = code => {
+      ws.code = code
+      ws.readyState = 3
+      ws.emit('close')
+    }
+    hub.connect(ws)
+    ws.emit('message', JSON.stringify({ hello: 'Player', target: 0, ...extra }))
+    return ws
+  }
+  const { url } = await (await call('launch', '{}')).json()
+  const ticket = new URL(url).hash.slice(7)
+  const owner = join({ ticket })
+  const guest = join()
+  assert.deepEqual(guest.packets.find(p => p.admins).admins, [0])
+  assert.equal(join({ admin: true }).code, 1008)
+  assert.equal(join({ ticket }).code, 4011)
+  hub.issue('expired', () => true, Date.now()-1)
+  assert.equal(join({ ticket: 'expired' }).code, 4011)
+  assert.equal((await call('pause', '{}')).status, 200)
+  assert.equal(owner.code, 4010)
+  assert.equal(guest.code, 4010)
+  assert.equal(join().code, 4010)
+  assert.equal((await (await call('stats')).json()).paused, true)
+  await call('resume', '{}')
+  const back = join()
+  assert.ok(back.packets.some(p => p.roster))
+  back.close(1000)
   await call('logout', '{}')
   assert.equal((await call('stats')).status, 403)
 })

@@ -16,6 +16,8 @@ export function campusServer({ dedicated = true } = {}) {
   const files = new Map()
   const server = createServer((req, res) => {
     const name = req.url.split('?')[0].slice(1) || 'index.html'
+    if (name === 'chu' || name === 'chu/')
+      return res.writeHead(302, { Location: 'https://vitverse-campus-production.up.railway.app/chu' }).end()
     if (name === 'healthz') return res.end('ok')
     if (!/^[\w-]+\.(html|js|jpg|wav|hdr|txt)$/.test(name) || !['GET', 'HEAD'].includes(req.method))
       return res.writeHead(404).end()
