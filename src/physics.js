@@ -37,6 +37,15 @@ function overlaps(wall, x, z) {
 // Return the new foot height, or null if a wall or low ceiling blocks this step.
 export function tryStep(x, z, p, v, walls, ceiling) {
   let y = p.y
+  if (v.terrain && !v.inside) {
+    const ground = v.terrain(x,z)
+    if (ground > y + EPS) {
+      if (ground-y > STEP || v.flying || !v.grounded) return null
+      y = ground
+    } else if (v.grounded && !v.flying && y-ground <= STEP && y > 0 && Math.abs(y-v.terrain(p.x,p.z)) < EPS) {
+      y = ground
+    }
+  }
   for (const wall of walls) {
     if (!overlaps(wall, x, z)) continue
     const base = wall[6],
@@ -50,7 +59,7 @@ export function tryStep(x, z, p, v, walls, ceiling) {
   return y + HEIGHT <= ceiling + EPS ? y : null
 }
 function vertical(p, v, walls, ceiling, axis, dt) {
-  let floor = 0
+  let floor = !v.inside && v.terrain ? v.terrain(p.x,p.z) : 0
   for (const wall of walls) {
     if (!overlaps(wall, p.x, p.z)) continue
     if (wall[7] <= p.y + EPS) floor = Math.max(floor, wall[7])
@@ -143,7 +152,7 @@ export function movePlayer(p, v, input, walls, ceiling, dt) {
 
 // Intersect the entire camera path with each padded oriented box in its local frame.
 // This catches thin walls and the undersides of canopies even at a steep viewing angle.
-export function cameraLimit(origin, dir, length, walls, ceiling, pad = 0.2) {
+export function cameraLimit(origin, dir, length, walls, ceiling, pad = 0.2, terrain) {
   let limit = length
   if (dir.y < 0) limit = Math.min(limit, (pad - origin.y) / dir.y)
   if (dir.y > 0) limit = Math.min(limit, (ceiling - pad - origin.y) / dir.y)
@@ -167,6 +176,14 @@ export function cameraLimit(origin, dir, length, walls, ceiling, pad = 0.2) {
       slab(x * s + z * c, dir.x * s + dir.z * c, -d - pad, d + pad)
     )
       limit = near
+  }
+  if (terrain) {
+    for (let d=.25;d<=limit;d+=.25) {
+      if (terrain(origin.x+dir.x*d,origin.z+dir.z*d) > origin.y+dir.y*d-pad) {
+        limit = d-.25
+        break
+      }
+    }
   }
   return Math.max(0, limit)
 }

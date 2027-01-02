@@ -1,3 +1,4 @@
+import { counterAt, center, trail, elevation, start, end } from './trek.js'
 import { messSite } from './mayuri.js'
 import {
   ab2Site,
@@ -198,6 +199,10 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       view.pitch = 0.44
       view.zoom = 6
     }
+    if (name === 'Mountain trek') {
+      view.pitch = -.14
+      view.zoom = 7
+    }
     if (name === 'Special Block') view.pitch = -.23
     if (name === 'Boys’ hostels') view.pitch = -0.11
     if (name === 'G2 hostel' || name === 'AB2 east entrance') {
@@ -336,6 +341,20 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
         ctx.fillStyle = fill
         ctx.fill()
       }
+      ctx.restore()
+      ctx.save()
+      ctx.scale(1/scale,1/scale)
+      for (const [radius,color] of [[113,'#92a899'],[89,'#819693'],[64,'#c0cfd0'],[34,'#f2f8f8']]) {
+        ctx.beginPath()
+        ctx.ellipse(center,199,radius,radius*1.18,0,0,2*pi)
+        ctx.fillStyle=color
+        ctx.fill()
+      }
+      ctx.beginPath()
+      for(let z=start+15; z>=end-15; z--) ctx.lineTo(trail(z),z)
+      ctx.strokeStyle='#9a502e'
+      ctx.lineWidth=6
+      ctx.stroke()
       ctx.restore()
       for (let route of routes) {
         ctx.beginPath()
@@ -516,6 +535,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
         nearest = name
       }
     }
+    if (!view.inside && elevation(p.x,p.z)>0) nearest = p.z <= end && Math.abs(p.x-center)<30 ? 'Summit market' : 'Mountain trek · '+Math.round(p.y)+' m'
     nearest = world.ball.label() || nearest
     const locationName =
       tourIndex >= 0 ? stops[tourIndex][0] : view.inside ? placeName() : view.onStage ? 'AB2 stage' : nearest
@@ -533,6 +553,13 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
     const gamesText = view.seat?.label === 'Chess' && !view.atTable ? 'Play chess' : 'Games'
     if (gamesLabel.textContent !== gamesText) gamesLabel.textContent = gamesText
     const play = $('play')
+    const shop = tourIndex < 0 && counterAt(p)
+    if (shop) {
+      play.hidden = false
+      const label = shop.name + ' · Free ' + shop.snack + ' [E]'
+      if (play.textContent !== label) play.textContent = label
+      return
+    }
     const board = tourIndex < 0 && !view.seat && world.noticeAt(p)
     if (board) {
       play.hidden = false

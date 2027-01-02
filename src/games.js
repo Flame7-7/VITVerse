@@ -1,3 +1,4 @@
+import { counterAt, shops } from './trek.js'
 import { Chess } from 'chess.js'
 import { chessBot } from './chessRules.js'
 import { drawChess, puzzle, puzzleLabel } from './chessView.js'
@@ -177,7 +178,14 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
   }
   $('games').onclick = () =>
     view.seat?.label === 'Chess' && !view.atTable ? open(2, !boards[2].started) : menu()
+  const stamps = new Set()
   $('play').onclick = () => {
+    const shop = counterAt(me.position)
+    if (shop) {
+      stamps.add(shop.name)
+      const progress = stamps.size === shops.length ? 'Summit food tour complete!' : stamps.size + '/' + shops.length + ' summit stops'
+      return note(shop.name + ' served you ' + shop.snack + ' · ' + progress)
+    }
     const board = !view.seat && world.noticeAt(me.position)
     if (board) return $(board.id).click()
     if (world.ball.canKick()) return world.ball.kick()

@@ -1,3 +1,4 @@
+import { elevation as terrain } from './trek.js'
 import { sitAt } from './lounge.js'
 import { loadLook, avatarScale } from './appearance.js'
 import { MathUtils, Vector3 } from 'three'
@@ -18,6 +19,7 @@ export function createControls(world, me) {
   const p = me.position
   const view = {
     ...initialMotion(),
+    terrain,
     keys: {},
     yaw: 0,
     pitch: 0.23,
@@ -244,7 +246,7 @@ export function createControls(world, me) {
     }
   }
   const walls = () => view.inside?.walls ?? world.walls
-  const ceiling = () => (!view.inside ? 72 : 5.75)
+  const ceiling = () => (!view.inside ? 170 : 5.75)
   function step(dt) {
     if (view.frozen) return
     const k = view.keys
@@ -302,14 +304,14 @@ export function createControls(world, me) {
     } else {
       // Reserve room for the near plane at wide screen ratios and behind the player's head.
       const padding = Math.min(0.38, Math.max(0.2, cam.aspect * 0.07 + 0.07))
-      const limit = cameraLimit(origin, direction, 17, walls(), ceiling(), padding)
+      const limit = cameraLimit(origin, direction, 17, walls(), ceiling(), padding, terrain)
       let ahead = limit
       if (view.walking || Math.abs(orbit - view.yaw) + Math.abs(tilt - elevation) > 0.001) {
         // Probe ahead while strafing past pillars or orbiting around a corner.
         aim.set(Math.sin(view.yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(view.yaw) * Math.cos(tilt))
         for (const lead of [0.055, 0.11]) {
           predicted.set(origin.x + view.vx * lead, origin.y, origin.z + view.vz * lead)
-          const hit = cameraLimit(predicted, aim, 17, walls(), ceiling(), padding)
+          const hit = cameraLimit(predicted, aim, 17, walls(), ceiling(), padding, terrain)
           if (hit > 0) ahead = Math.min(ahead, hit)
         }
       }

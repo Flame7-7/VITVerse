@@ -1,4 +1,6 @@
 import { wornPitch } from './football.js'
+import { buildMountain } from './mountain.js'
+import { center, start } from './trek.js'
 import { spawnBoards } from './spawnBoards.js'
 import { cafeSite } from './cafes.js'
 import { checkpoints, entryOffset, scale, ab2Site, block1Site, football, track, frontRoadZ } from './campusLayout.js'
@@ -649,6 +651,7 @@ export function createWorld() {
   })
   const gameSites = tables.slice(-2)
   buildSatelliteCampus(geometry)
+  buildMountain(scene,geometry)
   const interiors = createInteriors({ ...geometry, tiledFloor: (b) => addTiledFloor(scene, b, mobile) })
   flushGeometry()
   function flushGeometry() {
@@ -705,6 +708,7 @@ export function createWorld() {
       boysSite.angle,
     ],
     'Mayuri mess': messSite.approach,
+    'Mountain trek': [center/scale, (start+16)/scale, 0],
     'Football ground': [football.x / scale, football.z / scale, Math.PI],
     'Block 1': [block1Site.x, block1Site.z + 15, block1Site.angle],
     'Block 7': [961 - .85, 805, -.05],
