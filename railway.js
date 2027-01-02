@@ -47,7 +47,7 @@ Bun.serve({
   hostname: '0.0.0.0',
   fetch(req, server) {
     const path = new URL(req.url).pathname
-    if (path === '/chu' || path === '/chu/' || path.startsWith('/admin') || path === '/confessions' || path === '/visit') return route(req)
+    if (path === '/chu' || path === '/chu/' || path.startsWith('/admin') || path === '/news' || path === '/confessions' || path === '/visit') return route(req)
     if (path === '/healthz') return new Response('ok')
     if (path !== '/campus') return gameFile(req, path)
     if (![origin, assets].includes(req.headers.get('origin')))

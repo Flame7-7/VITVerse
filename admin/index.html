@@ -296,6 +296,16 @@
         <p>Publish only notes without names, personal details or targeted claims. Remove notes to free space.</p>
         <div id="notes"></div>
       </details>
+      <details>
+        <summary>Campus news</summary>
+        <p>Announcements appear on the news board at AB2 spawn. Up to 20 stay visible until removed or the server restarts.</p>
+        <form id="publishNews">
+          <textarea id="newsText" aria-label="Campus announcement" placeholder="Write a campus update…" maxlength="240" rows="3" required style="width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:10px"></textarea>
+          <button class="go">Publish news</button>
+          <span id="newsStatus" role="status"></span>
+        </form>
+        <div id="announcements"></div>
+      </details>
       <p id="stamp"></p>
       <div class="grid" id="tiles"></div>
       <section>
@@ -368,6 +378,21 @@
       root.append(e)
       return e
     }
+    async function changeNews(data) {
+      try {
+        if (!(await post('news',data)).ok) throw Error()
+        if (data.text) $('newsText').value = ''
+        $('newsStatus').textContent = data.remove ? 'Removed.' : 'Published.'
+        await load()
+      } catch { $('newsStatus').textContent = 'Could not save. Check the board limit and try again.' }
+    }
+    $('publishNews').onsubmit = async e => {
+      e.preventDefault()
+      const button = e.target.querySelector('button')
+      button.disabled = true
+      await changeNews({text:$('newsText').value})
+      button.disabled = false
+    }
     const fmt = (t) =>
       new Date(t).toLocaleString('en-IN', {
         timeZone: 'Asia/Kolkata',
@@ -430,7 +455,7 @@
     $('metric').onchange = $('period').onchange = chart
     function render(d) {
       $('stamp').textContent = 'Since ' + fmt(d.since) + ' IST · Updated ' + fmt(d.now) +
-        (d.importedAt ? ' · Imported through ' + fmt(d.importedAt) + ' IST. Charts show live data since ' +
+        (d.importedAt ? ' · Imported through ' + fmt(d.importedAt) + ' IST. Live counts resume from ' +
           fmt(d.liveSince) + ' IST. Browser counts may overlap across the import.' : ' · In memory')
       $('tiles').replaceChildren()
       for (const [name, v, h] of [
@@ -514,6 +539,13 @@
         $('maintenance').textContent = data.paused ? 'Reopen campus' : 'Pause for maintenance'
         $('launch').disabled = data.paused
         $('noteCount').textContent = 'Campus confessions · ' + data.notes.filter(n => !n.published).length + ' pending'
+        $('announcements').replaceChildren()
+        for (const item of data.news) {
+          const row = el('section','',$('announcements'))
+          el('small',fmt(item.at),row)
+          el('p',item.text,row).style.overflowWrap = 'anywhere'
+          el('button','Remove',row).onclick = () => changeNews({remove:item.id})
+        }
         $('notes').replaceChildren()
         for (const n of data.notes) {
           const row = el('section', '', $('notes'))

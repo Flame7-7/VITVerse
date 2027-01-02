@@ -1,10 +1,48 @@
+import * as T from 'three'
 import { presets } from './appearance.js'
 import { scale, track, frontRoadZ, avenueZ } from './campusLayout.js'
+
+// Only locally simulated characters get this badge and uniform.
+export const uniforms = presets.map(({look}) => [look[0],look[1],look[2],0,1,0,look[6]])
+let badge
+export function campusNPC(make) {
+  const student = make()
+  if (!badge) {
+    const canvas = document.createElement('canvas')
+    canvas.width = 192
+    canvas.height = 72
+    const c = canvas.getContext('2d')
+    c.beginPath()
+    c.roundRect(3,3,186,66,28)
+    c.fillStyle = '#103b39'
+    c.fill()
+    c.strokeStyle = '#82f8d3'
+    c.lineWidth = 5
+    c.stroke()
+    c.fillStyle = '#afffe8'
+    c.font = 'bold 45px Arial'
+    c.textAlign = 'center'
+    c.fillText('NPC',96,52)
+    const map = new T.CanvasTexture(canvas)
+    map.colorSpace = T.SRGBColorSpace
+    badge = new T.SpriteMaterial({map, depthWrite:false})
+  }
+  const marker = new T.Sprite(badge)
+  marker.position.y = 3.95
+  marker.scale.set(1.58,.59,1)
+  student.dress(uniforms[0])
+  student.add(marker)
+  student.traverse(node => {
+    if (node.material?.name === 'top') node.material.color.setHex(0x18756c)
+  })
+  return student
+}
 
 export function walkingStudents(world, make) {
   const routes = []
   // Opposite directions use different sides of each path.
   function walk(ax, az, bx, bz, count) {
+    count = Math.max(1, Math.round(count / 3))
     const dx = bx - ax,
       dz = bz - az,
       len = Math.hypot(dx, dz),
@@ -28,7 +66,7 @@ export function walkingStudents(world, make) {
   walk(369, z - 4.55, 444, z - 4.55, 4)
   walk(409, z - 1.25, 538, z - 1.25, 9)
   walk(433, z + 1.27, 538, z + 1.27, 8)
-  walk(547, 463, 582, 452, 4)
+  walk(539, z - 1.25, 582, z + 4.05, 4)
   walk(220, 419, 313, 513, 6)
   walk(243, 409, 331, 479, 5)
   walk(374, z + 4.48, 444, z + 4.48, 4)
@@ -46,11 +84,11 @@ export function walkingStudents(world, make) {
   const r = radius - lane / 2,
     arc = r * Math.PI,
     lap = arc + straight
-  for (let i = 0; i < 6; i++)
+  for (let i = 0; i < 2; i++)
     routes.push({
       index: routes.length,
       locate(t) {
-        const dist = (t * 3.8 + (i * lap) / 3) % (2 * lap),
+        const dist = (t * 3.8 + i * lap) % (2 * lap),
           sign = dist < lap ? 1 : -1
         const s = dist % lap,
           theta = Math.max(0, s - straight) / r
@@ -72,19 +110,19 @@ export function walkingStudents(world, make) {
         if (route.distance < 62) visible.push(route)
       }
     visible.sort((a, b) => a.distance - b.distance)
-    const n = Math.min(visible.length, world.mobile ? 3 : 6)
-    while (pool.length < n) pool.push(make())
+    const n = Math.min(visible.length, world.mobile ? 1 : 2)
+    while (pool.length < n) pool.push(campusNPC(make))
     pool.forEach((student, i) => {
       if (i >= n) {
         student.visible = false
-        student.pose('idle', t, presets[0].look)
+        student.pose('idle', t, uniforms[0])
         return
       }
       const { x, z, angle, index } = visible[i]
       student.visible = Math.hypot(x-world.cam.position.x,z-world.cam.position.z)>1.85
       student.position.set(x, 0, z)
       student.rotation.y = angle
-      student.pose('walk', t, presets[index % presets.length].look)
+      student.pose('walk', t, uniforms[index % uniforms.length])
     })
   }
 }

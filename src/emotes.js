@@ -1,10 +1,40 @@
+import { itemBar } from './items.js'
 import { emotes, dances, currentAction } from './appearance.js'
 
-export function createEmotes(ui, view, navigation, club, players, gestureStep) {
+export function createEmotes(ui, view, navigation, club, players, gestureStep, net, me) {
   const { $, dlg, btn, panel, note } = ui
   let until = 0
   const paired = (action) => ['highFive', 'handshake', 'bump'].includes(action)
   let matched = false
+  let ready = 0
+  function swing() {
+    const now = performance.now()
+    if (now < ready || dlg.open || navigation.touring || view.frozen || !view.grounded || view.flying || view.seat || view.atTable) return
+    ready = now + 1250
+    if (!net.slap?.()) {
+      me.swing = now
+      note('Join an online campus to slap another player.')
+    }
+  }
+  const bar = itemBar(key => {
+    if (club.active || navigation.touring || dlg.open || view.frozen) return
+    if (key === 'hand' && me.item === key) return swing()
+    const active = view.ride || me.item
+    if (!key || active === key) {
+      me.item = view.ride = null
+      return
+    }
+    const ride = key === 'scooter' || key === 'bike'
+    if (ride && (view.seeking || view.inside || view.seat || view.atTable || !view.grounded || view.flying))
+      return note('Stand outside and land before riding.')
+    clear()
+    view.ride = ride ? key : null
+    me.item = ride ? null : key
+    if (key === 'hand') note('Face another player. Click or tap 4 again to slap. 0 puts it away.')
+  })
+  document.addEventListener('click',e => {
+    if (me.item === 'hand' && e.target.matches('body > canvas') && e.pointerType !== 'touch') swing()
+  })
   $('ride').onclick = () => {
     if (view.seeking) return note('Finish hide and seek before riding.')
     if (view.ride) {
@@ -82,6 +112,11 @@ export function createEmotes(ui, view, navigation, club, players, gestureStep) {
   window.addEventListener('keydown', (e) => {
     if (dlg.open || navigation.touring || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
     if (e.target.closest?.('input,textarea,[contenteditable]')) return
+    if (!club.active && /^(Digit|Numpad)[0-4]$/.test(e.code)) {
+      const slot = Number(e.code.at(-1))
+      if (slot) bar.buttons[slot-1].click()
+      else me.item = view.ride = null
+    }
     if (e.code === 'KeyB') $('ride').click()
     if (e.code === 'KeyG') $('gestures').click()
     if (e.code === 'KeyX') perform('sit')
@@ -89,6 +124,8 @@ export function createEmotes(ui, view, navigation, club, players, gestureStep) {
   function update(now, dt) {
     if (view.flying || !view.grounded || view.inside || view.atTable || view.seat || club.active)
       view.ride = null
+    if (view.ride || view.atTable || club.active || navigation.touring) me.item = null
+    bar.update(view.ride || me.item)
     if (view.atTable) {
       view.emote = 'sit'
       return

@@ -10,6 +10,8 @@ import {
   avenueZ,
   ab2FrontRoad,
   frontRoadZ,
+  scale,
+  rearRoadEnd,
   frontRoadWidth,
   pavementDepth,
   entryOffset,
@@ -79,8 +81,8 @@ export function buildCampus({
   road(
     [
       [500, frontRoadZ],
-      [500, 787],
-      [640, 787],
+      [500, rearRoadEnd[1]],
+      rearRoadEnd,
     ],
     5,
     false,
@@ -317,6 +319,13 @@ export function buildCampus({
   at(139, 215, -2.9, () => academicOne())
   at(ab2Site.x, ab2Site.z, ab2Site.angle, () => {
     buildAB2Field({ frame, box, solid, sign })
+    // Paved approaches through the two recessed rear corners.
+    const roadCenter = (rearRoadEnd[1] - ab2Site.z) * scale
+    const pavement = roadCenter - 4.5
+    for (const [x, start] of [[-32, 62], [30.5, 54]])
+      ground(x, -(start+pavement)/2, 5, pavement-start, '#c9b89e', .065, 'walk')
+    for (let i=-2; i<=2; i++)
+      box(-32, .058, -roadCenter+i*.91, 4.6, .012, .42, 0xf3f0dc)
     ground(0, pavementDepth / 2, 79, pavementDepth, '#c9b89e', 0.054, 'pave')
     ground(entryOffset, pavementDepth / 2, 10, pavementDepth, '#bfbaa2', 0.066, 'brick')
   })
@@ -600,10 +609,6 @@ export function buildCampus({
   dorm(6, 1033, 870, 41)
   dorm(7, 961, 788, 37)
   dorm(8, 900, 869, 50)
-  at(767, 835, -0.12, () => {
-    modern(32, 9, 27)
-    sign('AB DAKSHIN', 0, 4, 14, 12, 1.4)
-  })
   // Preserve the seeded sequence of the former ground texture.
   for (let i = 0; i < 4800 * 5; i++) random()
   at(383, 664, 0.02, () => {

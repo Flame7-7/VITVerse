@@ -6,8 +6,10 @@ const white = 0xf8f6f0,
   steel = 0xc3c7cb
 const sides = [-1, 1]
 
-export function g1Room({ box, solid, frame, post, bench, table }, kind) {
+export function g1Room({ box, solid, frame, post, bench, table }, kind, index = 0) {
   const triple = kind === 'triple'
+  const accent = [0x226466, 0x944957, 0x265784, 0x995030][index]
+  const linen = [0x79a999, 0xd7979f, 0x89b6cf, 0xe5b47c][index]
   function windowAndCurtains(width, open, plum) {
     box(0, 3, -7.19, 16.56, 5.99, 0.15, white)
     box(0, 3, -7.05, width + 0.25, 4.4, 0.16, 0x625653)
@@ -39,7 +41,7 @@ export function g1Room({ box, solid, frame, post, bench, table }, kind) {
     box(x, 0.98, z, 2.81, 0.23, 5.27, white)
     box(x, 1.126, z, 2.83, 0.19, 5.3, tone)
     for (let j = -4; j <= 4; j++)
-      for (let i = -2; i <= 2; i++) post(x + 0.51 * i, 1.224, z + 0.53 * j, 0.137, 0.012, 0xd7979f)
+      for (let i = -2; i <= 2; i++) post(x + 0.51 * i, 1.224, z + 0.53 * j, 0.137, 0.012, linen)
     for (const k of sides) box(x, 0.79, z + 2.69 * k, 2.92, 1.58, 0.13, oak)
     box(x, 1.33, z-1.93, 2.06, .24, .96, 0xffeedc)
     for (const dz of [1.33,1.53]) box(x,1.25,z+dz,2.84,.04,.08,0xf7c985)
@@ -64,7 +66,16 @@ export function g1Room({ box, solid, frame, post, bench, table }, kind) {
     for (let i=0;i<3;i++) box(-.88,1.43+i*.12,0,.8,.1,.63,[0x285761,0xdf9254,0x603148][i])
     post(1.08,1.72,-.28,.08,.72,steel)
     post(1.08,2.09,-.28,.45,.28,0xe8a151)
-    box(.12,1.41,.24,.91,.04,.62,0xfff4cc)
+    // Open laptop, keyboard and a bottle beside the lamp.
+    box(.12,1.41,.14,1.12,.055,.78,0x647680)
+    box(.12,1.79,-.24,1.12,.77,.07,0x172438)
+    box(.12,1.8,-.195,1.02,.65,.025,0x518b98)
+    for (let row=0; row<4; row++) {
+      box(.12,1.448,-.08+row*.106,.92,.015,.07,0x273442)
+      box(-.09+row*.045,1.99-row*.12,-.175,.4+row*.09,.03,.012,0xa1ebec)
+    }
+    post(1.18,1.7,.37,.25,.64,accent)
+    post(1.18,2.05,.37,.16,.1,steel)
     if (overhead) {
       // Wall cupboard and two open shelves above the writing surface.
       box(0, 3.96, -0.65, 3.03, 1.53, 0.12, walnut)
@@ -76,6 +87,10 @@ export function g1Room({ box, solid, frame, post, bench, table }, kind) {
       box(-0.74, 3.93, -0.21, 1.45, 0.07, 0.94, oak)
       box(0.76, 3.96, 0.26, 1.42, 1.47, 0.092, oak)
       post(0.22, 3.91, 0.36, 0.05, 0.41, steel)
+      for (let i=0; i<6; i++) {
+        const h = .43 + .07*(i%3)
+        box(-1.29+i*.184,3.26+h/2,-.04,.16,h,.48,[linen,accent,white,0xf0a25e][i%4])
+      }
       solid(0, -0.18, 3.06, 1.18, 4.78, 3.16)
     }
     const seat = 0xc97e43
@@ -112,13 +127,40 @@ export function g1Room({ box, solid, frame, post, bench, table }, kind) {
     frame(-6.7, 0, -Math.PI / 2, () => bench(0, 0, 5.5, 0x604232))
     return
   }
-  windowAndCurtains(triple ? 5.4 : 4.1, triple ? 0.39 : 1.34, true)
+  windowAndCurtains(triple ? 5.4 : 4.1, triple ? 0.82 : 1.65, index % 2 === 1)
+  // Ceiling fan, woven runner and a warm string of lights across the window.
+  post(0,5.66,0,.09,.63,steel)
+  post(0,5.32,0,.54,.23,walnut)
+  for (let i=0;i<3;i++) frame(0,0,i*Math.PI*2/3,()=>box(1.08,5.32,0,1.86,.06,.32,oak))
+  box(0,.034,1,2.17,.026,6.4,accent)
+  for (const k of sides) {
+    box(k*.95,.053,1,.055,.012,6.38,linen)
+    for (let i=0;i<3;i++) box(0,.054,1+k*(2.58+i*.19),2.14,.012,.065,linen)
+  }
+  for (let i=-6; i<=6; i++) {
+    const y=5.1+.014*i*i
+    box(i*.6,y,-6.4,.62,.032,.04,walnut,null,undefined,.046*i)
+    post(i*.6,y-.095,-6.4,.105,.17,0xffdb88)
+  }
+  if (!triple) {
+    // A pinboard above the bed with snapshots and pinned notes.
+    frame(-4.29,1.44,Math.PI/2,()=>{
+      box(0,3.11,0,3.62,1.97,.09,walnut)
+      box(0,3.11,.06,3.45,1.8,.07,0xb17a48)
+      for (let i=0;i<4;i++) frame(-1.24+i*.82,.12,0,()=>{
+        const y=3.05+.19*Math.cos(i*3)
+        box(0,y,0,.69,.92,.035,white)
+        box(0,y+.06,.03,.57,.63,.015,[accent,linen,0xd49752,0x60889d][i])
+        box(0,y+.4,.06,.09,.09,.04,0xe35246)
+      })
+    })
+  }
   if (!triple) {
     for (const k of sides) {
       box(k * 4.43, 3, 0, 0.21, 6, 14.4, white)
       solid(k * 4.43, 0, 0.21, 14.4)
     }
-    bed(-2.74, 1.27, 0x913852)
+    bed(-2.74, 1.27, accent)
     frame(-3.54, -3.5, Math.PI / 2, workstation)
     frame(3.58, -3.68, -Math.PI / 2, wardrobe)
   } else {
@@ -128,7 +170,7 @@ export function g1Room({ box, solid, frame, post, bench, table }, kind) {
       frame(k * 3.31, -5.78, 0, () => workstation(false))
     }
     frame(-7.21, 0, Math.PI / 2, workstation)
-    bed(-3.3, 2.89, 0x944957)
+    bed(-3.3, 2.89, accent)
     for (const k of sides) {
       box(k * 5.3, 3, -6.97, 1.6, 4.4, 0.15, 0x817972)
       for (let y = 1; y <= 5; y++) box(k * 5.3, y, -6.72, 1.62, 0.08, 0.57, white)

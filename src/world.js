@@ -1,6 +1,7 @@
 import { wornPitch } from './football.js'
+import { spawnBoards } from './spawnBoards.js'
 import { cafeSite } from './cafes.js'
-import { entryOffset, scale, ab2Site, block1Site, football, track, frontRoadZ } from './campusLayout.js'
+import { checkpoints, entryOffset, scale, ab2Site, block1Site, football, track, frontRoadZ } from './campusLayout.js'
 import { buildTrack } from './track.js'
 import { boysSite, hostelSites } from './boysHostel.js'
 import { buildPonds } from './ponds.js'
@@ -11,6 +12,7 @@ import { addTiledFloor, liftSteel } from './finishes.js'
 import { forecourt } from './forecourt.js'
 import * as T from 'three'
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js'
+import { special, dining, approach, buildSatelliteCampus } from './satelliteCampus.js'
 import { buildCampus } from './buildCampus.js'
 import { createInteriors } from './createInteriors.js'
 import { daylightCycle } from './daylight.js'
@@ -455,7 +457,7 @@ export function createWorld() {
             const edge = k * (width / 2 + 0.71)
             box(k * (width / 2 + 1.58), 0.062, (start + end - len) / 2, 3.16, 0.058, end - start, 0x618040)
             for (let j = start + 0.4; j < end; j += 0.76) {
-              if (k > 0 && Math.abs(a * scale + j - 549) < 4.3) continue
+              if (k > 0 && a * scale + j > 577) continue
               const v = j - len / 2
               box(edge, 0.23, v, 0.77, 0.33, 0.81, 0x607b31)
               box(
@@ -618,9 +620,6 @@ export function createWorld() {
       post(x, 0.63, z, 0.055, 1.26, 0xb19873)
       box(x, 1.14, z, 0.69, 0.94, 0.7, 0x7a8a4b, null, leaf)
     }
-  // Keep the checkpoint path clear of the concrete avenue and its kerb.
-  box(549, 0.069, 461.57, 4.5, 0.055, 4.35, 0xb4b0a7)
-  frame(565.6, 456.97, Math.atan2(34, -8.72), () => box(0, 0.047, 0, 4.5, 0.09, 36, 0xb4b0a7))
   for (const [x, z, a] of [
     [492, 510, 0],
     [178, 621, -0.32],
@@ -649,6 +648,7 @@ export function createWorld() {
     }
   })
   const gameSites = tables.slice(-2)
+  buildSatelliteCampus(geometry)
   const interiors = createInteriors({ ...geometry, tiledFloor: (b) => addTiledFloor(scene, b, mobile) })
   flushGeometry()
   function flushGeometry() {
@@ -705,7 +705,6 @@ export function createWorld() {
       boysSite.angle,
     ],
     'Mayuri mess': messSite.approach,
-    'AB Dakshin': [763, 878, -0.12],
     'Football ground': [football.x / scale, football.z / scale, Math.PI],
     'Block 1': [block1Site.x, block1Site.z + 15, block1Site.angle],
     'Block 7': [961 - .85, 805, -.05],
@@ -714,9 +713,11 @@ export function createWorld() {
     'Hostel pond': [492, 508, -0.12],
     'Residence pond': [178.6, 619.1, -0.32],
     'G2 hostel': [397, 549, 0.1],
-    'Hostel checkpoint': [827, 646, -pi / 2],
+    'Hostel checkpoint': [827, checkpoints[0], -pi / 2],
     'AB2 east entrance': [653, 666, pi / 2 + 0.49],
     'Hostel walk': [755, 665, pi / 2],
+    'Special Block': approach(special, 35),
+    'Large Dining 2': approach(dining, 24),
     ...Object.fromEntries(
       hostelSites.map(({ id, x, z, angle: a }) => ['Block ' + id, [x + 36 * sin(a), z + 36 * cos(a), a]]),
     ),
@@ -788,6 +789,8 @@ export function createWorld() {
     fill.intensity = 0.85
     r.render(scene, cam)
   }
+  const noticeAt = spawnBoards({scene,frame,box,solid},areas.AB2)
+  flushGeometry()
   function addSpawn() {
     const marker = new T.Group()
     scene.add(marker)
@@ -858,6 +861,7 @@ export function createWorld() {
     cycle,
     render,
     addSpawn,
+    noticeAt,
     interiors,
     geometry: { solid, box, post, frame, world, sign, flushGeometry },
   }

@@ -66,6 +66,7 @@ test('dashboard needs owner approval, rejects wrong origins and expires on logou
   assert.equal((await call('stats')).status, 403)
   assert.equal((await call('pause', '{}')).status, 403)
   assert.equal((await call('launch', '{}')).status, 403)
+  assert.equal((await call('news', '{"text":"test"}')).status,403)
   const r = await call('start', '{}')
   cookie = r.headers.get('set-cookie').split(';')[0]
   const { code } = await r.json()
@@ -75,6 +76,14 @@ test('dashboard needs owner approval, rejects wrong origins and expires on logou
   assert.equal((await call('approve', code, 'verified')).status, 403)
   assert.equal((await call('stats')).status, 200)
   assert.equal((await call('review', '{}', '', 'https://example.org')).status, 403)
+  const news = async () => (await route(new Request(root+'/news'))).json()
+  assert.equal((await call('news', '{"text":"  "}')).status,400)
+  assert.equal((await call('news', JSON.stringify({text:'a'.repeat(241)}))).status,400)
+  assert.equal((await call('news', '{"text":"Hello campus"}')).status,200)
+  const [item] = await news()
+  assert.equal(item.text,'Hello campus')
+  assert.equal((await call('news', JSON.stringify({remove:item.id}))).status,200)
+  assert.deepEqual(await news(),[])
   function join(extra = {}) {
     const ws = new EventEmitter()
     ws.readyState = 1
@@ -148,4 +157,19 @@ test('imported aggregates combine with live counts without fabricating sessions 
   t += 300000
   assert.equal(a.snapshot().activeToday, 0)
   assert.equal(analytics(() => t, seed).snapshot().total, 12)
+})
+
+test('CSV history retains chart data without counting active browsers twice', () => {
+  const t = Date.UTC(2026, 6, 2, 3)
+  const slot = Math.floor((t+19800000)/3600000)
+  const seed = {since:t-600000, at:t, total:12, returning:2, activeToday:4, peak:3, avg:100,
+    finished:5, visits:15, joins:5, reddit:3, redditJoins:1, solo:1,
+    history:{sources:{Reddit:3,Direct:12},days:[[Math.floor(slot/24),8,3,4,3]],hours:[[slot,2,1,1,1]]}}
+  const a = analytics(()=>t,seed)
+  assert.equal(a.snapshot().activeToday,4)
+  assert.equal(a.snapshot().days.at(-1).players,3)
+  assert.equal(a.snapshot().hours.at(-1).visits,2)
+  assert.equal(Object.values(a.snapshot().sources).reduce((x,y)=>x+y),15)
+  a.join({number:1,id:0,name:'Test'},randomUUID())
+  assert.equal(a.snapshot().activeToday,5)
 })

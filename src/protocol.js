@@ -46,7 +46,8 @@ export function decodeMessage(data) {
         return null
     }
   }
-  if (fields.length !== stateFields.length || !stateFields.every((k) => Object.hasOwn(data, k))) return null
+  const held = data.item === 'rose' || data.item === 'hand'
+  if (fields.length !== stateFields.length + Number(held) || !stateFields.every((k) => Object.hasOwn(data, k))) return null
   const { pos, action, look, move, club, playing, sound, time } = data
   if (!Array.isArray(pos) || pos.length !== 4) return null
   for (let i = 0; i < 4; i++) if (!Number.isFinite(pos[i]) || Math.abs(pos[i]) >= 10000) return null
@@ -63,6 +64,7 @@ export function decodeMessage(data) {
   if (sound !== 2 && time >= 33) return null
   return {
     type: 'state',
+    ...(held ? { item: data.item } : {}),
     pos: [pos[0], pos[1], pos[2], pos[3]],
     action,
     look: [...look],

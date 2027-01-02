@@ -9,7 +9,7 @@ if (location.hostname === 'vitverse-campus-interiors.foggypretzel1024.chatgpt.si
     home.searchParams.set('utm_source', 'reddit')
   location.replace(home.href)
 }
-</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>VITVerse • Bhopal</title>
+</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23102337%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M3%207h6l1%2012%206-12h6L12%2025H6z%22%2F%3E%3Cpath%20fill%3D%22%23bafb56%22%20d%3D%22M14%207h6l1%2011%205-11h5l-9%2018h-6z%22%2F%3E%3C%2Fsvg%3E"><title>VITVerse • Bhopal</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#8dd8fa;color:white;font:600 15px system-ui;overflow:hidden}body>canvas{position:fixed;inset:0;z-index:-1;touch-action:none}button,input,section,aside,dialog,#notice{border:0;border-radius:14px;padding:13px 17px;background:#13223bf2;color:white;font:inherit;box-shadow:0 3px 0 #08142c66}button{cursor:pointer;touch-action:none}button:hover{background:#334667}button:active{transform:translateY(2px)}header,footer,nav{display:flex;gap:8px;align-items:center}header,footer{position:fixed;left:2%;right:2%;justify-content:space-between;pointer-events:none}header{top:20px}footer{bottom:20px}header *,footer *{pointer-events:auto}b{font:1000 italic 23px Arial;letter-spacing:-1px}b span{color:#bbf654}small{display:block;color:#d4def0;font-size:13px}#invite,#play,.primary{background:#c2fa60;color:#142039}#play{position:fixed;bottom:100px;left:50%;translate:-50%}dialog{width:min(92%,410px);padding:24px;background:#14223a}dialog::backdrop{background:#0d20385e}dialog button,input{background:#304261;margin:3px}dialog h2{margin:0 0 16px}input{width:98%;background:white;color:#13223b}#grid{display:grid;grid-template-columns:repeat(3,1fr)}#grid button{font-size:32px;height:80px;color:#c2fa60}#notice{position:fixed;top:115px;left:50%;translate:-50%;max-width:90%;overflow-wrap:anywhere}#notice:empty{display:none}#pad{display:none}p{overflow-wrap:anywhere}#history{max-height:27vh;overflow:auto}dialog{max-height:85vh}
 @media(pointer:coarse),(max-width:760px){aside{display:none}button{padding:11px}header{align-items:start}header nav{flex-wrap:wrap;justify-content:end;max-width:210px}section{padding:9px}b{font-size:18px}#play{bottom:145px}footer nav{flex-wrap:wrap;justify-content:end;max-width:180px}}
@@ -572,10 +572,42 @@ dialog:has(#joinForm) h2{font-size:26px;margin:20px 0 6px}
 .tag.owner span{color:white;background:#200e19;border-color:#ff345b;box-shadow:0 0 10px #ff123866}
 @media(max-width:800px){#talk:not(.closed){width:var(--chat-width,min(340px,94vw))}}
 #noteForm textarea{display:block;width:100%;border:1px solid #71919e;border-radius:10px;background:#091e31;color:white;font:inherit;resize:vertical;padding:12px;margin:12px 0}
+#newsFeed{display:grid;gap:12px;text-align:left}
+#newsFeed article{background:#203851;border-left:4px solid #bcfa61;border-radius:4px 14px 14px 4px;padding:14px;overflow-wrap:anywhere;white-space:pre-wrap;font-weight:500;line-height:1.5}
+#newsFeed small{color:#c2fa60;font-weight:700;margin-bottom:5px}
 #noteWall{display:grid;gap:10px;max-height:36dvh;overflow:auto;margin-top:14px}
 #noteWall article{background:#ffedbc;color:#322433;border-radius:4px 14px 4px 4px;text-align:left;padding:16px;overflow-wrap:anywhere;font:500 16px/1.5 Georgia,serif}
 #noteWall article:nth-child(even){background:#b9f2df}
 #tray{max-height:75dvh;overflow:auto}
+#items{display:flex;gap:5px;padding:5px;border-radius:17px;background:var(--ink);border:var(--line);box-shadow:0 4px 16px #06132839;pointer-events:auto}
+#items button{background:#ffffff0d;box-shadow:none;border:1px solid #ffffff20;position:relative;width:57px;height:52px;padding:6px 4px 3px 10px;border-radius:12px}
+#items button:hover{background:#ffffff26}
+#items button[aria-pressed=true]{border-color:var(--lime);background:#40634e;box-shadow:inset 0 0 0 1px var(--lime)}
+#items span{position:absolute;top:3px;left:5px;font:bold 12px system-ui;color:#e1edf9}
+#items [aria-pressed=true] span{color:var(--lime)}
+#items svg{height:100%;width:100%;pointer-events:none;filter:drop-shadow(0 2px 1px #0004)}
+.touring #items,.dancing #items,.starting #items,body:has(dialog[open]) #items{display:none}
+body:not(.dancing,.touring) footer:has(#items) nav{position:absolute;left:0}
+body #enter,body #play{bottom:calc(var(--bottom) + 74px)}
+@media(max-width:1040px),(pointer:coarse){
+ body:not(.dancing,.touring) footer:has(#items) nav{position:static}
+ body:not(.dancing,.touring) footer{flex-direction:column-reverse;gap:5px}
+ #items button{width:46px;height:44px;padding:6px 2px 2px 8px}
+ #items{gap:3px;padding:3px}
+ body #enter,body #play{bottom:calc(var(--bottom) + 115px)}
+}
+@media(max-width:800px),(pointer:coarse){
+ body #enter,body #play{bottom:calc(var(--bottom) + 190px)}
+}
+@media(max-width:510px){
+ body:not(.dancing,.touring) footer{flex-direction:column}
+ #items button{width:clamp(36px,10.5vw,46px)}
+ #pad,#vertical{bottom:108px}
+ body #enter,body #play{bottom:calc(var(--bottom) + 240px)}
+}
+@media(max-height:510px) and (min-width:511px){
+ body #enter,body #play{bottom:calc(var(--bottom) + 112px)}
+}
 </style>
 <body class="starting">
 <div id="loading" role="status">
@@ -605,6 +637,7 @@ window.addEventListener('error',showLoadError)
 <button id="menu" aria-expanded="false" aria-controls="tray">Menu</button>
 <div id="tray" hidden>
 <button id="confessions">Confessions</button>
+<button id="news">Campus news</button>
 <button id="indoors" hidden>Rooms</button>
 <button id="club">AB2 stage</button>
 <button id="styleBtn">Avatar</button>

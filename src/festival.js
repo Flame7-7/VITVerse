@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { gates, stalls } from './lifeRules.js'
-import { presets } from './appearance.js'
+import { campusNPC, uniforms } from './students.js'
 export const booths = ['Rangoli', 'Paper kites', 'Lanterns']
 export function festivalGround({ world, avatar }) {
   const site = new T.Group(),
@@ -164,8 +164,8 @@ export function festivalGround({ world, avatar }) {
       }
       sparks.instanceMatrix.needsUpdate = true
       if (!dancers.length)
-        for (const i of [-1, 0, 1]) {
-          const m = avatar()
+        for (const i of [-1, 1]) {
+          const m = campusNPC(avatar)
           m.position.set(258 + i * 1.9, 0.27, 441.7 - Math.abs(i) * 0.6)
           m.rotation.y = Math.PI
           dancers.push(m)
@@ -177,7 +177,7 @@ export function festivalGround({ world, avatar }) {
         m.pose(
           'dance',
           performance.now() / 1000,
-          presets[i].look,
+          uniforms[i],
           [9, 12, 14, 3][Math.floor(t / 6) % 4],
           t * 12,
         )

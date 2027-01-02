@@ -10,7 +10,7 @@ const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
 const damp = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt)
 
 export function initialMotion() {
-  return { vx: 0, vy: 0, vz: 0, grounded: true, walking: false, flying: false, grace: GRACE, queued: 0 }
+  return { knock: 0, vx: 0, vy: 0, vz: 0, grounded: true, walking: false, flying: false, grace: GRACE, queued: 0 }
 }
 export function queueJump(v) {
   if (!v.flying) v.queued = GRACE
@@ -105,8 +105,14 @@ export function movePlayer(p, v, input, walls, ceiling, dt) {
   const n = Math.max(1, Math.ceil(dt * 90))
   const h = dt / n
   for (let i = 0; i < n; i++) {
-    v.vx = damp(v.vx, dx, rate, h)
-    v.vz = damp(v.vz, dz, rate, h)
+    if (v.knock > 0) {
+      v.knock -= h
+      v.vx *= Math.exp(-2*h)
+      v.vz *= Math.exp(-2*h)
+    } else {
+      v.vx = damp(v.vx, dx, rate, h)
+      v.vz = damp(v.vz, dz, rate, h)
+    }
     if (Math.abs(v.vx) < 0.01) v.vx = 0
     if (Math.abs(v.vz) < 0.01) v.vz = 0
     let x = p.x + v.vx * h,

@@ -131,7 +131,7 @@ Choose **AB2 stage** to arrive on the outdoor platform, or go to AB2 and walk ac
 
 ## Rendering
 
-New arrivals and respawns face AB2 from the plaza. AB1 remains on the map. From the boys’ hostels, walk through either lane of the southern checkpoint and follow the curved red shed. Use **E** at the AB2 side door to enter and exit. The two checkpoint terminals are decorative and never access a camera or collect biometric data. The wall, huts and door are approximate reconstructions.
+New arrivals and respawns face AB2 from the plaza. AB1 remains on the map. From the boys’ hostels, walk through either lane of the southern checkpoint and follow the curved red shed to the rear roadside pavement. Cross the road and use **E** at any of the four AB2 corners or the side door. The two checkpoint terminals are decorative and never access a camera or collect biometric data. The wall, huts and door are approximate reconstructions.
 
 Touch devices and compact windows use a smaller shadow map and a limited render pixel count. The game adjusts mobile resolution after a sustained frame rate change. Distant tree foliage is culled in groups. Graphics settings are chosen when the page loads.
 
@@ -202,8 +202,12 @@ After approval, choose **Play as admin** and join a public campus within two min
 
 Drag the lower-right corner of chat or focus it and press arrow keys. Double-click the corner to reset the saved size.
 
+### Satellite layout
+
+The historic aerial references guide the building footprints. The newer track and covered paths stay in place. Use Map → Special Block, then walk through the south arcade and across the courtyard to reach the residence. Special Block has three accessible levels. The covered walk by AB1 reaches Mayuri café. Teal uniforms and NPC badges distinguish simulated students from connected players. At most two walkers appear nearby on desktop and one on touch devices classified as mobile.
+
 ### Walk-in hostels and confessions
 
-Walk toward a hostel or café entrance on foot. The threshold transfers you into its interior. Walk to the far lift to switch floors or return through the lobby exit. E and the Rooms menu remain optional shortcuts. Floor 1 is an approximate layout shared across blocks with separate multiplayer positions. Run node tests/walkIn.js in Chrome to check the walk-in routes.
+Walk toward a hostel or café entrance on foot. The threshold transfers you into its interior. Walk to the far lift to switch floors or return through the lobby exit. Hostel entrances keep your walking direction and held keys or joystick active. No Enter button is needed. Look for the framed lobby entrance, use the numbered bedroom doorways or open Menu → Rooms for shortcuts. Floor 1 is an approximate layout shared across blocks with separate multiplayer positions. Run node tests/walkIn.js in Chrome to check the walk-in routes.
 
 Use Menu → Confessions to read public notes or submit one while online. An owner reviews submissions at /chu before publication. The server holds at most 80 notes in memory and clears them on restart. Names and player IDs are omitted from the notes. The board is shared across campuses.

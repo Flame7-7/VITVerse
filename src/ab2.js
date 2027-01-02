@@ -1,3 +1,5 @@
+import { rearDoors } from './campusLayout.js'
+
 // The field elevation runs left to right in local X, relative to the portico.
 export function buildAB2Field({ frame, box: draw, solid, sign }) {
   function box(x, y, z, w, h, d, c, g, geo, roll) {
@@ -181,5 +183,16 @@ export function buildAB2Field({ frame, box: draw, solid, sign }) {
       sign('AB2', 0, 3.64, 0.42, 2.4, 0.54, null, '#30242a')
     })
     volume(-4, -60, 52, 10)
+    for (const { x, z, angle, label } of rearDoors) frame(x, z, angle, () => {
+      box(0, 1.65, .04, 4.28, 3.3, .12, 0x43332f)
+      for (const k of [-1,1]) {
+        box(k*.98, 1.56, .13, 1.88, 3.1, .08, 0x294451)
+        box(k*.18, 1.42, .23, .07, .72, .1, 0xe5ded2)
+        box(k*2.1, 1.7, .18, .18, 3.4, .34, reveal)
+      }
+      box(0, 4.09, .58, 4.6, .16, 1.25, trim)
+      box(0, 3.99, .82, 3.2, .05, .22, 0xffedbc)
+      sign('AB2  /  '+label, 0, 3.63, .23, 4.2, .66, '#233744', '#fff1d0')
+    })
   })
 }

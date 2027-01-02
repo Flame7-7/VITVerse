@@ -43,6 +43,7 @@ const paths = {
   respawn: 'M4 11a8 8 0 1 1 2 7 M4 4v7h7',
   club: 'M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   indoors: 'M2 21h20 M5 21V3h14v18 M9 21V14h6v7 M9 7h1 M14 7h1 M9 10h1 M14 10h1',
+  news: 'M4 4h13v16H5a2 2 0 0 1-2-2V4h1m13 5h4v9a2 2 0 0 1-4 0M7 9h6m-6 4h6m-6 4h3',
   confessions: 'M3 5h18v14H3z M3 5l9 7 9-7',
   styleBtn: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0z',
   help: 'M2 5h20v14H2z M6 9h.1 M10 9h.1 M14 9h.1 M18 9h.1 M7 15h10',
@@ -106,6 +107,6 @@ export function createHud({ $, panel }) {
   $('help').onclick = () =>
     panel(
       'Controls',
-      '<dl id="keys"><dt>Move</dt><dd>WASD or joystick</dd><dt>Run</dt><dd>Shift or full tilt</dd><dt>Look</dt><dd>Right-click to lock or release the camera. Escape releases it too. Drag to look on touchscreens.</dd><dt>Map</dt><dd>M to search and travel</dd><dt>Campus life</dt><dd>L for activities</dd><dt>Players</dt><dd>Tap the green online count to see your campus and invite friends.</dd><dt>Controls</dt><dd>H</dd><dt>Zoom</dt><dd>Scroll</dd><dt>Jump or rise</dt><dd>Space</dd><dt>Fly</dt><dd>F</dd><dt>Descend</dt><dd>C or Ctrl</dd><dt>Enter or exit</dt><dd>E near a door</dd><dt>Indoor camera</dt><dd>V</dd><dt>Kick football</dt><dd>Aim the camera and press E near the ball or tap Kick ball</dd><dt>Emotes</dt><dd>G</dd><dt>Sit or stand</dt><dd>X</dd><dt>Chat</dt><dd>/ or Enter</dd></dl>',
+      '<dl id="keys"><dt>Move</dt><dd>WASD or joystick</dd><dt>Run</dt><dd>Shift or full tilt</dd><dt>Look</dt><dd>Right-click to lock or release the camera. Escape releases it too. Drag to look on touchscreens.</dd><dt>Map</dt><dd>M to search and travel</dd><dt>Campus life</dt><dd>L for activities</dd><dt>Players</dt><dd>Tap the green online count to see your campus and invite friends.</dd><dt>Controls</dt><dd>H</dd><dt>Zoom</dt><dd>Scroll</dd><dt>Jump or rise</dt><dd>Space</dd><dt>Fly</dt><dd>F</dd><dt>Descend</dt><dd>C or Ctrl</dd><dt>Enter or exit</dt><dd>Walk through hostel doors. Press E at other marked doors.</dd><dt>Indoor camera</dt><dd>V</dd><dt>Kick football</dt><dd>Aim the camera and press E near the ball or tap Kick ball</dd><dt>Items</dt><dd>1 scooter, 2 bicycle, 3 rose, 4 giant hand. Face a nearby player and press 4 again or click to slap. Press 0 to put items away.</dd><dt>Emotes</dt><dd>G</dd><dt>Sit or stand</dt><dd>X</dd><dt>Chat</dt><dd>/ or Enter</dd></dl>',
     )
 }

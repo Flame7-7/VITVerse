@@ -9,7 +9,9 @@ import {
   paths,
   checkpoints,
   hostelBoundary,
-  sideEntry,
+  rearWalkEnd,
+  ab2EntryAt,
+  boundaryRoadZ,
   ab2Site,
   entryOffset,
   scale,
@@ -75,13 +77,30 @@ test('Both lanes of each hostel hut are open and the fenced wall stops walkers',
       walk(g.walls, p, -1, 0, 86, false)
       assert.ok(p.x < x - 5, JSON.stringify(p))
     }
-    const p = { x: x + 6, z: gate * scale + 10, y: 0 }
+    const p = { x: x + 6, z: gate * scale - 10, y: 0 }
     walk(g.walls, p, -1, 0, 86, false)
     assert.ok(p.x > x && p.x < x + 1)
   }
 })
-test('The curved covered walk reaches the new AB2 door', () => {
-  const route = coveredRoutes.find((path) => path[0][0] === sideEntry[0])
+test('Main road stays open beside the relocated booth', () => {
+  const x = hostelBoundary*scale
+  assert.ok(Math.abs((boundaryRoadZ-checkpoints[0])*scale-10.5)<.01)
+  const p = {x:x-7,y:0,z:boundaryRoadZ*scale}
+  walk(g.walls,p,1,0,100,false)
+  assert.ok(p.x>x+6)
+})
+test('Both rear AB2 entrances are accessible from the road', () => {
+  for(const offset of [32,-30.5]) {
+    const p={x:ab2Site.x*scale+offset,y:0,z:rearWalkEnd[1]}
+    walk(g.walls,p,0,-1,offset>0?137:176,false)
+    assert.ok(ab2EntryAt(p),JSON.stringify(p))
+    assert.equal(p.y,0)
+  }
+})
+test('The covered walk stops at the pavement across from AB2', () => {
+  const route = coveredRoutes.find((path) => Math.abs(path[0][0]-rearWalkEnd[0])<.01)
+  assert.ok(Math.abs(route[0][1]-rearWalkEnd[1])<.01)
+  assert.ok(route.every(([x,z]) => x>460 || z>=rearWalkEnd[1]-.01))
   const [start, ...points] = [...route].reverse()
   const p = { x: start[0], z: start[1], y: 0 }
   for (const [x, z] of points) {

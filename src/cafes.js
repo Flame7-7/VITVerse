@@ -1,6 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 
-export const cafeSite = { x: 46, z: 271, angle: 1.42, door: 7 }
+export const cafeSite = { x: 35, z: 275, angle: Math.PI / 2 + Math.atan2(15, 99), door: 7 }
 
 // Four fabric panels curve up from the rectangular eaves to one finial.
 function tent() {

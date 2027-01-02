@@ -25,6 +25,18 @@ export function createCampusHub(stats) {
   const rooms = new Map()
   let paused = false
   const tickets = new Map()
+  const news = []
+  function updateNews({text, remove}) {
+    if (remove !== undefined) {
+      const index = news.findIndex(item => item.id === remove)
+      if (index < 0) return false
+      news.splice(index,1)
+      return true
+    }
+    if (typeof text !== 'string' || !text.trim() || text.length > 240 || news.length >= 20) return false
+    news.unshift({id:randomUUID(), text:text.trim(), at:Date.now()})
+    return true
+  }
   const confessions = []
   function moderateNote(id, action) {
     const index = confessions.findIndex(n => n.id === id)
@@ -108,9 +120,30 @@ export function createCampusHub(stats) {
     population()
     return p
   }
+  function canSlap(state) {
+    return !state.club && ['idle','walk','run'].includes(state.action)
+  }
   function route(p, data) {
     const { room, id } = p
     const now = performance.now()
+    if (data.slap === true && Object.keys(data).length === 1) {
+      if (p.state?.item !== 'hand' || now - p.last > 600 || now < p.nextSwing || !canSlap(p.state)) return
+      p.nextSwing = now + 1250
+      const [x,y,z,yaw] = p.state.pos
+      let nearest = 3.6, hit = null
+      for (const other of room.people.values()) {
+        if (other === p || !other.state || now - other.last > 600 || now < other.safeUntil || !canSlap(other.state)) continue
+        const [a,b,c] = other.state.pos
+        const d = Math.hypot(a-x,c-z)
+        if (d < .01 || d > nearest || Math.abs(y-b) > 1.2) continue
+        if ((x-a)*Math.sin(yaw)+(z-c)*Math.cos(yaw) < .35*d) continue
+        nearest = d
+        hit = [other.id,(a-x)/d,(c-z)/d]
+      }
+      if (hit) room.people.get(hit[0]).safeUntil = now + 4000
+      broadcast(room,{ swing:id, hit })
+      return
+    }
     if (typeof data.confess === 'string' && Object.keys(data).length === 1) {
       const text = data.confess.trim().replace(/\s+/g, ' ')
       if (now < p.nextNote || confessions.length >= 80)
@@ -141,7 +174,7 @@ export function createCampusHub(stats) {
         break
       case 'state': {
         const { type, ...state } = msg
-        const key = JSON.stringify([state.pos, state.action, state.look, state.move, state.club])
+        const key = JSON.stringify([state.pos, state.action, state.look, state.move, state.club, state.item])
         p.changed = p.changed || key !== p.poseKey
         p.poseKey = key
         p.state = state
@@ -304,5 +337,5 @@ export function createCampusHub(stats) {
     p.ws.close(4001)
     return true
   }
-  return { confessions, moderateNote, issue, setPaused, get paused() { return paused }, connect, kickPlayer, stop: () => clearInterval(tick) }
+  return { news, updateNews, confessions, moderateNote, issue, setPaused, get paused() { return paused }, connect, kickPlayer, stop: () => clearInterval(tick) }
 }

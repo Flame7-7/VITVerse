@@ -6,8 +6,7 @@ import {
   football,
   track,
   ponds,
-  sideEntry,
-  eastEntry,
+  ab2EntryAt,
 } from './campusLayout.js'
 const { PI: pi, sin, cos } = Math
 export function createNavigation({ world, me, controls, ui, chat, net }) {
@@ -18,11 +17,9 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
   const { $, dlg, note, panel, btn } = ui
   const p = me.position
   let nearDoor = null
-  let viaShed = false
-  let viaEast = false
+  let returnEntry
   function enterBuilding(b, index = -1) {
-    if (!view.inside) viaShed = b.name === 'AB2' && Math.hypot(p.x - sideEntry[0], p.z - sideEntry[1]) < 5
-    if (!view.inside) viaEast = b.name === 'AB2' && Math.hypot(p.x - eastEntry[0], p.z - eastEntry[1]) < 5
+    if (!view.inside) returnEntry = b.name === 'AB2' && ab2EntryAt(p)
     stopTour()
     if (!b.built) constructFloor(b)
     view.inside = b
@@ -45,22 +42,20 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
   function leaveBuilding() {
     stopTour()
     if (!view.inside) return
-    let b = view.inside.lower || view.inside
+    let b = view.inside
+    while (b.lower) b = b.lower
     if (b.personal) return b.leave()
     view.inside = null
     view.firstPerson = false
-    if (viaEast && b.name === 'AB2') {
-      p.set(eastEntry[0], 1.19, eastEntry[1])
-      resetView(0)
-    } else if (viaShed && b.name === 'AB2') {
-      p.set(sideEntry[0] + 2, 0, sideEntry[1])
-      resetView(-pi / 2)
+    if (returnEntry && b.name === 'AB2') {
+      const { x, y, z, yaw } = returnEntry
+      p.set(x,y,z)
+      resetView(yaw)
     } else {
       p.set(b.door[0], 0, b.door[1])
       resetView(b.a + pi)
     }
-    viaShed = false
-    viaEast = false
+    returnEntry = null
     if (dlg.open) dlg.close()
   }
   function directory() {
@@ -83,9 +78,9 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       () => enterBuilding(b),
       $('rooms'),
     )
-    b.rooms.forEach((k, i) => btn(roomNames[k] + ' · ' + (b.lower ? 101 + i : i + 1), () => enterBuilding(b, i), $('rooms')))
-    if (b.upper || b.lower)
-      btn(b.upper ? 'Floor 1 · Bedrooms' : 'Ground floor', () => enterBuilding(b.upper || b.lower))
+    b.rooms.forEach((k, i) => btn(roomNames[k] + ' · ' + ((b.level || 0)*100 + i + 1), () => enterBuilding(b, i), $('rooms')))
+    if (b.upper) btn('Floor ' + b.upper.level + ' · Bedrooms', () => enterBuilding(b.upper))
+    if (b.lower) btn(b.lower.level ? 'Floor 1 · Bedrooms' : 'Ground floor', () => enterBuilding(b.lower))
     btn('Exit to campus', leaveBuilding).className = 'primary'
   }
   $('indoors').onclick = directory
@@ -95,6 +90,22 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
     if (view.inside?.lower) enterBuilding(view.inside.lower)
     else if (view.inside) leaveBuilding()
     else if (nearDoor) enterBuilding(nearDoor)
+  }
+  // Keep the current input and heading as the coordinate frame changes at a doorway.
+  function crossDoor(b, entering, lateral) {
+    if (!b.built) constructFloor(b)
+    const turn = entering ? -b.a : b.a
+    const { yaw, pitch, vx, vz } = view
+    const facing = me.rotation.y
+    view.inside = entering ? b : null
+    view.firstPerson = entering
+    if (entering) p.set(b.x + lateral, 0, b.z + 14.35)
+    else p.set(b.door[0] + lateral*cos(b.a), 0, b.door[1] - lateral*sin(b.a))
+    resetView(yaw + turn, true)
+    view.pitch = Math.max(-.22, Math.min(.26, pitch))
+    me.rotation.y = facing + turn
+    view.vx = vx*cos(turn) + vz*sin(turn)
+    view.vz = vz*cos(turn) - vx*sin(turn)
   }
   function updateDoors() {
     let label = ''
@@ -106,20 +117,22 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       const stairs = (floor.lower || floor.kind === 'residence') && Math.abs(x-6.31)<1.8 && z < -14 && p.y > 1
       const exit = Math.abs(x) < 2.6 && z > 15 && p.y < 1.6
       if ((floor.upper || floor.lower) && ((lift || stairs) && view.vz < 0 || exit && floor.lower && view.vz > 0)) {
-        const next = floor.upper || floor.lower
+        const next = exit ? floor.lower : floor.upper || floor.lower
         enterBuilding(next)
         p.set(next.x, 0, next.z - 10)
         resetView(pi)
-        note(next.name + (next.upper ? ' · Ground floor' : ' · Rooms 101–104'))
-      } else if (exit && view.vz > 0) leaveBuilding()
+        note(next.name + (next.level ? ' · Rooms ' + next.level + '01–' + next.level + '04' : ' · Ground floor'))
+      } else if (exit && view.vz > 0) {
+        if (floor.upper) crossDoor(floor, false, Math.max(-1.2, Math.min(1.2, x)))
+        else leaveBuilding()
+      }
     }
     if (!view.inside) {
       let distance = 9.5
       nearDoor = null
       for (let b of buildings) {
         let d = Math.hypot(p.x - b.door[0], p.z - b.door[1])
-        if (b.name === 'AB2' && Math.hypot(p.x - sideEntry[0], p.z - sideEntry[1]) < 5) d = 0
-        if (b.name === 'AB2' && Math.hypot(p.x - eastEntry[0], p.z - eastEntry[1]) < 5) d = 0
+        if (b.name === 'AB2' && ab2EntryAt(p)) d = 0
         if (d < distance) {
           distance = d
           nearDoor = b
@@ -127,20 +140,27 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       }
       if (nearDoor && p.y < 1.6) {
         const b = nearDoor
-        const auto = b.upper || b.kind === 'cafe'
+        const auto = b.kind === 'cafe'
         const inward = view.vx * sin(b.a) + view.vz * cos(b.a) < -.1
-        if (auto && walking && inward && distance < 3.1) {
+        if (b.upper) {
+          const dx = p.x - b.door[0], dz = p.z - b.door[1]
+          const lateral = dx*cos(b.a) - dz*sin(b.a)
+          const depth = dx*sin(b.a) + dz*cos(b.a) + b.recess
+          if (walking && inward && Math.abs(lateral) < 1.65 && depth < .55 && depth > -1.25)
+            crossDoor(b, true, lateral)
+          nearDoor = null
+        } else if (auto && walking && inward && distance < 3.1) {
           enterBuilding(b)
           nearDoor = null
-          if (b.upper) note('Walk to the lift ahead for Floor 1')
         } else label = (auto ? 'Walk in · ' : 'Enter ') + b.name
       }
     } else if (
+      !view.inside.upper && !view.inside.lower &&
       p.y < 1.6 &&
       Math.abs(p.x - view.inside.x) < 3.7 &&
       p.z - view.inside.z > (view.inside.personal ? 3 : 13)
     )
-      label = view.inside.lower ? 'Ground floor' : 'Exit to campus'
+      label = 'Exit to campus'
     $('enter').hidden = !label || tourIndex >= 0
     $('enter').textContent = label + '  [E]'
     $('indoors').hidden = !view.inside
@@ -178,6 +198,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       view.pitch = 0.44
       view.zoom = 6
     }
+    if (name === 'Special Block') view.pitch = -.23
     if (name === 'Boys’ hostels') view.pitch = -0.11
     if (name === 'G2 hostel' || name === 'AB2 east entrance') {
       view.pitch = -0.25
@@ -512,6 +533,13 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
     const gamesText = view.seat?.label === 'Chess' && !view.atTable ? 'Play chess' : 'Games'
     if (gamesLabel.textContent !== gamesText) gamesLabel.textContent = gamesText
     const play = $('play')
+    const board = tourIndex < 0 && !view.seat && world.noticeAt(p)
+    if (board) {
+      play.hidden = false
+      const label = 'Read ' + board.title + ' [E]'
+      if (play.textContent !== label) play.textContent = label
+      return
+    }
     if (tourIndex < 0 && world.ball.canKick()) {
       play.hidden = false
       if (play.textContent !== 'Kick ball [E]') play.textContent = 'Kick ball [E]'

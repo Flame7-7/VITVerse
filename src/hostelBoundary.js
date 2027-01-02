@@ -1,4 +1,4 @@
-import { checkpoints, hostelBoundary, scale, ab2FrontRoad, avenueZ, shedWidth } from './campusLayout.js'
+import { checkpoints, hostelBoundary, scale, boundaryRoadZ as road, avenueZ, shedWidth } from './campusLayout.js'
 
 // Local +Z faces the hostels. The wall runs along local X.
 export function buildHostelBoundary({ frame, box, solid, ground, sign, rotor }) {
@@ -83,11 +83,9 @@ export function buildHostelBoundary({ frame, box, solid, ground, sign, rotor }) 
     })
   }
   const [north, south] = checkpoints
-  const [[x1, z1], [x2, z2]] = ab2FrontRoad.slice(1)
-  const road = z1 + ((z2 - z1) * (hostelBoundary - x1)) / (x2 - x1)
   const half = 4 / scale
   fence(avenueZ(hostelBoundary) + (6 + shedWidth + 0.6) / scale, north - half)
-  fence(north + half, road - 9)
+  // The north hut ends at the open main road pavement.
   fence(road + 9, south - half)
   fence(south + half, 874)
   checkpoints.forEach(hut)

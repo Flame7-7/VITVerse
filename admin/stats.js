@@ -41,6 +41,7 @@ export function analytics(now = Date.now, baseline = null) {
     maxLag = 0,
     solo = 0,
     redditJoins = 0
+  let activeOffset = baseline?.activeToday ?? 0
   if (baseline) {
     const fields = ['since','at','total','returning','activeToday','peak','avg','finished','visits','joins','reddit','redditJoins','solo']
     if (!fields.every(key => Number.isSafeInteger(baseline[key]) && baseline[key] >= 0) ||
@@ -50,6 +51,31 @@ export function analytics(now = Date.now, baseline = null) {
     duration = baseline.avg * finished * 1000
     sources.Reddit = baseline.reddit
     sources['Other imported visits'] = baseline.visits - baseline.reddit
+    // Older exports contain totals only. A full export also carries the recorded chart buckets.
+    const history = baseline.history
+    if (history) {
+      delete sources.Reddit
+      delete sources['Other imported visits']
+      for (const [key, target] of Object.entries({sources, devices, activities, areas, errors})) {
+        const entries = Object.entries(history[key] ?? {})
+        if (key === 'sources' && entries.reduce((sum, [,n]) => sum+n, 0) !== baseline.visits)
+          throw new Error('Invalid source totals')
+        for (const [name, n] of entries) {
+          if (!Number.isSafeInteger(n) || n < 0 || name in Object.prototype) throw new Error('Invalid metric')
+          target[name] = n
+        }
+      }
+      for (const [key, map] of Object.entries({hours, days})) {
+        for (const row of history[key] ?? []) {
+          if (row.length !== 5 || !row.every(n => Number.isSafeInteger(n) && n >= 0))
+            throw new Error('Invalid chart bucket')
+          const [slot, visits, players, joins, peak] = row
+          map.set(slot,{slot, visits, players, joins, peak})
+        }
+      }
+      // Summary may include older imports missing from the daily chart.
+      activeOffset = Math.max(0, activeOffset - (days.get(day(baseline.at))?.players ?? 0))
+    }
   }
   function bucket(map, k, n) {
     if (!map.has(k)) {
@@ -183,7 +209,7 @@ export function analytics(now = Date.now, baseline = null) {
       since,
       liveSince,
       importedAt: baseline?.at ?? null,
-      activeToday: days.get(day(t)).players + (baseline && day(t) === day(baseline.at) ? baseline.activeToday : 0),
+      activeToday: days.get(day(t)).players + (baseline && day(t) === day(baseline.at) ? activeOffset : 0),
       now: t,
       online: active.size,
       peak,

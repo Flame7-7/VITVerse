@@ -178,6 +178,8 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
   $('games').onclick = () =>
     view.seat?.label === 'Chess' && !view.atTable ? open(2, !boards[2].started) : menu()
   $('play').onclick = () => {
+    const board = !view.seat && world.noticeAt(me.position)
+    if (board) return $(board.id).click()
     if (world.ball.canKick()) return world.ball.kick()
     if (view.seat) {
       view.emote = null

@@ -39,11 +39,13 @@ export function publicNetwork(serverURL) {
     peer = null
     voice?.destroy()
     clock.reset()
+    pendingSwing = false
     nextPing = self = campus = 0
     endpoint = null
     if (players.size) update(new Map())
     events.status(reason)
   }
+  let pendingSwing = false
   function write(data) {
     if (socket?.readyState !== 1 || socket.bufferedAmount > 65536) return false
     socket.send(JSON.stringify(data))
@@ -64,6 +66,7 @@ export function publicNetwork(serverURL) {
       campus = raw.campus
       return
     }
+    if (players.has(raw?.swing)) return events.swing(raw.swing, raw.hit)
     if (typeof raw?.noteResult === 'string') return events.noteResult(raw.noteResult)
     if (Array.isArray(raw?.admins)) {
       admins = raw.admins
@@ -175,6 +178,7 @@ export function publicNetwork(serverURL) {
   }
   return {
     dedicated: true,
+    slap: () => (pendingSwing = players.size > 0),
     confess: text => players.size > 0 && write({ confess: text }),
     report: (id, reason) => limit('report', performance.now()) && write({ report: [id, reason] }),
     join,
@@ -188,7 +192,10 @@ export function publicNetwork(serverURL) {
           write(clock.ping(now))
           nextPing = now + 3000
         }
-        write(events.snapshot())
+        const state = events.snapshot()
+        write(state)
+        if (pendingSwing && state.item === 'hand') write({ slap:true })
+        pendingSwing = false
       }, 75)
       window.addEventListener('pagehide', () => {
         if (socket) leave()

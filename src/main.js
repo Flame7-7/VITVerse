@@ -49,7 +49,7 @@ const navigation = createNavigation({ world, me, controls, ui, chat, net })
 const club = createClub({ world, avatar, me, controls, ui, net, navigation })
 controls.bind(ui, navigation, club)
 const drawPreview = createWardrobe(ui, view, avatar)
-const gestures = createEmotes(ui, view, navigation, club, players, controls.gestureStep)
+const gestures = createEmotes(ui, view, navigation, club, players, controls.gestureStep, net, me)
 world.skyControls(ui)
 const games = createGames(ui, net, world, controls, me, navigation)
 world.addSpawn()
@@ -106,6 +106,13 @@ const events = {
     chat.roster(previous, next)
     rooms.refresh()
   },
+  swing(id, hit) {
+    players.swing(id, hit)
+    if (hit?.[0] === net.self && !view.flying && !view.seat && !view.atTable) {
+      Object.assign(view, { knock:.46, vx:14*hit[1], vz:14*hit[2], vy:7, grounded:false, grace:0, queued:0 })
+    }
+    if (id === net.self && !hit) ui.note('Face a player within reach and try again.')
+  },
   acceptCall: voice.accept,
   snapshot() {
     const { x, y, z } = me.position
@@ -113,6 +120,7 @@ const events = {
       pos: [x, y, z, me.rotation.y % (2 * Math.PI)],
       look: view.look,
       ...gestures.pose(),
+      ...(me.item ? {item:me.item} : {}),
       ...club.snapshot(),
     }
   },

@@ -136,8 +136,8 @@ export function createChat(ui, controls, net, showBubble) {
         log(player.name + (previous.size ? ' joined.' : ' is here.'), 'Room')
   }
   log('Welcome to VITVerse. Choose Play online to meet other players.')
-  toggleTalk(innerWidth > 800 && innerHeight > 490)
-  const compact = matchMedia('(max-width:800px), (max-height:490px)')
+  const compact = matchMedia('(max-width:800px), (max-height:490px), (pointer:coarse)')
+  toggleTalk(!compact.matches)
   compact.addEventListener('change', (e) => {
     if (e.matches) toggleTalk(false)
   })

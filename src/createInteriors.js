@@ -1,3 +1,4 @@
+import { special, dining } from './satelliteCampus.js'
 import { cafeSite } from './cafes.js'
 import { ab2Site, entryOffset, block1Site } from './campusLayout.js'
 import { teachingRoom } from './ab2Rooms.js'
@@ -92,7 +93,7 @@ export function createInteriors({
     'sharedTable',
     'dining',
   ])
-  register('AB Dakshin', 767, 835, -0.12, 17, 'cafe', ['food', 'living', 'food', 'living'])
+
   register('Hostel G1', g1Site.x, g1Site.z, g1Site.angle, 5, 'residence', [
     'single',
     'games',
@@ -115,12 +116,42 @@ export function createInteriors({
       'reading',
       'sleep',
     ])
+  register('Special Block', special.x, special.z, special.angle, special.door, 'court', [
+    'sleep', 'living', 'reading', 'sleep',
+  ])
+  register('Large Dining 2', dining.x, dining.z, dining.angle, 17, 'cafe', [
+    'food', 'living', 'food', 'living',
+  ])
   // Separate coordinates keep upstairs occupants out of downstairs voice range.
   for (const b of buildings) {
     if (b.kind !== 'residence' && b.kind !== 'court') continue
+    b.recess = b.name === 'Hostel 5' ? .4 : b.name === 'Hostel G1' ? 3.65 : 2.4
+    frame(b.door[0], b.door[1], b.a, () => {
+      const base = b.kind === 'residence' ? .54 : .075
+      const z = -b.recess
+      const trim = b.kind === 'residence' ? 0x693630 : 0x153f49
+      for (const k of [-1,1]) {
+        box(k*1.82,base+1.41,z,.16,2.82,.55,trim)
+        box(k*1.72,base+1.41,z+.25,.04,2.82,.07,0xe6ba74)
+        box(k*1.82,base+.19,z,.24,.38,.62,0x464448)
+      }
+      box(0,base+2.96,z,3.84,.36,.56,trim)
+      sign(b.name.toUpperCase() + '   /   LOBBY',0,base+2.96,z+.295,3.66,.34,'#153f49','#ffebbb')
+      box(0,base+2.77,z,2.91,.04,.23,0xffefb8)
+      if (b.kind !== 'residence') {
+        box(0,base,z+.55,3.3,.03,1.6,trim)
+        for (const k of [-1,1]) box(k*1.45,base+.021,z+.55,.045,.015,1.56,gold)
+      }
+    })
     b.upper = {
-      ...b, name: b.name + ' · Floor 1', z: b.z + 220, lower: b,
+      ...b, level: 1, name: b.name + ' · Floor 1', z: b.z + 220, lower: b,
       rooms: ['triple', 'single', 'single', 'triple'],
+    }
+    if (b.name === 'Special Block') {
+      b.upper.upper = {
+        ...b.upper, level: 2, name: b.name + ' · Floor 2', z: b.z + 440, lower: b.upper,
+        rooms: ['single', 'triple', 'triple', 'single'],
+      }
     }
   }
   function obstacle(x, z, w, d, h, c) {
@@ -299,6 +330,14 @@ export function createInteriors({
           }
         }
     } else if (kind === 'sleep') {
+      // Shared bunk room: keep the two door axes open across the centre.
+      box(0, .041, 0, 4.6, .034, 3.2, 0x285558)
+      for (const edge of [-1, 1]) {
+        box(0, .064, edge*1.39, 4.38, .015, .08, 0xf4c984)
+        box(edge*2.13, .063, 0, .08, .015, 2.86, 0xf4c984)
+      }
+      for (let i=-2; i<=2; i++)
+        frame(i*.7, 0, pi/4, () => box(0, .065, 0, .38, .018, .38, i%2 ? cream : gold))
       for (let s of [-1, 1]) {
         let x = s * 4.63
         for (let y of [1, 3.46]) {
@@ -311,6 +350,19 @@ export function createInteriors({
           for (let b of [-1, 1]) box(x + a * 1.44, 2.25, -2.5 + 2.9 * b, 0.16, 4.5, 0.16, walnut)
         for (let i = 0; i < 6; i++) box(x, 0.45 + i * 0.55, 0.56, 1.35, 0.1, 0.14, oak)
         for (let j of [-1, 1]) box(x + j * 0.65, 1.8, 0.56, 0.12, 3.6, 0.12, oak)
+        // Guardrails, strapped luggage and reading lights at the headboards.
+        for (const side of [-1, 1]) {
+          box(x+side*1.44, 4.38, -2.72, .11, .14, 5.28, oak)
+          box(x+side*1.44, 4.24, -2.72, .09, .43, .09, walnut)
+          const bag = x + side*.67
+          box(bag, .39, -.42, 1.18, .69, 1.49, side>0 ? 0x935139 : 0x334559)
+          box(bag, .49, .35, .41, .085, .09, metal)
+          for (const k of [-1,1]) box(bag+k*.36,.39,.337,.065,.67,.05,0xbd9966)
+        }
+        for (const y of [2.14,4.65]) {
+          box(x,y,-5.38,2.38,.09,.22,metal)
+          box(x,y-.055,-5.35,2.19,.04,.2,0xffebb0)
+        }
         solid(x, -2.5, 3, 6)
         desk(x, 4, 3.75)
         computer(x, 3.86, 2)
@@ -384,19 +436,35 @@ export function createInteriors({
           let z = s * 8.5,
             index = (k > 0 ? 1 : 0) + (s > 0 ? 2 : 0),
             kind = b.rooms[index]
+          if (b.upper || b.lower) {
+            // Side-facing room numbers can be read from either end of the corridor.
+            const paint = b.lower ? 0x78384e : 0x185752
+            const number = String(((b.level || 0)*100 + 1) + index).padStart(3, '0')
+            box(k*8.71, 4.63, z, .14, 1.23, 5.48, paint)
+            for (const edge of [-1,1]) {
+              box(k*8.64, 2, z+edge*2.57, .15, 4, .13, paint)
+              box(k*8.54, 1.95, z+edge*2.9, .09, .35, .22, white)
+              box(k*8.49, 1.95, z+edge*2.9, .05, .21, .1, metal)
+            }
+            box(k*8.08, 3.82, z-2.88, 1.43, .75, .16, walnut)
+            for (const face of [0, pi])
+              frame(k*8.08, z-2.88, face, () => sign(number,0,3.82,.09,1.31,.61,'#153b40','#fff0c8'))
+            box(k*9.08, .048, z, 2.12, .05, 3.45, paint)
+            for (const edge of [-1,1]) box(k*9.08,.077,z+edge*1.55,2.07,.02,.065,0xe6c68f)
+          }
           solid(k * 9, z, 0.38, 5.3, 6.2, 4)
           box(k * 9, 5.1, z, 0.38, 2.2, 5.3, white)
           for (let edge of [-1, 1]) box(k * 9, 2.08, z + edge * 2.47, 0.57, 4.16, 0.22, walnut)
           if (kind !== 'auditorium')
-            frame(k * 8.75, z, (-k * pi) / 2, () =>
+            frame(k * (b.upper || b.lower ? 8.6 : 8.75), z, (-k * pi) / 2, () =>
               residence
-                ? sign((b.lower ? (101 + index) + '  ' : '') + roomNames[kind], 0, 4.61, 0.1, 3.79, 0.88, '#18483b', 'white', 'Georgia')
+                ? sign((b.lower ? (b.level*100 + 1 + index) + '  ' : '') + roomNames[kind], 0, 4.61, 0.1, 3.79, 0.88, '#18483b', 'white', 'Georgia')
                 : sign(roomNames[kind].toUpperCase(), 0, 4.61, 0.1, 5.06, 0.88),
             )
           frame(k * 16.5, z, 0, () => {
             if (ab2 && kind === 'lecture') teachingRoom({ box, solid, frame, post, leaf }, index === 3)
             else if (residence && kind !== 'reading')
-              frame(0, 0, (-k * pi) / 2, () => g1Room({ box, solid, frame, post, bench, table }, kind))
+              frame(0, 0, (-k * pi) / 2, () => g1Room({ box, solid, frame, post, bench, table }, kind, index))
             else roomDetail(kind, residence)
           })
         }
@@ -441,10 +509,10 @@ export function createInteriors({
         box(0, 2, 0, 5.3, 4, 0.33, glass)
         box(0, 2, 0.2, 0.13, 4, 0.15, white)
         for (let k of [-1, 1]) box(k * 0.45, 1.85, 0.42, 0.1, 1.2, 0.12, white)
-        sign(b.lower ? 'LIFT   •   GROUND' : 'EXIT   •   CAMPUS', 0, 4.61, 0.15, 5.6, 0.84, '#186341')
+        sign(b.level === 2 ? 'LIFT   •   FLOOR 1' : b.lower ? 'LIFT   •   GROUND' : 'EXIT   •   CAMPUS', 0, 4.61, 0.15, 5.6, 0.84, '#186341')
       })
       if (b.upper || b.lower) {
-        const label = b.lower ? 'GROUND' : 'FLOOR 1'
+        const label = b.upper ? 'FLOOR ' + b.upper.level : b.lower.level ? 'FLOOR 1' : 'GROUND'
         const color = b.lower ? '#643348' : '#155453'
         if (court) {
           box(0, 2.73, -16.15, 5.98, 5.46, .57, metal)

@@ -69,6 +69,8 @@ export function createPlayers(world, avatar, me, net) {
     for (const [id, entry] of records)
       if (!next.has(id)) {
         entry.student.admin = false
+        entry.student.item = null
+        entry.student.tumble = entry.student.swing = 0
         if (!entry.local) {
           entry.student.visible = false
           entry.student.pose('idle', performance.now() / 1000, defaultLook)
@@ -117,6 +119,7 @@ export function createPlayers(world, avatar, me, net) {
         student.rotation.y = pose[3]
         student.visible = student.position.distanceToSquared(cam.position) < 380 * 380
         const synced = world.life.routine(record.id, state, now)
+        student.item = state.item
         const changed = student.pose(
           synced.action,
           now / 1000,
@@ -177,6 +180,13 @@ export function createPlayers(world, avatar, me, net) {
     return target
   }
   return {
+    swing(id, hit) {
+      const now = performance.now()
+      const actor = records.get(id)?.student
+      if (actor) actor.swing = now
+      const target = hit && records.get(hit[0])?.student
+      if (target) target.tumble = now
+    },
     partner,
     roster,
     state,

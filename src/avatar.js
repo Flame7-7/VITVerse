@@ -1,3 +1,4 @@
+import { accessories } from './items.js'
 import { adminArmor } from './adminArmor.js'
 import * as T from 'three'
 import { studentTemplate } from './student.js'
@@ -68,6 +69,7 @@ export function createAvatarFactory(world) {
       return changed
     }
     const animate = createAnimator(rig)
+    const equip = accessories(g,rig)
     const rides = createRides(g)
     let canopy, lastTint, armor
     g.pose = (action, t, look, move = 0, beat = 0) => {
@@ -90,6 +92,7 @@ export function createAvatarFactory(world) {
         world.needsUmbrella?.(g.position)
       const drop = action === 'sit' && parent === scene ? Math.min(0.54, g.position.y / size) : 0
       g.seated = animate(action, t, move, beat, rides(action, t, rise), wet, drop)
+      equip(t)
       rig.hips.position.y += rise
       if (wet) {
         if (!canopy || look[3] !== lastTint) {

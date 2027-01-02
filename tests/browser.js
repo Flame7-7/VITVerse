@@ -530,7 +530,9 @@ async function solo(page) {
   ])
     assert.equal(await page.locator('#stops button').filter({ hasText: name }).count(), 1)
   await page.locator('#stops button').filter({ hasText: 'G2 hostel' }).click()
-  await page.locator('#enter').filter({ hasText: 'Walk in · Hostel G2' }).click()
+  await page.keyboard.down('w')
+  await page.locator('#exit').waitFor()
+  await page.keyboard.up('w')
   await zone(page, 'Hostel G2')
   await page.click('#exit')
   await page.click('#map')
@@ -613,14 +615,13 @@ async function solo(page) {
   await zone(page, 'Boys’ hostels')
   await page.keyboard.down('w')
   try {
-    await page.locator('#enter').filter({ hasText: 'Walk in · Hostel 5' }).waitFor()
+    await page.locator('#exit').waitFor()
   } finally {
     await page.keyboard.up('w')
   }
-  await page.keyboard.press('e')
   await zone(page, 'Hostel 5')
   await page.click('#exit')
-  await page.locator('#enter').filter({ hasText: 'Walk in · Hostel 5' }).waitFor()
+  await page.locator('#exit').waitFor({ state: 'hidden' })
   console.log('PASS Block 5 map, arcade, courtyard, interior and exit')
   for (const id of [2, 3]) {
     await page.click('#map')
@@ -631,20 +632,13 @@ async function solo(page) {
     await zone(page, 'Block ' + id)
     await page.keyboard.down('w')
     try {
-      await page
-        .locator('#enter')
-        .filter({ hasText: 'Walk in · Hostel ' + id })
-        .waitFor()
+      await page.locator('#exit').waitFor()
     } finally {
       await page.keyboard.up('w')
     }
-    await page.keyboard.press('e')
     await zone(page, 'Hostel ' + id)
     await page.click('#exit')
-    await page
-      .locator('#enter')
-      .filter({ hasText: 'Walk in · Hostel ' + id })
-      .waitFor()
+    await page.locator('#exit').waitFor({ state: 'hidden' })
     console.log('PASS Block ' + id + ' entrance, interior and exit')
   }
   await page.click('#map')
@@ -652,11 +646,10 @@ async function solo(page) {
   await zone(page, 'Girls’ hostels')
   await page.keyboard.down('w')
   try {
-    await page.locator('#enter').filter({ hasText: 'Walk in · Hostel G1' }).waitFor()
+    await page.locator('#exit').waitFor()
   } finally {
     await page.keyboard.up('w')
   }
-  await page.keyboard.press('e')
   await zone(page, 'Hostel G1')
   for (const room of ['Single room', 'Indoor Games', 'Library', 'Triple room', 'Lift lobby']) {
     await menuAction(page, '#indoors')
@@ -664,7 +657,7 @@ async function solo(page) {
     await zone(page, room === 'Lift lobby' ? 'Hostel G1 · Solo' : 'Hostel G1 · ' + room)
   }
   await page.click('#exit')
-  await page.locator('#enter').filter({ hasText: 'Walk in · Hostel G1' }).waitFor()
+  await page.locator('#exit').waitFor({ state: 'hidden' })
   console.log('PASS G1 map, road approach, entrance, lobby, four rooms and exit')
   await page.click('#map')
   await page.locator('#stops button').filter({ hasText: 'Mayuri mess' }).click()

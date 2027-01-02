@@ -40,7 +40,27 @@ export const entryOffset = 30.5
 export const sideEntry = [cx + 35, cz + 24]
 export const eastEntry = [cx + 30.75, cz + 7]
 export const hostelBoundary = 838
-export const checkpoints = [646, 746]
+// Stop the covered walk on the south pavement, across from the rear portico.
+export const rearRoadEnd = [640, 787]
+export const rearWalkEnd = [cx + 32, rearRoadEnd[1] * scale + 4.5]
+export const rearDoors = [
+  { x: -30, z: -62, angle: -Math.PI / 2, label: 'SOUTH EAST' },
+  { x: 30.5, z: -54, angle: Math.PI, label: 'SOUTH WEST' },
+]
+// Local AB2 coordinates face north. Store the return point on the outside of each door.
+export const ab2Entries = [
+  { x: eastEntry[0], z: eastEntry[1], y: 1.19, yaw: 0 },
+  { x: sideEntry[0]+2, z: sideEntry[1], y: 0, yaw: -Math.PI/2 },
+  ...rearDoors.map(({x,z,angle}) => ({
+    x: cx-x-2.4*Math.sin(angle), z: cz-z-2.4*Math.cos(angle), y: 0, yaw: angle,
+  })),
+]
+export function ab2EntryAt(p) {
+  return ab2Entries.find(e => Math.hypot(p.x-e.x, p.z-e.z) < 4.5)
+}
+const [[ax,az],[bx,bz]] = ab2FrontRoad.slice(1)
+export const boundaryRoadZ = az + (bz-az)*(hostelBoundary-ax)/(bx-ax)
+export const checkpoints = [boundaryRoadZ - 15, 746]
 const turnZ = cz + 5.6
 export const paths = {
   start: spineAt(avenue[0][0] * scale),
@@ -58,6 +78,11 @@ export const coveredRoutes = [
   [paths.start, paths.bend, paths.crossing],
   [paths.west, paths.westEnd],
   routePoints([
+    [57, 283],
+    [62, 314],
+    [60, 319],
+    [9, 327],
+    [3, 333],
     [3, 348],
     [4, 379],
   ]),
@@ -72,18 +97,21 @@ export const coveredRoutes = [
     paths.start,
   ],
   routePoints([
-    [sideEntry[0] / scale, sideEntry[1] / scale],
-    [643, sideEntry[1] / scale],
-    [649, 769],
-    [660, 774],
-    [728, 766],
-    [785, 749],
+    [rearWalkEnd[0] / scale, rearWalkEnd[1] / scale],
+    [rearWalkEnd[0] / scale, 802],
+    [633, 805],
+    [644, 806],
+    [679, 804],
+    [737, 790],
+    [768, 785],
+    [793, 762],
     [hostelBoundary - 5, checkpoints[1]],
   ]),
 ]
 
 // Approximate shorelines in campus coordinates, shared with the map.
 export const ponds = [
+  [[62,551],[90,542],[132,530],[159,519],[155,536],[123,547],[85,554]],
   [
     [457, 466],
     [476, 469],

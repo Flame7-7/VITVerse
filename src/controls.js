@@ -53,8 +53,8 @@ export function createControls(world, me) {
     for (const b of held.values()) b.classList.remove('held')
     held.clear()
   }
-  function resetView(a = 0) {
-    release()
+  function resetView(a = 0, crossing = false) {
+    if (!crossing) release()
     Object.assign(view, initialMotion(), { ride: null, emote: null, dance: 0, seat: null })
     me.rotation.y = view.yaw = a
     view.pitch = view.inside ? 0.075 : 0.028
