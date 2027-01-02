@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { shops, center, summit, start, end, left, north, step, cols, rows, elevation, trail } from './trek.js'
+import { marketZ, spread, shops, center, summit, start, end, left, north, step, cols, rows, elevation, trail } from './trek.js'
 
 function slopes(scene,rand) {
   const xyz=[], colors=[]
@@ -39,8 +39,8 @@ export function buildMountain(scene,g) {
   const fir=new T.ConeGeometry(.5,1,8), stone=new T.DodecahedronGeometry(.5,0)
   const timber=0x75452e, charcoal=0x253740, cream=0xffe2a6, ice=0xe9f6ff
   for(let i=0;i<560;i++){
-    const x=center+(rand()-.5)*210, z=125+rand()*230, y=elevation(x,z)
-    if(y<.2 || Math.abs(trail(z)-x)<7 || (z<245 && z>180 && Math.abs(x-center)<36)) continue
+    const x=center+(rand()-.5)*210, z=45+rand()*310, y=elevation(x,z)
+    if(y<.2 || Math.abs(trail(z)-x)<13 || (z<end+15 && z>end-50 && Math.abs(x-center)<36)) continue
     const h=4+rand()*10
     if(y>62 || rand()<.3) {
       box(x,y-1,z,h*.58,h*.48,h*.6,y>55?ice:0x687684,null,stone,rand())
@@ -60,7 +60,10 @@ export function buildMountain(scene,g) {
     paving.push(...a,...b,...c,...c,...b,...d)
     for(let i=0;i<6;i++) shades.push(color.r,color.g,color.b)
   }
-  const vertex=(z,x,h)=>[trail(z)+x,elevation(trail(z)+x,z)+h,z]
+  const vertex=(z,offset,h)=>{
+    const x=trail(z)+offset*spread(z)
+    return [x,elevation(x,z)+h,z]
+  }
   for(let z=end-4;z<start+21;z+=.5){
     const shade=rand()<.5 ? 0x856c59 : 0x927a66
     for(const [a,b,h,tint] of [[-3.1,-2.78,.13,0x6a5244],[-2.78,2.78,.075,shade],[2.78,3.1,.13,0x6a5244]]){
@@ -83,9 +86,9 @@ export function buildMountain(scene,g) {
     box(x,y+2.25,z,.37,.5,.37,cream,null,undefined,0,'daylight')
     box(x,y+2.65,z,.84,.38,.84,charcoal,null,fir)
   }
-  for(let z=start;z>end;z-=8)
+  for(let z=start;z>end;z-=5)
     for(const k of [-1,1]){
-      const x=trail(z)+k*3.85
+      const x=trail(z)+k*3.85*spread(z)
       lamp(x,elevation(x,z),z)
     }
   frame(center,357,0,()=>{
@@ -100,7 +103,7 @@ export function buildMountain(scene,g) {
     solid(0,0,8.8,1.45,5.4,3.66)
   })
   // A pair of suspended red cabins marks the western ridge.
-  const line=[[-16,10,355],[-25,39,305],[-22,60,263],[-23,70,225]]
+  const line=[[-16,10,355],[-38,55,299],[-43,82,240],[-45,110,175],[-41,126,119]]
   for(let i=0;i<line.length;i++){
     const [u,y,z]=line[i], x=center+u
     const bottom=elevation(x,z)-1
@@ -124,7 +127,7 @@ export function buildMountain(scene,g) {
       })
     }
   }
-  frame(center,213,0,()=>{
+  frame(center,marketZ,0,()=>{
     const y=summit
     box(0,y-.15,0,54,.4,33,0xc3b399)
     for(let i=-8;i<=8;i++) box(i*3,y+.062,0,.04,.035,33,0x9f917f)
@@ -133,7 +136,7 @@ export function buildMountain(scene,g) {
       for(let i=0;i<5;i++) lamp(k*25,y,14-i*7)
       for(let i=0;i<4;i++) lamp(k*(6+i*5),y,15)
     }
-    for(const {x,name,paint,snack} of shops){
+    for(const {x,name,paint,offer} of shops){
       frame(x,-10,0,()=>{
         box(0,y+2.4,-3.6,12,4.8,.35,timber)
         solid(0,-3.6,12,.35,y+4.8)
@@ -147,7 +150,7 @@ export function buildMountain(scene,g) {
         }
         solid(0,0,12,8,y+6.6,y+4.4)
         sign(name,0,y+4.17,4.06,9.5,1.55,'#'+paint.toString(16),'white')
-        sign(snack.toUpperCase(),0,y+2.87,-3.36,5.7,.91,'#382524','#ffe2a2')
+        sign(offer,0,y+2.84,4.06,5.8,1.2,'#382524','#ffe2a2')
         box(0,y+.74,-.67,10,1.48,1.33,timber)
         solid(0,-.67,10,1.33,y+1.48)
         box(0,y+1.51,-.67,10.5,.15,1.58,0xe9bd81)

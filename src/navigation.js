@@ -346,7 +346,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
       ctx.scale(1/scale,1/scale)
       for (const [radius,color] of [[113,'#92a899'],[89,'#819693'],[64,'#c0cfd0'],[34,'#f2f8f8']]) {
         ctx.beginPath()
-        ctx.ellipse(center,199,radius,radius*1.18,0,0,2*pi)
+        ctx.ellipse(center,176,radius,radius*1.51,0,0,2*pi)
         ctx.fillStyle=color
         ctx.fill()
       }
@@ -556,7 +556,7 @@ export function createNavigation({ world, me, controls, ui, chat, net }) {
     const shop = tourIndex < 0 && counterAt(p)
     if (shop) {
       play.hidden = false
-      const label = shop.name + ' · Free ' + shop.snack + ' [E]'
+      const label = shop.name + ' · ' + shop.offer + ' [E]'
       if (play.textContent !== label) play.textContent = label
       return
     }

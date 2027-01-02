@@ -183,8 +183,8 @@ export function createGames({ $, dlg, panel, btn, note }, net, world, { view, re
     const shop = counterAt(me.position)
     if (shop) {
       stamps.add(shop.name)
-      const progress = stamps.size === shops.length ? 'Summit food tour complete!' : stamps.size + '/' + shops.length + ' summit stops'
-      return note(shop.name + ' served you ' + shop.snack + ' · ' + progress)
+      const progress = stamps.size === shops.length ? 'All three offers collected!' : stamps.size + '/' + shops.length + ' summit stops'
+      return note(shop.name + ' offered you ' + shop.offer + ' · ' + progress)
     }
     const board = !view.seat && world.noticeAt(me.position)
     if (board) return $(board.id).click()
